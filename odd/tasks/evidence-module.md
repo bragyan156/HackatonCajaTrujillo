@@ -18,9 +18,10 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | S1-S6 | inline | in progress | core domain, services, adapters, migration, unit tests |
-| T2 | S1-S6 | inline | pending | api router + worker processor + tests, regenerate api-client |
-| T3 | S1, S2, S4, S5 | inline | pending | web feature (upload options, review, summary) + tests |
+| T1 | S1-S6 | inline | done | `ee86c80`: core 139 unit + 5 integration (scratch Postgres 17 with Supabase stubs) |
+| T2 | S1-S6 | inline | done | `201819f`: api 42 tests, worker 7 tests, api-client regenerated |
+| T3 | S1, S2, S4, S5 | inline | done | `828c015`: web 19 Vitest (MSW), eslint, tsc, vite build; summary chart checked by screenshot in light and dark mode |
+| T4 | S1-S6 | delegated (verifier) | done | independent verification: Risk items 1/3 (migration rewrites `jobs_type_check`), 2 (role guards), 5 (new `anthropic`/`pillow` deps, client images sent to an external API) |
 
 Route evidence: one dependent chain (web needs the generated client), so no Writer trigger; inline.
 
@@ -29,3 +30,6 @@ Route evidence: one dependent chain (web needs the generated client), so no Writ
 - **L1** (2026-12-03, user): "Primero dime que esta implementado en este proyecto. Quiero crear un modulo que tenga dos opciones para subir datos. Revisa /desafios/cauce . Una va a ser solo imagenes para evidencia visual y el otro va a subir imagenes con datos, tenemos que  buscar una forma de estraer esos datos de las imagenes para poder mostrarlas como datos mas visibles para que el jefe tome la desicion"
 - **L2** (2026-12-03, parent): proposed the `evidence` module, Claude vision behind a port (OCR as the local alternative) and a mandatory review step; flagged that client data goes to an external API and needs the institution's approval.
 - **L3** (2026-12-03, user): "De todo un  poco, pueden ser desde boletas a un cuaderno escrito a mano"
+- **L4** (2026-12-03, parent): T1 RED/GREEN observed for the signed download URL (2 failing tests, then green). The other core tests were written right after the code, not before. The integration test caught a real bug: SQLAlchemy stored `None` as JSON `null` in JSONB, which broke the table checks; fixed with `JSONB(none_as_null=True)`. Supabase CLI is not installed, so the migration was verified on a throwaway `postgres:17-alpine` with stubbed `auth` schema and roles (storage migration not exercised).
+- **L5** (2026-12-03, parent): T3 written inline. The web tests were written after the components (no RED observed). `ff313b0` removes invalid `# fmt: skip` comments that T1 committed (ruff RUF028). `gentle-ai review assess --base-ref main --committed-only` returned `high` / `review_due: true` (`.env.example` configuration change plus escalation for item 5), so an independent verifier runs before native review.
+- **L6** (2026-12-03, verifier): S1-S6 met, no blockers; the real Claude call is unverified (needs network and a key). The migration was probed on scratch Postgres 17: old job types stay valid, `image_extraction` is accepted, `bogus` is rejected, and the evidence checks reject invalid rows. Advisories, not fixed: the summary adds amounts across currencies (the web warns when currencies mix); a whitespace-only `ANTHROPIC_API_KEY` selects the Claude adapter; photo size is not enforced server-side; Supabase RLS and the bucket were tested only with stubs. The verifier's role probes became `apps/api/tests/test_evidence_roles.py` (api 51 tests).
