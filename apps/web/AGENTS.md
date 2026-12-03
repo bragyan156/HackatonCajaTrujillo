@@ -25,7 +25,9 @@ src/
   styles/     tokens.css (Tailwind 4 `@theme`, dark only)
   features/<module>/{api,hooks,components,schemas,types.ts}
               modules: dataset (reference), job, source, extraction, cleaning, training,
-              model_registry, inference, auth. Names mirror packages/core and apps/api.
+              model_registry, inference, auth, evidence (photos + OCR). `laboratorio/` holds the shared
+              pieces of the "Laboratorio ML" screens. Names mirror packages/core and apps/api.
+              Demo modules (clima, escenarios, cartera, reportes figures) still read mock data from `lib/mock`.
   lib/        api-client.ts (typed client + Supabase token), supabase.ts, env.ts
   providers/  QueryClient and Auth/session providers
   stores/     Zustand stores for UI-only state (never server data)
@@ -35,7 +37,7 @@ src/
 ## Conventions
 
 - Container/presentational: containers (routes, `*-picker`) call hooks; components under `components/` take props only and
-  compose `@repo/ui`.
+  compose the CAUCE components in `src/components` (`@repo/ui` is not used by this app).
 - Each feature: `api/` fetchers use the typed client and `unwrap()` the `{ data }` envelope; `hooks/` hold TanStack Query
   hooks and a query-key factory (`datasetKeys.all/list/detail(id)/...`); `schemas/` hold zod form schemas.
 - Types come only from `@repo/api-client` (`components['schemas']['DatasetOut']`), re-exported in each `types.ts`.

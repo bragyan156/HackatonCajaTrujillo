@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/sesion'
 
 test('julio no incluye puntos futuros en el gráfico', async ({ page }) => {
   await page.goto('/dashboard')

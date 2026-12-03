@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from '../fixtures/sesion'
 
 async function elegir(page: Page, etiqueta: string, opcion: string) {
   await page.getByRole('combobox', { name: etiqueta, exact: true }).click()
@@ -48,11 +49,9 @@ test('gestión completa: contacto, evidencia, alternativa, cierre y persistencia
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Contacto preventivo realizado. Cliente confirma continuidad del negocio.')
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
   await expect(detalle.getByRole('status')).toHaveText('Contacto registrado')
+  // La evidencia ya es real (API + OCR): aquí solo se comprueba que la pestaña se muestra, sin subir archivos.
   await detalle.getByRole('tab', { name: /^Evidencias/ }).click()
-  await detalle.getByLabel('Adjuntar evidencia', { exact: true }).setInputFiles({ name: 'ventas-demo.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nArchivo de prueba del flujo local') })
-  await expect(detalle.getByText('ventas-demo.pdf', { exact: true })).toBeVisible()
-  await detalle.getByRole('button', { name: 'Validar evidencia' }).click()
-  await expect(detalle.getByText('Validada por el asesor')).toBeVisible()
+  await expect(detalle.getByLabel('Imagen', { exact: true })).toBeVisible()
   await detalle.getByRole('tab', { name: 'Alternativas', exact: true }).click()
   await elegir(page, 'Alternativa propuesta', 'Evaluar reprogramación')
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Evaluar alivio temporal tras revisión de ingresos.')
@@ -70,8 +69,6 @@ test('gestión completa: contacto, evidencia, alternativa, cierre y persistencia
   await expect(detalle.getByRole('status')).toHaveText('Gestión cerrada')
   await page.reload()
   await expect(detalle.getByRole('combobox', { name: 'Acción de gestión' })).toHaveText('Reabrir gestión')
-  await detalle.getByRole('tab', { name: /^Evidencias/ }).click()
-  await expect(detalle.getByText('ventas-demo.pdf', { exact: true })).toBeVisible()
   await detalle.getByRole('tab', { name: 'Actividad', exact: true }).click()
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Nueva señal de tensión. Retomar evaluación.')
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
@@ -81,12 +78,13 @@ test('gestión completa: contacto, evidencia, alternativa, cierre y persistencia
   await expect(page.getByText('Gestión reabierta', { exact: true })).toBeVisible()
 })
 
-test('evidencias: rechaza formatos no admitidos sin guardar un archivo', async ({ page }) => {
+test('evidencias: rechaza formatos y tamaños no admitidos antes de subir', async ({ page }) => {
   await page.goto('/gestiones?cliente=CL-004821')
   await page.getByRole('tab', { name: /^Evidencias/ }).click()
-  await page.getByLabel('Adjuntar evidencia', { exact: true }).setInputFiles({ name: 'programa.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('no válido') })
-  await expect(page.getByRole('alert')).toHaveText('Usa una imagen JPG, PNG o un PDF.')
-  await expect(page.getByText('programa.exe')).toHaveCount(0)
+  await page.getByLabel('Imagen', { exact: true }).setInputFiles({ name: 'programa.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('no válido') })
+  await expect(page.getByText('Solo imágenes JPEG, PNG o WebP')).toBeVisible()
+  await page.getByLabel('Imagen', { exact: true }).setInputFiles({ name: 'grande.png', mimeType: 'image/png', buffer: Buffer.alloc(10 * 1024 * 1024 + 1) })
+  await expect(page.getByText('La imagen debe pesar 10 MB o menos')).toBeVisible()
 })
 
 test('simulador activa un escenario y mantiene la selección al recargar', async ({ page }) => {
@@ -102,20 +100,16 @@ test('simulador activa un escenario y mantiene la selección al recargar', async
   await expect(page.getByRole('table').getByText('Expuesto', { exact: true })).toBeVisible()
 })
 
-test('el asesor consulta su cartera y no activa escenarios ni exporta reportes de zona', async ({ page }) => {
+test('el asesor consulta su cartera y no activa escenarios ni exporta reportes de zona', async ({ paginaAsesor: page }) => {
   await page.goto('/cartera')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await expect(page.getByRole('link', { name: 'Bodega Santa Rosa', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Transportes El Sol', exact: true })).toHaveCount(0)
   await page.goto('/cartera/CL-007340')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await expect(page.getByRole('heading', { name: 'Expediente no encontrado' })).toBeVisible()
   await page.goto('/escenarios')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await page.getByRole('button', { name: 'Evaluar escenario', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Usar este escenario' })).toHaveCount(0)
   await page.goto('/reportes')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await expect(page.getByRole('button', { name: 'Exportar CSV' })).toHaveCount(0)
 })
 
@@ -219,9 +213,8 @@ test('al pasar el cursor por una agencia cambia el resumen', async ({ page }) =>
   await expect(page.getByRole('combobox', { name: 'Consultar agencia' })).toHaveText('Chiclayo Norte')
 })
 
-test('el asesor ve solo su agencia en el mapa de calor', async ({ page }) => {
+test('el asesor ve solo su agencia en el mapa de calor', async ({ paginaAsesor: page }) => {
   await page.goto('/clima')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await expect(page.getByRole('combobox', { name: 'Consultar agencia' })).toContainText('Trujillo Centro')
   const frame = page.frameLocator('iframe[title="Mapa de predicción de riesgo por agencia"]')
   await expect(frame.locator('[data-agencias="1"]')).toHaveCount(1)
@@ -235,7 +228,7 @@ test('un fallo de almacenamiento no confirma ni cambia una gestión', async ({ p
   const detalle = page.getByRole('region', { name: 'Gestión de Bodega Santa Rosa' })
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Este registro no debe confirmarse.')
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
-  await expect(detalle.getByRole('alert')).toContainText('No hay espacio para guardar.')
+  await expect(detalle.getByRole('alert')).toContainText('No hay espacio para guardar en este navegador.')
   await expect(detalle.getByRole('status')).toHaveCount(0)
   await expect(detalle.getByText('Pendiente', { exact: true })).toBeVisible()
   await expect(detalle.getByText('Contacto registrado', { exact: true })).toHaveCount(0)

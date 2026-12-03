@@ -10,7 +10,7 @@ pnpm i && uv sync                          # install everything
 pnpm dev                                   # all apps (turbo, persistent)
 pnpm turbo run lint check-types test build # the acceptance gate
 pnpm test:integration                      # needs local Supabase (DATABASE_URL)
-pnpm test:e2e                              # Playwright, needs the full local stack
+pnpm test:e2e                              # Playwright, needs the full LOCAL stack (see README, "End-to-end tests")
 pnpm generate:api                          # regenerate packages/api-client from the OpenAPI schema
 supabase start | supabase db reset         # local Supabase; apply all migrations
 docker compose -f docker-compose.dev.yml up redis worker

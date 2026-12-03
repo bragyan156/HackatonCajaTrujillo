@@ -1,4 +1,4 @@
-import { CaretDownIcon as ChevronDown, SignOutIcon } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDown, SignOutIcon, UserCircleIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSesion, type Rol } from '@/app/sesion'
@@ -24,14 +24,17 @@ export function MenuUsuario() {
 
   return (
     <div className="relative flex items-center">
-      {soloLectura ? <span className="etiqueta px-2 text-expuesto">{ETIQUETA_ROL.viewer}</span> : null}
+      {soloLectura ? <span className="etiqueta hidden px-2 text-expuesto sm:inline">{ETIQUETA_ROL.viewer}</span> : null}
       <button
         type="button"
         aria-expanded={abierto}
+        aria-label={email}
         onClick={() => setAbierto((v) => !v)}
         className="etiqueta flex items-center gap-2 py-2.5 pl-3 pr-2 text-tinta transition-colors hover:bg-hover"
       >
-        <span className="max-w-40 truncate">{email}</span>
+        {/* On narrow screens the email would push the header past the viewport. */}
+        <UserCircleIcon className="size-5 sm:hidden" aria-hidden />
+        <span className="hidden max-w-40 truncate sm:inline">{email}</span>
         <ChevronDown className="size-3.5 text-gris" aria-hidden />
       </button>
       {abierto ? (

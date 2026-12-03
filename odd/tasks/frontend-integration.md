@@ -23,7 +23,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | T1 | S1, S2, S3 | delegated (writer: context backstop) | done | prototype in `apps/web`, `frontend/` removed; RED 6/10 then GREEN 10/10 (`RutaProtegida.test.tsx`); web 6/6 tasks, 17 tests; parent checked in Chrome that `/login` → `/dashboard` (gerente) looks the same as the prototype and shows the real email |
 | T2 | S4 | delegated (writer: parallel with T3) | done | Evidence/OCR is inline in the Gestiones "Evidencias" tab (`?tab=evidencias`), the Expediente's Economía tab and the jefe's Reportes. RED 10/12, GREEN 12/12. The parent fixed the asesor dashboard counter so it comes from the API (RED 1/2, GREEN 2/2) and the header copy. |
 | T3 | S7 | delegated (writer: parallel with T2) | done | The 8 ML screens are in the new design under the "Laboratorio ML" nav group, on the same paths as before. RED 43/43, GREEN 58/58. Seam check: web 6/6 tasks, 79 tests. |
-| T4 | S5, S6 | inline | pending | e2e, docs, full checks, visual check in Chrome |
+| T4 | S5, S6 | delegated (writer: context backstop) | done | The e2e tests use the new Spanish UI and log in (`e2e/fixtures/sesion.ts`); 27/27 prototype specs pass against :5173 with remote Supabase; `happy-path` is only lint/type checked because it writes data. `@repo/ui` and `lucide-react` were removed from web. README and docs updated. Web+e2e 8/8 tasks. |
 
 ## Log
 
@@ -54,3 +54,8 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
     - the nav shows "Laboratorio ML";
     - in Gestiones → Evidencias, a document upload went through OCR with devlum and showed the extracted boleta, and a photo upload was stored.
   - One unexpected full-page reload during the first upload did not reproduce; it coincided with T3 rewriting `router.tsx` under the running Vite dev server.
+- **L11** (2026-12-03, T4 writer, checked by the parent):
+  - The e2e mobile specs found a T1 regression: at 390 px the header user menu (email) made the page 412 px wide.
+  - The parent fixed it in `MenuUsuario.tsx`: below `sm` it shows an icon, keeps the email as the button's `aria-label`, and hides the read-only badge.
+  - After the fix: e2e 27/27, and `turbo run lint check-types test build --filter=@repo/web --filter=@repo/e2e --force` 8/8.
+  - The "gestión completa" e2e no longer uploads a file, because evidence now goes to the shared remote API.

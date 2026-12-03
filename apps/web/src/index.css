@@ -1,9 +1,0 @@
-/* Evidence summary chart: categorical slots 1-2 of the validated data-viz palette. */
-.evidence-viz {
-  --series-income: #257de0;
-  --series-expense: #f47230;
-}
-.dark .evidence-viz {
-  --series-income: #338ced;
-  --series-expense: #e76624;
-}

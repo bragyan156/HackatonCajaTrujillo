@@ -4,7 +4,7 @@
 
 De la web del Cajathon tomamos **solo la paleta de colores**. La composición, la tipografía, las formas y los componentes son propios de CAUCE. No usamos su estética pixelada, los titulares resaltados en rojo ni las etiquetas en mayúsculas.
 
-Los tokens viven en `frontend/src/styles/tokens.css`.
+Los tokens viven en `apps/web/src/styles/tokens.css`.
 
 ## Paleta
 
@@ -49,7 +49,7 @@ Estos colores semánticos son propios, no extraídos del sitio. Cada nivel lleva
 - Radios de 8 px en controles y 12 px en superficies.
 - Una superficie compartida para los indicadores, sin una card por cifra.
 - Minicards para los asesores: nombre, agencia y conteo de mayor riesgo. Sin cupos ni texto de disponibilidad; el estado aparece como punto en la esquina inferior derecha del avatar, con etiqueta accesible y tooltip.
-- Cada asesor tiene un retrato SVG Lorelei (Lisa Wischofsky / DiceBear, CC0), con un fondo pastel propio. Los avatares están en `frontend/src/assets/avatares/` y se integran como SVG inline en el paquete de la app para evitar errores de rutas y peticiones independientes. Si una imagen falla, se muestran iniciales. Los fondos identifican personas, no niveles de riesgo.
+- Cada asesor tiene un retrato SVG Lorelei (Lisa Wischofsky / DiceBear, CC0), con un fondo pastel propio. Los avatares están en `apps/web/src/assets/avatares/` y se integran como SVG inline en el paquete de la app para evitar errores de rutas y peticiones independientes. Si una imagen falla, se muestran iniciales. Los fondos identifican personas, no niveles de riesgo.
 - Panel lateral desde la derecha al seleccionar un asesor. Clientes asignados, cupos libres y saldo asignado comparten una fila.
 - Cuatro pestañas de severidad con conteos: crítico, vulnerable, expuesto y bajo. Se navegan con flechas, Inicio y Fin; sin opción «Todos» ni selector.
 - Pestañas con tintes semánticos suaves: fondo al 4 % en reposo, 12 % en selección y borde al 25 %. Las minicards de clientes usan gris grafito `#272727`, texto claro y una línea lateral de 3 px del color de riesgo al 55 %. En hover, el fondo pasa a `#303030`. Sin fondos pastel, degradados ni contorno de color completo.

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../fixtures/sesion'
 
 test('menú por hover sin temporizador, fuentes e indicadores del jefe', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 1050 })
@@ -156,6 +156,7 @@ test('resumen sin notas repetidas y aclaraciones bajo demanda', async ({ page })
   await page.getByRole('button', { name: 'Información del prototipo' }).click()
   const info = page.getByRole('dialog', { name: 'Información del prototipo' })
   await expect(info).toContainText('Todos los datos son sintéticos')
+  await expect(info).toContainText('Las evidencias (fotos y documentos) se guardan en el servidor')
   await info.getByRole('button', { name: 'Cerrar panel' }).click()
   await expect(info).toHaveCount(0)
 })
@@ -180,7 +181,14 @@ test('celular: menú, panel y separación de cartera del asesor', async ({ page 
   expect(await panel.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
   await page.screenshot({ path: testInfo.outputPath('clientes-celular.png') })
   await panel.getByRole('button', { name: 'Cerrar panel' }).click()
-  await page.getByLabel('Perfil', { exact: true }).selectOption('asesor')
+  expect(errores).toEqual([])
+})
+
+test('celular: el asesor (rol analyst) ve solo su cartera', async ({ paginaAsesor: page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errores: string[] = []
+  page.on('pageerror', (error) => errores.push(error.message))
+  await page.goto('/dashboard')
   await expect(page.getByRole('heading', { name: 'Tu trabajo de hoy' })).toBeVisible()
   await expect(page.getByText('Bodega Santa Rosa')).toBeVisible()
   await expect(page.getByText('Transportes El Sol')).toHaveCount(0)
