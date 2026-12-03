@@ -27,6 +27,12 @@ forbidden_modules =
     h5py
     shapely
     shapefile
+    xgboost
+    lightgbm
+    catboost
+    imblearn
+    shap
+    elapid
     fastexcel
     jwt
     pydantic_settings
@@ -50,6 +56,7 @@ containers =
     core.modules.extraction
     core.modules.raw_ingestion
     core.modules.risk_dataset
+    core.modules.risk_model
     core.modules.cleaning
     core.modules.model_registry
     core.modules.training

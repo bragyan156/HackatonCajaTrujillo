@@ -4,7 +4,7 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 ``build_container`` builds the real adapters from ``Settings``.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -61,6 +61,14 @@ from core.modules.raw_ingestion import (
     RawIngestionService,
 )
 from core.modules.risk_dataset import PolarsRiskDatasetEngine, RiskDatasetService
+from core.modules.risk_model import (
+    ExperimentSettings,
+    FileExperimentWriter,
+    ParquetExperimentData,
+    RiskModelExperimentService,
+    ShapExplainer,
+    default_candidates,
+)
 from core.modules.source import (
     FernetSecretCipher,
     FileCsvConnector,
@@ -297,4 +305,26 @@ def build_risk_dataset_service(raw_root: Path, output_root: Path) -> RiskDataset
         clock=SystemClock(),
         raw_root=raw_root,
         output_root=output_root,
+    )
+
+
+def build_risk_model_service(
+    dataset_path: Path,
+    output_root: Path,
+    *,
+    max_trials: int = 20,
+    maxent_rows: int = 50_000,
+    shap_rows: int = 2000,
+    only: Sequence[str] | None = None,
+) -> RiskModelExperimentService:
+    """Compares the candidate models on ``dataset_path``; writes under ``output_root/<date>``."""
+    return RiskModelExperimentService(
+        data=ParquetExperimentData(),
+        candidates=default_candidates(max_trials=max_trials, maxent_rows=maxent_rows, only=only),
+        explainer=ShapExplainer(),
+        writer=FileExperimentWriter(),
+        clock=SystemClock(),
+        dataset_path=dataset_path,
+        output_root=output_root,
+        settings=ExperimentSettings(seed=42, shap_rows=shap_rows),
     )
