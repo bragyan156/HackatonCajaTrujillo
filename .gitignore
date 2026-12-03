@@ -1,0 +1,36 @@
+# deps
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# build / caches
+dist/
+build/
+coverage/
+.turbo/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# env & secrets (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# notebooks output
+notebooks/.ipynb_checkpoints/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

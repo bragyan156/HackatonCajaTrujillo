@@ -1,0 +1,39 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["pyproject.toml", "uv.lock"],
+  "globalPassThroughEnv": ["UV_*", "VIRTUAL_ENV", "PYTHONPATH"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!tests/**"],
+      "outputs": ["dist/**"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "SUPABASE_*"]
+    },
+    "test:e2e": {
+      "cache": false,
+      "passThroughEnv": ["E2E_*", "VITE_*"]
+    },
+    "generate:api": {
+      "cache": false,
+      "outputs": ["openapi.json", "src/schema.ts"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

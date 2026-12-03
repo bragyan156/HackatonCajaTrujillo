@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+uv.lock
+**/dist
+**/coverage
+**/.turbo
+packages/api-client/src/schema.ts
+packages/api-client/openapi.json
+supabase/.temp
+*.py
