@@ -2,6 +2,7 @@ import { WarningCircleIcon } from '@phosphor-icons/react'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { Boton } from '@/components/Boton'
 import { Cargando, Vacio } from '@/components/Estados'
+import { useAuth } from '@/features/auth/hooks/auth-context'
 import { useMe } from '@/features/auth/hooks/use-me'
 import type { Me } from '@/features/auth/api/me-api'
 import type { Escenario, Perfil } from '@/lib/api/types'
@@ -45,6 +46,7 @@ function perfilDe(rol: Rol): Perfil {
 
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   const me = useMe()
+  const { signOut } = useAuth()
   const [escenarioId, setEscenarioId] = useState(escenarioGuardado)
   const usuario = me.data
 
@@ -54,7 +56,8 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       perfil: perfilDe(usuario.role),
       email: usuario.email ?? '',
       rol: usuario.role,
-      soloLectura: usuario.role === 'viewer',
+      // Fail closed: only roles known to write get write actions.
+      soloLectura: usuario.role !== 'admin' && usuario.role !== 'analyst',
       escenario: ESCENARIOS.find((e) => e.id === escenarioId) ?? ESCENARIO_INICIAL,
       cambiarEscenario: (id: string) => {
         if (!ESCENARIOS.some((e) => e.id === id)) return
@@ -75,7 +78,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
         icono={WarningCircleIcon}
         titulo="No pudimos cargar tu perfil"
         descripcion="Revisa tu conexión e inténtalo de nuevo."
-        accion={<Boton onClick={() => void me.refetch()}>Reintentar</Boton>}
+        accion={
+          <div className="flex gap-3">
+            <Boton onClick={() => void me.refetch()}>Reintentar</Boton>
+            <Boton variante="discreto" onClick={() => void signOut()}>
+              Cerrar sesión
+            </Boton>
+          </div>
+        }
       />
     )
   }

@@ -7,7 +7,7 @@ import { FormularioLogin } from './components/FormularioLogin'
 /** Where to go after signing in: the path the guard captured, else the dashboard. */
 function destino(state: unknown): string {
   const from = (state as { from?: unknown } | null)?.from
-  return typeof from === 'string' && from.startsWith('/') && from !== '/login' ? from : '/dashboard'
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && from !== '/login' ? from : '/dashboard'
 }
 
 export function PaginaLogin() {

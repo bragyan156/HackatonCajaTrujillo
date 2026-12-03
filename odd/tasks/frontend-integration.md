@@ -21,8 +21,8 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | --- | --- | --- | --- | --- |
 | T0 | S1 | inline | done | merge commit 150bec0, no conflicts; prototype builds (`tsc -b` exit 0) and runs |
 | T1 | S1, S2, S3 | delegated (writer: context backstop) | done | prototype in `apps/web`, `frontend/` removed; RED 6/10 then GREEN 10/10 (`RutaProtegida.test.tsx`); web 6/6 tasks, 17 tests; parent checked in Chrome that `/login` → `/dashboard` (gerente) looks the same as the prototype and shows the real email |
-| T2 | S4 | delegated (writer: parallel with T3) | pending | evidence/OCR in Gestiones, Expediente and the jefe summary |
-| T3 | S7 | delegated (writer: parallel with T2) | pending | ML views in the new design |
+| T2 | S4 | delegated (writer: parallel with T3) | in progress | evidence/OCR in Gestiones, Expediente and the jefe summary |
+| T3 | S7 | delegated (writer: parallel with T2) | in progress | ML views in the new design |
 | T4 | S5, S6 | inline | pending | e2e, docs, full checks, visual check in Chrome |
 
 ## Log
@@ -37,3 +37,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
   - Deleted tests to be rewritten: `evidence-flow.test.tsx` in T2 and `dataset-flow.test.tsx` in T3. Old pages remain readable at `git show 150bec0:apps/web/src/routes/<file>`.
   - The e2e specs moved to `e2e/tests/` and still assume no login (T4). `tiempo.spec.ts` data cases moved to vitest (`lib/mock/cortes-cartera.test.ts`).
   - The JS bundle is about 965 kB (Vite warning only).
+- **L7** (2026-12-03, parent): T1 committed as ea6009a. T2 and T3 writers launched in parallel with disjoint edit surfaces; T3 owns `app/router.tsx` and the nav, and the parent wires any `evidenceRoutes` from T2. An independent verifier checks ea6009a in the worktree `../CajaTrujillo-worktrees/verify-t1`.
+- **L8** (2026-12-03, verifier on ea6009a): S1, S2 and S3 met, with one blocker: signing out left the previous user's cached `/me` and the `cauce.*` localStorage data. Advisories: an unknown role failed open, the error state had no sign-out, and `from` accepted `//host`.
+  - Fixed in one correction batch by the parent. `AuthProvider` clears the React Query cache and the `cauce.*` keys when the user changes. Unknown roles are read-only. The profile error state offers "Cerrar sesión". The login destination rejects `//`.
+  - RED: 4 of 5 failing in `app/layouts/CerrarSesion.test.tsx`. GREEN: 5 of 5; `src/app` + auth + lib: 20 tests.

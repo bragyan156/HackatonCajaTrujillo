@@ -37,7 +37,9 @@ export function MenuUsuario() {
       {abierto ? (
         <div className="absolute right-0 top-full z-20 mt-1 w-64 border border-divisor bg-superficie-alta p-4">
           <p className="truncate text-dato text-tinta">{email}</p>
-          <p className="etiqueta mt-1 text-gris">Rol: {ETIQUETA_ROL[rol]}</p>
+          <p className="etiqueta mt-1 text-gris">
+            Rol: {(ETIQUETA_ROL as Partial<Record<string, string>>)[rol] ?? ETIQUETA_ROL.viewer}
+          </p>
           <button
             type="button"
             onClick={() => void salir()}
