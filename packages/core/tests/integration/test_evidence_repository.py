@@ -43,7 +43,7 @@ async def test_evidence_round_trips_with_its_extraction(session_factory: Session
             storage_path=new_path(),
             created_by=None,
             now=NOW,
-        )  # fmt: skip
+        )
     )
     doc = await repo.add(
         Evidence.document(
@@ -54,7 +54,7 @@ async def test_evidence_round_trips_with_its_extraction(session_factory: Session
             job_id=job.id,
             created_by=None,
             now=NOW,
-        )  # fmt: skip
+        )
     )
     assert await repo.get(photo.id) == photo
     assert await repo.get_by_job_id(job.id) == doc
@@ -83,7 +83,7 @@ async def test_the_schema_rejects_a_reused_image_path(session_factory: SessionFa
             storage_path=path,
             created_by=None,
             now=NOW,
-        )  # fmt: skip
+        )
     )
     with pytest.raises(IntegrityError):
         await repo.add(
@@ -94,5 +94,5 @@ async def test_the_schema_rejects_a_reused_image_path(session_factory: SessionFa
                 storage_path=path,
                 created_by=None,
                 now=NOW,
-            )  # fmt: skip
+            )
         )
