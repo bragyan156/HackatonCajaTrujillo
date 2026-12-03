@@ -146,6 +146,11 @@ class InMemoryObjectStorage:
             path=path, signed_url=f"http://storage.test/upload/{path}?token=t", token="t"
         )
 
+    async def create_signed_download_url(self, path: str, expires_in: int) -> str:
+        if path not in self.objects:
+            raise NotFoundError(f"Object {path} not found")
+        return f"http://storage.test/object/{path}?expires_in={expires_in}"
+
     async def exists(self, path: str) -> bool:
         return path in self.objects
 

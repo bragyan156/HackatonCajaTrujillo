@@ -1,6 +1,11 @@
 """In-memory fakes and a ready-made test container. Test support only."""
 
 from core.testing.container import build_test_container
+from core.testing.evidence import (
+    SAMPLE_EXTRACTION,
+    FakeImageDataExtractor,
+    InMemoryEvidenceRepository,
+)
 from core.testing.flow import (
     SAMPLE_CSV,
     FakeCipher,
@@ -23,9 +28,11 @@ from core.testing.memory import (
 
 __all__ = [
     "SAMPLE_CSV",
+    "SAMPLE_EXTRACTION",
     "FakeCipher",
     "FakeCleaningEngine",
     "FakeConnector",
+    "FakeImageDataExtractor",
     "FakeModelTrainer",
     "FakePredictor",
     "FakeTabularFile",
@@ -33,6 +40,7 @@ __all__ = [
     "FixedClock",
     "InMemoryDatasetRepository",
     "InMemoryDatasetVersionRepository",
+    "InMemoryEvidenceRepository",
     "InMemoryJobRepository",
     "InMemoryObjectStorage",
     "InMemoryUserRoleRepository",
