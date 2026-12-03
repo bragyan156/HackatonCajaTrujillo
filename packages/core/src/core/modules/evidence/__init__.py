@@ -36,6 +36,7 @@ from core.modules.evidence.domain.value_objects import (
 )
 from core.modules.evidence.infrastructure.adapters import (
     ClaudeImageDataExtractor,
+    OpenAICompatibleImageDataExtractor,
     UnconfiguredImageDataExtractor,
 )
 from core.modules.evidence.infrastructure.persistence.sqlalchemy import (
@@ -65,6 +66,7 @@ __all__ = [
     "ImageFile",
     "InvalidEvidenceTransitionError",
     "Movement",
+    "OpenAICompatibleImageDataExtractor",
     "SqlAlchemyEvidenceRepository",
     "UnconfiguredImageDataExtractor",
     "summarize",

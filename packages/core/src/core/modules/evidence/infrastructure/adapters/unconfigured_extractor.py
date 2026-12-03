@@ -7,4 +7,7 @@ class UnconfiguredImageDataExtractor:
     message, so an advisor can still type the data in by hand."""
 
     async def extract(self, image: bytes, content_type: str) -> ExtractedData:
-        raise ImageExtractionError("Image data extraction is not configured: set ANTHROPIC_API_KEY")
+        raise ImageExtractionError(
+            "Image data extraction is not configured: "
+            "set IMAGE_EXTRACTION_API_KEY or ANTHROPIC_API_KEY"
+        )

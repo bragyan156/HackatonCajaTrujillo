@@ -6,6 +6,7 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 
 from collections.abc import Mapping
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from core.config import Settings
@@ -35,6 +36,7 @@ from core.modules.evidence import (
     EvidenceRepositoryPort,
     EvidenceService,
     ImageDataExtractorPort,
+    OpenAICompatibleImageDataExtractor,
     SqlAlchemyEvidenceRepository,
     UnconfiguredImageDataExtractor,
 )
@@ -224,8 +226,20 @@ class Container:
 
 
 def build_image_extractor(settings: Settings) -> ImageDataExtractorPort:
-    """Claude vision when ``ANTHROPIC_API_KEY`` is set; otherwise extraction is disabled."""
-    key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else ""
+    """An OpenAI-compatible gateway when its URL and key are set, else Claude when
+    ``ANTHROPIC_API_KEY`` is set; otherwise extraction is disabled."""
+
+    def secret(value: SecretStr | None) -> str:
+        return value.get_secret_value().strip() if value else ""
+
+    gateway_key = secret(settings.image_extraction_api_key)
+    if settings.image_extraction_base_url.strip() and gateway_key:
+        return OpenAICompatibleImageDataExtractor(
+            base_url=settings.image_extraction_base_url.strip(),
+            api_key=gateway_key,
+            model=settings.image_extraction_model,
+        )
+    key = secret(settings.anthropic_api_key)
     if not key:
         return UnconfiguredImageDataExtractor()
     return ClaudeImageDataExtractor(api_key=key, model=settings.image_extraction_model)

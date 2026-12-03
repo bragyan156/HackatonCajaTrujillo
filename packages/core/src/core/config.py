@@ -49,7 +49,10 @@ class Settings(BaseSettings):
     api_cors_origins: str = "http://localhost:5173"
     api_rate_limit_per_minute: int = 120
 
-    # Evidence: image data extraction (Claude vision). Without a key, extraction is disabled.
+    # Evidence: image data extraction. An OpenAI-compatible gateway (base URL + key) wins;
+    # otherwise the Anthropic key selects Claude directly. With neither, extraction is off.
+    image_extraction_base_url: str = ""
+    image_extraction_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     image_extraction_model: str = "claude-opus-5-5"
 
