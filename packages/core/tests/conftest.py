@@ -2,9 +2,10 @@ from uuid import UUID
 
 import pytest
 
+from core.container import Container
 from core.modules.auth.domain.entities import Principal
 from core.modules.user.domain.value_objects import Role
-from core.testing import FixedClock, SequentialIds
+from core.testing import FixedClock, SequentialIds, build_test_container
 
 
 @pytest.fixture
@@ -34,3 +35,8 @@ def analyst() -> Principal:
 @pytest.fixture
 def viewer() -> Principal:
     return _principal(9003, Role.VIEWER)
+
+
+@pytest.fixture
+def container() -> Container:
+    return build_test_container()

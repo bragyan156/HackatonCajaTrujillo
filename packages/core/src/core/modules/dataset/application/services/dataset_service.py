@@ -54,6 +54,9 @@ class DatasetService:
         versions = await self._versions.list_for_dataset(dataset_id)
         return DatasetDetail(dataset=dataset, versions=tuple(versions))
 
+    async def get_dataset(self, dataset_id: UUID) -> Dataset:
+        return await self._require_dataset(dataset_id)
+
     async def list_versions(self, dataset_id: UUID) -> list[DatasetVersion]:
         await self._require_dataset(dataset_id)
         return await self._versions.list_for_dataset(dataset_id)

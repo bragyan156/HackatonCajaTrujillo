@@ -25,6 +25,13 @@ Python import package `api` (src layout), npm name `@repo/api`. All business log
 - `modules/<module>/{router.py, controller.py, schemas.py}` - same module names as
   `packages/core` and `apps/web/src/features`.
 
+## Modules
+
+`dataset` (reference slice), `job`, `user` (`/me`), `source`, `extraction`, `cleaning`, `training`,
+`model_registry` (served under `/models`) and `inference`. Endpoints that start background work
+(`POST /extractions`, `/cleaning/runs`, `/training/jobs`, `/inference/batch`) return `202` with
+`{ "data": { "job_id": ... } }`; clients poll `GET /jobs/{id}`.
+
 ## Conventions
 
 - Controllers hold no logic: no branching on business rules, no repositories, no ORM.

@@ -4,11 +4,13 @@ from uuid import UUID
 
 import jwt
 from jwt import PyJWKClient
+from jwt.types import Options
 
 from core.modules.auth.domain.entities import TokenClaims
 from core.shared.domain.errors import UnauthorizedError
 
 _JWKS_ALGORITHMS = ["RS256", "ES256"]
+_REQUIRED: Options = {"require": ["exp", "sub", "aud"]}
 
 
 class SupabaseJwtVerifier:
@@ -34,6 +36,18 @@ class SupabaseJwtVerifier:
 
     def _decode(self, token: str) -> dict[str, Any]:
         if self._secret:
-            return jwt.decode(token, self._secret, algorithms=["HS256"], audience=self._audience)
+            return jwt.decode(
+                token,
+                self._secret,
+                algorithms=["HS256"],
+                audience=self._audience,
+                options=_REQUIRED,
+            )
         key = self._jwks.get_signing_key_from_jwt(token).key
-        return jwt.decode(token, key, algorithms=_JWKS_ALGORITHMS, audience=self._audience)
+        return jwt.decode(
+            token,
+            key,
+            algorithms=_JWKS_ALGORITHMS,
+            audience=self._audience,
+            options=_REQUIRED,
+        )

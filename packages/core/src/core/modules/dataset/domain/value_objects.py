@@ -60,6 +60,19 @@ class StoragePath:
     def raw_version(cls, dataset_id: UUID, version_id: UUID) -> "StoragePath":
         return cls(f"raw/{dataset_id}/{version_id}.parquet")
 
+    @classmethod
+    def clean_version(cls, dataset_id: UUID, version_id: UUID) -> "StoragePath":
+        return cls(f"clean/{dataset_id}/{version_id}.parquet")
+
+    @classmethod
+    def extraction_output(cls, dataset_id: UUID, run_id: UUID) -> "StoragePath":
+        return cls(f"raw/{dataset_id}/{run_id}.parquet")
+
+    @classmethod
+    def quality_report(cls, dataset_id: UUID, version_id: UUID) -> "StoragePath":
+        return cls(f"reports/{dataset_id}/{version_id}/quality.json")
+
     @staticmethod
-    def upload_prefix(dataset_id: UUID) -> str:
-        return f"raw/{dataset_id}/uploads/"
+    def is_upload_path(value: str, dataset_id: UUID) -> bool:
+        """Strict canonical form of an upload: ``raw/{dataset_id}/uploads/{uuid}.csv``."""
+        return re.fullmatch(rf"raw/{dataset_id}/uploads/[0-9a-f-]{{36}}\.csv", value) is not None

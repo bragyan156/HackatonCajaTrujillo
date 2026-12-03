@@ -1,4 +1,7 @@
-"""User module: roles. Public API only; ORM models are never exported."""
+"""User module: roles.
+
+Public API only; ORM models are never exported.
+"""
 
 from core.modules.user.application.ports import UserRoleRepositoryPort
 from core.modules.user.application.services import UserService

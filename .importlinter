@@ -42,3 +42,9 @@ containers =
     core.modules.job
     core.modules.auth
     core.modules.user
+    core.modules.source
+    core.modules.extraction
+    core.modules.cleaning
+    core.modules.model_registry
+    core.modules.training
+    core.modules.inference

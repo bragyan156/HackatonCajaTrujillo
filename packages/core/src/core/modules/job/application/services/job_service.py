@@ -21,10 +21,11 @@ class JobService:
         self._clock = clock
         self._ids = ids
 
-    async def create_and_enqueue(
+    async def create(
         self, job_type: JobType, payload: Mapping[str, Any], created_by: UUID | None
     ) -> Job:
-        job = await self._jobs.add(
+        """Persist a queued job without enqueueing it (so a run record can reference it first)."""
+        return await self._jobs.add(
             Job.queued(
                 job_id=self._ids.new_id(),
                 job_type=job_type,
@@ -33,12 +34,20 @@ class JobService:
                 now=self._clock.now(),
             )
         )
+
+    async def enqueue(self, job: Job) -> None:
         try:
-            await self._queue.enqueue(job_type.value, job.id, payload)
+            await self._queue.enqueue(job.type.value, job.id, job.payload)
         except Exception as exc:
             failed = job.fail(f"enqueue failed: {exc}", self._clock.now())
             await self._jobs.update(failed)
             raise
+
+    async def create_and_enqueue(
+        self, job_type: JobType, payload: Mapping[str, Any], created_by: UUID | None
+    ) -> Job:
+        job = await self.create(job_type, payload, created_by)
+        await self.enqueue(job)
         return job
 
     async def get(self, job_id: UUID) -> Job:

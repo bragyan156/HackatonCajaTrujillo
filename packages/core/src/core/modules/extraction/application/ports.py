@@ -1,0 +1,16 @@
+from typing import Protocol
+from uuid import UUID
+
+from core.modules.extraction.domain.entities import ExtractionRun
+
+
+class ExtractionRunRepositoryPort(Protocol):
+    async def add(self, run: ExtractionRun) -> ExtractionRun: ...
+
+    async def get(self, run_id: UUID) -> ExtractionRun | None: ...
+
+    async def get_by_job_id(self, job_id: UUID) -> ExtractionRun | None: ...
+
+    async def update(self, run: ExtractionRun) -> ExtractionRun: ...
+
+    async def list(self) -> list[ExtractionRun]: ...

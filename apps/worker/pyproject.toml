@@ -1,0 +1,33 @@
+[project]
+name = "worker"
+version = "0.1.0"
+description = "Celery worker: one processor per job, each calling a core service"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "core",
+  "celery>=5.7",
+  "redis>=8",
+]
+
+[tool.uv.sources]
+core = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.4",
+  "pytest>=9",
+  "pytest-asyncio>=1.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"

@@ -1,4 +1,7 @@
-"""Dataset module (reference slice). Public API only; ORM models are never exported."""
+"""Dataset module (reference slice).
+
+Public API only; ORM models are never exported.
+"""
 
 from core.modules.dataset.application.ports import (
     DatasetRepositoryPort,

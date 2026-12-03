@@ -4,10 +4,22 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 ``build_container`` builds the real adapters from ``Settings``.
 """
 
+from collections.abc import Mapping
+
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from core.config import Settings
 from core.modules.auth import AuthService, SupabaseJwtVerifier, TokenVerifierPort
+from core.modules.cleaning import (
+    CleaningEnginePort,
+    CleaningRunRepositoryPort,
+    CleaningService,
+    PipelineRepositoryPort,
+    PolarsCleaningEngine,
+    SqlAlchemyCleaningRunRepository,
+    SqlAlchemyPipelineRepository,
+    default_steps,
+)
 from core.modules.dataset import (
     DatasetRepositoryPort,
     DatasetService,
@@ -18,7 +30,45 @@ from core.modules.dataset import (
     SqlAlchemyDatasetVersionRepository,
     TabularFilePort,
 )
+from core.modules.extraction import (
+    ExtractionRunRepositoryPort,
+    ExtractionService,
+    SqlAlchemyExtractionRunRepository,
+)
+from core.modules.inference import (
+    InferenceService,
+    JoblibModelPredictor,
+    LoadedModelCache,
+    PredictionBatchRepositoryPort,
+    PredictorPort,
+    SqlAlchemyPredictionBatchRepository,
+)
 from core.modules.job import JobRepositoryPort, JobService, SqlAlchemyJobRepository
+from core.modules.model_registry import (
+    BucketModelArtifactStorage,
+    ModelArtifactStoragePort,
+    ModelRegistryPort,
+    ModelRegistryService,
+    SqlAlchemyModelRegistry,
+)
+from core.modules.source import (
+    FernetSecretCipher,
+    FileCsvConnector,
+    SampleDataConnector,
+    SecretCipherPort,
+    SourceConnectorPort,
+    SourceRepositoryPort,
+    SourceService,
+    SourceType,
+    SqlAlchemySourceRepository,
+)
+from core.modules.training import (
+    ModelTrainerPort,
+    SklearnModelTrainer,
+    SqlAlchemyTrainingJobRepository,
+    TrainingJobRepositoryPort,
+    TrainingService,
+)
 from core.modules.user import SqlAlchemyUserRoleRepository, UserRoleRepositoryPort, UserService
 from core.shared.application.ports import (
     ClockPort,
@@ -50,6 +100,19 @@ class Container:
         dataset_repository: DatasetRepositoryPort,
         dataset_version_repository: DatasetVersionRepositoryPort,
         job_repository: JobRepositoryPort,
+        source_repository: SourceRepositoryPort,
+        secret_cipher: SecretCipherPort,
+        source_connectors: Mapping[SourceType, SourceConnectorPort],
+        extraction_run_repository: ExtractionRunRepositoryPort,
+        pipeline_repository: PipelineRepositoryPort,
+        cleaning_run_repository: CleaningRunRepositoryPort,
+        cleaning_engine: CleaningEnginePort,
+        training_job_repository: TrainingJobRepositoryPort,
+        model_trainer: ModelTrainerPort,
+        model_registry: ModelRegistryPort,
+        model_artifacts: ModelArtifactStoragePort,
+        prediction_batch_repository: PredictionBatchRepositoryPort,
+        predictor: PredictorPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -63,6 +126,20 @@ class Container:
         self.dataset_repository = dataset_repository
         self.dataset_version_repository = dataset_version_repository
         self.job_repository = job_repository
+        self.source_repository = source_repository
+        self.secret_cipher = secret_cipher
+        self.source_connectors = source_connectors
+        self.extraction_run_repository = extraction_run_repository
+        self.pipeline_repository = pipeline_repository
+        self.cleaning_run_repository = cleaning_run_repository
+        self.cleaning_engine = cleaning_engine
+        self.training_job_repository = training_job_repository
+        self.model_trainer = model_trainer
+        self.model_registry = model_registry
+        self.model_artifacts = model_artifacts
+        self.prediction_batch_repository = prediction_batch_repository
+        self.predictor = predictor
+        self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
         self.auth_service = AuthService(token_verifier, self.user_service)
@@ -73,6 +150,53 @@ class Container:
             dataset_repository, dataset_version_repository, storage, tabular_file, clock, ids
         )
         self.job_service = JobService(job_repository, job_queue, clock, ids)
+        self.source_service = SourceService(
+            source_repository, secret_cipher, source_connectors, clock, ids
+        )
+        self.extraction_service = ExtractionService(
+            extraction_run_repository,
+            self.source_service,
+            self.dataset_service,
+            self.dataset_version_service,
+            self.job_service,
+            clock,
+            ids,
+        )
+        self.cleaning_service = CleaningService(
+            pipeline_repository,
+            cleaning_run_repository,
+            self.dataset_service,
+            self.dataset_version_service,
+            cleaning_engine,
+            storage,
+            self.job_service,
+            clock,
+            ids,
+        )
+        self.model_registry_service = ModelRegistryService(
+            model_registry, model_artifacts, clock, ids
+        )
+        self.training_service = TrainingService(
+            training_job_repository,
+            self.dataset_service,
+            self.dataset_version_service,
+            model_trainer,
+            self.model_registry_service,
+            self.job_service,
+            clock,
+            ids,
+        )
+        self.inference_service = InferenceService(
+            prediction_batch_repository,
+            self.model_registry_service,
+            self.dataset_version_service,
+            predictor,
+            self.model_cache,
+            storage,
+            self.job_service,
+            clock,
+            ids,
+        )
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -115,6 +239,28 @@ def build_container(settings: Settings) -> Container:
         dataset_repository=SqlAlchemyDatasetRepository(session_factory),
         dataset_version_repository=SqlAlchemyDatasetVersionRepository(session_factory),
         job_repository=SqlAlchemyJobRepository(session_factory),
+        source_repository=SqlAlchemySourceRepository(session_factory),
+        secret_cipher=FernetSecretCipher(
+            settings.credentials_encryption_key.get_secret_value()
+            if settings.credentials_encryption_key
+            else None
+        ),
+        source_connectors={
+            SourceType.FILE: FileCsvConnector(storage),
+            SourceType.API: SampleDataConnector(SourceType.API),
+            SourceType.DATABASE: SampleDataConnector(SourceType.DATABASE),
+            SourceType.SCRAPING: SampleDataConnector(SourceType.SCRAPING),
+        },
+        extraction_run_repository=SqlAlchemyExtractionRunRepository(session_factory),
+        pipeline_repository=SqlAlchemyPipelineRepository(session_factory),
+        cleaning_run_repository=SqlAlchemyCleaningRunRepository(session_factory),
+        cleaning_engine=PolarsCleaningEngine(default_steps()),
+        training_job_repository=SqlAlchemyTrainingJobRepository(session_factory),
+        model_trainer=SklearnModelTrainer(),
+        model_registry=SqlAlchemyModelRegistry(session_factory),
+        model_artifacts=BucketModelArtifactStorage(storage),
+        prediction_batch_repository=SqlAlchemyPredictionBatchRepository(session_factory),
+        predictor=JoblibModelPredictor(),
     )
     container.engine = engine
     return container

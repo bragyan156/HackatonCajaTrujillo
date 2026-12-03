@@ -1,20 +1,21 @@
-# uv workspace root. Members are listed explicitly; add `apps/worker` here when it exists.
+# uv workspace root. Members are listed explicitly.
 [project]
 name = "cajatrujillo"
 version = "0.0.0"
 description = "Data/ML monorepo (uv workspace root)"
 requires-python = ">=3.12,<3.13"
-dependencies = ["core", "api"]
+dependencies = ["core", "api", "worker"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/core", "apps/api"]
+members = ["packages/core", "apps/api", "apps/worker"]
 
 [tool.uv.sources]
 core = { workspace = true }
 api = { workspace = true }
+worker = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -59,5 +60,10 @@ init_typed = true
 warn_required_dynamic_aliases = true
 
 [[tool.mypy.overrides]]
-module = ["asyncpg.*"]
+module = ["asyncpg.*", "sklearn.*", "joblib.*", "celery.*", "kombu.*"]
 ignore_missing_imports = true
+
+# Celery ships no type information; its task decorator is untyped.
+[[tool.mypy.overrides]]
+module = ["worker.processors.*"]
+disallow_untyped_decorators = false

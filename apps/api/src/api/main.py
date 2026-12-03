@@ -9,8 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.error_handlers import register_exception_handlers
 from api.middleware import AuthMiddleware, RateLimitMiddleware, RequestLoggingMiddleware
+from api.modules.cleaning.router import router as cleaning_router
 from api.modules.dataset.router import router as dataset_router
+from api.modules.extraction.router import router as extraction_router
+from api.modules.inference.router import router as inference_router
 from api.modules.job.router import router as job_router
+from api.modules.model_registry.router import router as model_registry_router
+from api.modules.source.router import router as source_router
+from api.modules.training.router import router as training_router
 from api.modules.user.router import router as user_router
 from api.schemas import DataResponse
 from core.config import Settings
@@ -62,6 +68,15 @@ def create_app(container: Container | None = None) -> FastAPI:
     v1.include_router(user_router)
     v1.include_router(dataset_router)
     v1.include_router(job_router)
+    for module_router in (
+        source_router,
+        extraction_router,
+        cleaning_router,
+        training_router,
+        model_registry_router,
+        inference_router,
+    ):
+        v1.include_router(module_router)
     app.include_router(v1)
     return app
 
