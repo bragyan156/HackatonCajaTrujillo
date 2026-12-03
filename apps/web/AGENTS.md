@@ -1,7 +1,7 @@
 # apps/web (@repo/web)
 
 React 19 + Vite 8 + TypeScript 6, Tailwind 4, React Router (data router), TanStack Query 5, Zustand 5,
-react-hook-form + zod 4, Supabase JS (auth only). Design system: `@repo/ui`. API types and client: `@repo/api-client`.
+react-hook-form + zod 4, Supabase JS (auth only). UI: the CAUCE design (Spanish identifiers: `src/components`, `src/styles/tokens.css`, `src/app/layouts`). API types and client: `@repo/api-client`.
 
 ## Commands (run from the repository root with `pnpm --filter @repo/web <script>`)
 
@@ -18,8 +18,11 @@ react-hook-form + zod 4, Supabase JS (auth only). Design system: `@repo/ui`. API
 
 ```
 src/
-  app/        App.tsx (providers + router), router.tsx (route table, exported for tests)
-  routes/     route components = containers (hooks + navigation) and the protected layout
+  app/        App.tsx (providers + router), router.tsx (route table, exported for tests), sesion.tsx
+              (`useSesion()`: mock profile from the real `/me` role, real email, `soloLectura`), layouts/
+              (`RutaProtegida` guard, `LayoutInterno`, header with `MenuUsuario`)
+  components/ shared CAUCE presentational components (Boton, Seccion, Estados, ...)
+  styles/     tokens.css (Tailwind 4 `@theme`, dark only)
   features/<module>/{api,hooks,components,schemas,types.ts}
               modules: dataset (reference), job, source, extraction, cleaning, training,
               model_registry, inference, auth. Names mirror packages/core and apps/api.

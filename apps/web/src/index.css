@@ -1,7 +1,3 @@
-@import '@repo/ui/styles.css';
-
-@source '../../../packages/ui/src';
-
 /* Evidence summary chart: categorical slots 1-2 of the validated data-viz palette. */
 .evidence-viz {
   --series-income: #257de0;
