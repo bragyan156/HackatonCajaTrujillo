@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { CARTERA } from '@/lib/mock/cartera'
 import { useSesion } from './sesion'
-import type { CasoLocal, CasosLocales, EvidenciaLocal } from '@/lib/gestion'
+import type { CasoLocal, CasosLocales } from '@/lib/gestion'
 import { casoDe, ESTADOS } from '@/lib/gestion'
 import type { EstadoGestion } from '@/lib/api/types'
 import { ContextoOperaciones } from './operaciones-contexto'
@@ -30,7 +30,7 @@ export function ProveedorOperaciones({ children }: { children: ReactNode }) {
   function guardar(id: string, caso: CasoLocal) {
     const siguiente = { ...actual.current, [id]: caso }
     try { localStorage.setItem(CLAVE, JSON.stringify(siguiente)) }
-    catch { throw new Error('No hay espacio para guardar. Usa un archivo más pequeño.') }
+    catch { throw new Error('No hay espacio para guardar en este navegador.') }
     actual.current = siguiente
     setCasos(siguiente)
   }
@@ -51,27 +51,5 @@ export function ProveedorOperaciones({ children }: { children: ReactNode }) {
     guardar(id, { ...caso, ...extras, estado, historial: [...caso.historial, evento(accion, detalle.trim())] })
   }
 
-  async function adjuntar(id: string, archivo: File) {
-    comprobar(id)
-    if (!['image/jpeg', 'image/png', 'application/pdf'].includes(archivo.type)) throw new Error('Usa una imagen JPG, PNG o un PDF.')
-    if (archivo.size > 1_500_000) throw new Error('El archivo debe pesar menos de 1,5 MB.')
-    const contenido = await new Promise<string>((resolve, reject) => {
-      const lector = new FileReader()
-      lector.onload = () => resolve(String(lector.result))
-      lector.onerror = () => reject(new Error('No pudimos leer el archivo.'))
-      lector.readAsDataURL(archivo)
-    })
-    const caso = comprobar(id)
-    const evidencia: EvidenciaLocal = { id: crypto.randomUUID(), nombre: archivo.name, tipo: archivo.type, contenido, fecha: new Date().toISOString(), revision: 'pendiente' }
-    guardar(id, { ...caso, evidencias: [...caso.evidencias, evidencia], historial: [...caso.historial, evento('Evidencia adjunta', archivo.name)] })
-  }
-
-  function revisar(id: string, evidenciaId: string, resultado: EvidenciaLocal['revision']) {
-    const caso = comprobar(id)
-    const archivo = caso.evidencias.find((e) => e.id === evidenciaId)
-    if (!archivo) throw new Error('No encontramos la evidencia.')
-    guardar(id, { ...caso, estado: 'en-evaluacion', evidencias: caso.evidencias.map((e) => e.id === evidenciaId ? { ...e, revision: resultado } : e), historial: [...caso.historial, evento('Revisión de evidencia', `${archivo.nombre}: ${resultado}`)] })
-  }
-
-  return <ContextoOperaciones.Provider value={{ casos, registrar, adjuntar, revisar }}>{children}</ContextoOperaciones.Provider>
+  return <ContextoOperaciones.Provider value={{ casos, registrar }}>{children}</ContextoOperaciones.Provider>
 }

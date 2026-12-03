@@ -21,7 +21,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | --- | --- | --- | --- | --- |
 | T0 | S1 | inline | done | merge commit 150bec0, no conflicts; prototype builds (`tsc -b` exit 0) and runs |
 | T1 | S1, S2, S3 | delegated (writer: context backstop) | done | prototype in `apps/web`, `frontend/` removed; RED 6/10 then GREEN 10/10 (`RutaProtegida.test.tsx`); web 6/6 tasks, 17 tests; parent checked in Chrome that `/login` → `/dashboard` (gerente) looks the same as the prototype and shows the real email |
-| T2 | S4 | delegated (writer: parallel with T3) | in progress | evidence/OCR in Gestiones, Expediente and the jefe summary |
+| T2 | S4 | delegated (writer: parallel with T3) | done | Evidence/OCR is inline in the Gestiones "Evidencias" tab (`?tab=evidencias`), the Expediente's Economía tab and the jefe's Reportes. RED 10/12, GREEN 12/12. The parent fixed the asesor dashboard counter so it comes from the API (RED 1/2, GREEN 2/2) and the header copy. |
 | T3 | S7 | delegated (writer: parallel with T2) | in progress | ML views in the new design |
 | T4 | S5, S6 | inline | pending | e2e, docs, full checks, visual check in Chrome |
 
@@ -41,3 +41,8 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 - **L8** (2026-12-03, verifier on ea6009a): S1, S2 and S3 met, with one blocker: signing out left the previous user's cached `/me` and the `cauce.*` localStorage data. Advisories: an unknown role failed open, the error state had no sign-out, and `from` accepted `//host`.
   - Fixed in one correction batch by the parent. `AuthProvider` clears the React Query cache and the `cauce.*` keys when the user changes. Unknown roles are read-only. The profile error state offers "Cerrar sesión". The login destination rejects `//`.
   - RED: 4 of 5 failing in `app/layouts/CerrarSesion.test.tsx`. GREEN: 5 of 5; `src/app` + auth + lib: 20 tests.
+- **L9** (2026-12-03, T2 writer, checked by the parent):
+  - The `@repo/ui` evidence components were replaced by `features/evidence/components/*` in the new design.
+  - The viewer (`soloLectura`) sees the evidence but cannot upload, correct or confirm.
+  - The old per-day bar chart became a table: its `--series-*` CSS variables are gone.
+  - Two fixes were outside T2's surface, so the parent made them: the asesor's "Evidencias por revisar" now counts real documents in their demo portfolio, and the header's info panel no longer says evidence lives in the browser.

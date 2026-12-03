@@ -25,29 +25,29 @@ export const DOCUMENT_TYPES: readonly DocumentType[] = [
 export const MOVEMENTS: readonly Movement[] = ['income', 'expense']
 
 export const KIND_LABELS: Record<EvidenceKind, string> = {
-  photo: 'Visual evidence',
-  document: 'Document with data',
+  photo: 'Foto del negocio',
+  document: 'Documento con datos',
 }
 
 export const STATUS_LABELS: Record<EvidenceStatus, string> = {
-  stored: 'Stored',
-  queued: 'Queued',
-  extracting: 'Extracting',
-  needs_review: 'Needs review',
-  failed: 'Extraction failed',
-  confirmed: 'Confirmed',
+  stored: 'Guardada',
+  queued: 'En cola',
+  extracting: 'Leyendo datos',
+  needs_review: 'Por revisar',
+  failed: 'Lectura fallida',
+  confirmed: 'Confirmada',
 }
 
 export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
-  receipt: 'Receipt',
-  invoice: 'Invoice',
-  sales_notebook: 'Sales notebook',
-  other: 'Other',
+  receipt: 'Boleta',
+  invoice: 'Factura',
+  sales_notebook: 'Cuaderno de ventas',
+  other: 'Otro',
 }
 
 export const MOVEMENT_LABELS: Record<Movement, string> = {
-  income: 'Income',
-  expense: 'Expense',
+  income: 'Ingreso',
+  expense: 'Gasto',
 }
 
 /** Statuses during which the detail view keeps polling for the extraction result. */

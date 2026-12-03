@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowUpRightIcon, FileTextIcon, PhoneIcon, UploadSimpleIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, PhoneIcon } from '@phosphor-icons/react'
 import { Encabezado } from '@/components/Seccion'
 import { Pestanas } from '@/components/Pestanas'
 import { Selector } from '@/components/Selector'
@@ -8,6 +8,9 @@ import { Boton } from '@/components/Boton'
 import { Semaforo } from '@/components/Semaforo'
 import { EstadoGestion } from '@/components/EstadoGestion'
 import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
+import { useSesion } from '@/app/sesion'
+import { EvidenciaCliente } from '@/features/evidence/components/EvidenciaCliente'
+import { useEvidenceList } from '@/features/evidence/hooks/use-evidence'
 import { casoDe, ESTADOS, ALTERNATIVAS } from '@/lib/gestion'
 import type { ClienteCartera, EstadoGestion as Estado } from '@/lib/api/types'
 import { formatearSoles } from '@/lib/formato'
@@ -40,16 +43,18 @@ export function Gestiones() {
 }
 
 export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
-  const { casos, registrar, adjuntar, revisar } = useOperaciones()
+  const { casos, registrar } = useOperaciones()
+  const { soloLectura } = useSesion()
+  const [params] = useSearchParams()
+  const evidencias = useEvidenceList({ client_code: cliente.clienteId })
   const caso = casoDe(casos, cliente.clienteId)
-  const [tab, setTab] = useState('actividad')
+  const [tab, setTab] = useState(params.get('tab') === 'evidencias' ? 'evidencias' : 'actividad')
   const [accion, setAccion] = useState('contacto')
   const [observacion, setObservacion] = useState('')
   const [alternativa, setAlternativa] = useState<string>(ALTERNATIVAS[0] ?? '')
   const [fecha, setFecha] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
-  const [subiendo, setSubiendo] = useState(false)
   const [fechaMinima] = useState(() => new Date().toISOString().slice(0, 10))
   const cerrado = caso.estado === 'cerrado'
 
@@ -82,16 +87,6 @@ export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
     } catch (err) { setError(err instanceof Error ? err.message : 'No pudimos guardar el registro.') }
   }
 
-  async function cargar(archivo: File | undefined) {
-    if (!archivo) return
-    setSubiendo(true)
-    setError('')
-    setMensaje('')
-    try { await adjuntar(cliente.clienteId, archivo); setMensaje('Evidencia guardada en este navegador') }
-    catch (err) { setError(err instanceof Error ? err.message : 'No pudimos guardar el archivo.') }
-    finally { setSubiendo(false) }
-  }
-
   return (
     <section aria-label={`Gestión de ${cliente.negocio}`} className="min-w-0">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -99,20 +94,9 @@ export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
         <Link to={`/cartera/${cliente.clienteId}`} className="inline-flex items-center gap-2 text-dato text-tinta-2 hover:text-white">Expediente<ArrowUpRightIcon size={16} aria-hidden /></Link>
       </div>
       <div className="mb-6 flex flex-wrap items-center gap-3"><EstadoGestion estado={caso.estado} />{caso.proximaRevision ? <span className="text-meta text-tinta-2">Próxima revisión: {caso.proximaRevision}</span> : null}</div>
-      <Pestanas etiqueta="Detalle de gestión" items={[{ id: 'actividad', titulo: 'Actividad' }, { id: 'evidencias', titulo: `Evidencias ${caso.evidencias.length}` }, { id: 'decision', titulo: 'Alternativas' }]} valor={tab} cambiar={(id) => { setTab(id); if (id === 'decision' && !cerrado) setAccion('propuesta') }}>
+      <Pestanas etiqueta="Detalle de gestión" items={[{ id: 'actividad', titulo: 'Actividad' }, { id: 'evidencias', titulo: `Evidencias ${evidencias.data?.length ?? 0}` }, { id: 'decision', titulo: 'Alternativas' }]} valor={tab} cambiar={(id) => { setTab(id); if (id === 'decision' && !cerrado) setAccion('propuesta') }}>
         {tab === 'evidencias' ? (
-          <div>
-            <label className="mb-6 flex cursor-pointer items-center gap-3 rounded-superficie border border-dashed border-divisor-alto p-5 text-dato text-tinta-2">
-              <UploadSimpleIcon size={22} aria-hidden /><span>{subiendo ? 'Guardando archivo…' : 'Adjuntar evidencia de demostración'}<span className="mt-1 block text-meta text-gris">JPG, PNG o PDF · hasta 1,5 MB</span></span>
-              <input type="file" aria-label="Adjuntar evidencia" accept="image/jpeg,image/png,application/pdf" disabled={subiendo || cerrado} className="sr-only" onChange={(e) => { void cargar(e.target.files?.[0]); e.target.value = '' }} />
-            </label>
-            <ul className="space-y-4">{caso.evidencias.map((ev) => <li key={ev.id} className="rounded-superficie border border-divisor bg-superficie p-4">
-              <div className="flex items-start gap-3"><FileTextIcon size={20} className="shrink-0 text-gris" aria-hidden /><div className="min-w-0 flex-1"><p className="break-words text-dato text-white">{ev.nombre}</p><p className="mt-1 text-meta text-gris">{ev.revision === 'pendiente' ? 'Por revisar' : ev.revision === 'validada' ? 'Validada por el asesor' : 'Requiere nueva evidencia'}</p></div><a href={ev.contenido} download={ev.nombre} className="text-meta text-tinta-2 underline">Descargar</a></div>
-              {ev.tipo.startsWith('image/') ? <img src={ev.contenido} alt={`Evidencia: ${ev.nombre}`} className="mt-4 max-h-48 rounded-control object-contain" /> : null}
-              {!cerrado && ev.revision === 'pendiente' ? <div className="mt-4 flex flex-wrap gap-2">{(['validada', 'rechazada'] as const).map((r) => <Boton key={r} tamano="compacto" onClick={() => { try { revisar(cliente.clienteId, ev.id, r); setMensaje('Revisión guardada') } catch (err) { setError(String(err)) } }}>{r === 'validada' ? 'Validar evidencia' : 'Pedir nueva evidencia'}</Boton>)}</div> : null}
-            </li>)}</ul>
-            {caso.evidencias.length === 0 ? <p className="py-6 text-dato text-gris">Aún no hay archivos adjuntos.</p> : null}
-          </div>
+          <EvidenciaCliente clientCode={cliente.clienteId} soloLectura={soloLectura} />
         ) : (
           <>
             {tab === 'decision' && caso.alternativa ? <p className="mb-6 rounded-control bg-superficie p-4 text-dato text-tinta-2">Propuesta registrada: <span className="text-white">{caso.alternativa}</span></p> : null}

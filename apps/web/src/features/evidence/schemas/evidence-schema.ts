@@ -8,21 +8,21 @@ export const uploadEvidenceSchema = z.object({
   client_code: z
     .string()
     .trim()
-    .min(1, 'Client code is required')
-    .max(64, 'Client code is at most 64 characters'),
-  description: z.string().trim().max(1000, 'Description is at most 1000 characters'),
+    .min(1, 'Indica el código de cliente')
+    .max(64, 'El código de cliente admite hasta 64 caracteres'),
+  description: z.string().trim().max(1000, 'La descripción admite hasta 1000 caracteres'),
 })
 export type UploadEvidenceValues = z.infer<typeof uploadEvidenceSchema>
 
-const optionalDay = z.string().refine((v) => v === '' || DAY.test(v), 'Use the YYYY-MM-DD format')
+const optionalDay = z.string().refine((v) => v === '' || DAY.test(v), 'Usa el formato AAAA-MM-DD')
 const optionalMoney = z
   .string()
   .trim()
-  .refine((v) => v === '' || MONEY.test(v), 'Enter an amount such as 12.50')
+  .refine((v) => v === '' || MONEY.test(v), 'Ingresa un monto como 12.50')
 
 export const entrySchema = z.object({
-  description: z.string().trim().max(500, 'Description is at most 500 characters'),
-  amount: z.string().trim().regex(MONEY, 'Enter an amount such as 12.50'),
+  description: z.string().trim().max(500, 'La descripción admite hasta 500 caracteres'),
+  amount: z.string().trim().regex(MONEY, 'Ingresa un monto como 12.50'),
   movement: z.enum(MOVEMENTS),
   entry_date: optionalDay,
   /** Not edited in the form, carried through so a correction does not drop it. */
@@ -36,9 +36,9 @@ export const reviewSchema = z.object({
   currency: z
     .string()
     .trim()
-    .regex(/^[A-Za-z]{3}$/, 'Use a three-letter code such as PEN'),
+    .regex(/^[A-Za-z]{3}$/, 'Usa un código de tres letras, como PEN'),
   total: optionalMoney,
-  entries: z.array(entrySchema).max(500, 'At most 500 lines'),
+  entries: z.array(entrySchema).max(500, 'Máximo 500 líneas'),
 })
 export type ReviewValues = z.infer<typeof reviewSchema>
 export type EntryValues = z.infer<typeof entrySchema>

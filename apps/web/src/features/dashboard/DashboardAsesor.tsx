@@ -1,4 +1,3 @@
-import { casoDe } from '@/lib/gestion'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRightIcon as ArrowRight, FileTextIcon as FileCheck, MapPinIcon as MapPin } from '@phosphor-icons/react'
 import { Boton } from '@/components/Boton'
@@ -6,21 +5,25 @@ import { Cifra } from '@/components/Cifra'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { ListaClientes } from './ListaClientes'
 import { useSesion } from '@/app/sesion'
-import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
+import { useCartera } from '@/app/operaciones-contexto'
 import { formatearFecha, formatearSoles } from '@/lib/formato'
+import { useEvidenceList } from '@/features/evidence/hooks/use-evidence'
+import { isReviewable } from '@/features/evidence/types'
 
 export function DashboardAsesor() {
   const { perfil, escenario } = useSesion()
   const navegar = useNavigate()
-  const { casos } = useOperaciones()
 
   const carteraPropia = useCartera()
   const hoy = carteraPropia.filter((c) => c.estadoGestion !== 'cerrado')
     .sort((a, b) => b.perdidaProxy - a.perdidaProxy)
     .slice(0, 5)
 
-  const paraRevisar = carteraPropia.filter((c) => casoDe(casos, c.clienteId).evidencias.some((e) => e.revision === 'pendiente'))
-  const evidencias = paraRevisar.reduce((s, c) => s + casoDe(casos, c.clienteId).evidencias.filter((e) => e.revision === 'pendiente').length, 0)
+  // Real documents waiting for review (or typed by hand after a failed read) in this advisor's portfolio.
+  const documentos = useEvidenceList({ kind: 'document' })
+  const propios = new Set(carteraPropia.map((c) => c.clienteId))
+  const porRevisar = (documentos.data ?? []).filter((e) => isReviewable(e) && propios.has(e.client_code))
+  const evidencias = porRevisar.length
   const saldoEnRiesgo = hoy.reduce((s, c) => s + c.saldoCapital, 0)
   const candidatosVisita = hoy.filter((c) => c.nivelRiesgo === 'critico')
   const visitas = [...new Set(candidatosVisita.map((c) => c.distrito))].map((zona) => {
@@ -93,9 +96,9 @@ export function DashboardAsesor() {
           <div className="flex items-center gap-4 border border-divisor-alto bg-superficie px-5 py-5">
             <FileCheck className="size-5 shrink-0 text-rojo" weight="duotone" aria-hidden />
             <p className="min-w-0 flex-1 text-dato text-tinta-2">
-              {evidencias} expediente por revisar
+              {evidencias === 1 ? '1 documento por revisar' : `${evidencias} documentos por revisar`}
             </p>
-            <Boton variante="principal" tamano="compacto" onClick={() => navegar(`/gestiones?cliente=${paraRevisar[0]!.clienteId}`)}>
+            <Boton variante="principal" tamano="compacto" onClick={() => navegar(`/gestiones?cliente=${porRevisar[0]!.client_code}&tab=evidencias`)}>
               Revisar
             </Boton>
           </div>

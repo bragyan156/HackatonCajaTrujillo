@@ -2,14 +2,12 @@ import { createContext, useContext } from 'react'
 import { CARTERA } from '@/lib/mock/cartera'
 import { useSesion } from './sesion'
 import { riesgoDemo } from '@/lib/riesgo-demo'
-import { casoDe, type CasoLocal, type CasosLocales, type EvidenciaLocal } from '@/lib/gestion'
+import { casoDe, type CasoLocal, type CasosLocales } from '@/lib/gestion'
 import type { EstadoGestion } from '@/lib/api/types'
 
 export const ContextoOperaciones = createContext<{
   casos: CasosLocales
   registrar: (clienteId: string, accion: string, detalle: string, estado: EstadoGestion, extras?: Partial<Pick<CasoLocal, 'alternativa' | 'proximaRevision'>>) => void
-  adjuntar: (clienteId: string, archivo: File) => Promise<void>
-  revisar: (clienteId: string, evidenciaId: string, resultado: EvidenciaLocal['revision']) => void
 } | null>(null)
 
 export function useOperaciones() {

@@ -1,6 +1,6 @@
 import { casoDe } from '@/lib/gestion'
 import { Link, useParams } from 'react-router'
-import { ArrowLeftIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, ArrowUpRightIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
 import { Pestanas } from '@/components/Pestanas'
@@ -8,6 +8,7 @@ import { EstadoGestion } from '@/components/EstadoGestion'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { Cifra } from '@/components/Cifra'
 import { Semaforo } from '@/components/Semaforo'
+import { ResumenEvidencia } from '@/features/evidence/components/ResumenEvidencia'
 import { formatearPorcentaje, formatearSoles } from '@/lib/formato'
 
 /** Resumen inicial del expediente enlazado desde el panel del asesor. */
@@ -49,9 +50,12 @@ export function ExpedienteCliente() {
                 <div key={etiqueta}><dt className="text-meta text-gris">{etiqueta}</dt><dd className="mt-2 text-white">{valor}</dd></div>
               ))}
             </dl>
-          </Seccion> : tab === 'economia' ? <Seccion titulo="Capacidad de pago estimada">
+          </Seccion> : tab === 'economia' ? <>
+          <Seccion titulo="Capacidad de pago estimada" descripcion="Cifras ilustrativas calculadas con datos de demostración; no provienen de documentos del cliente.">
             <div className="grid gap-7 sm:grid-cols-2"><Cifra etiqueta="Ingresos mensuales estimados" valor={formatearSoles(ingresos)} /><Cifra etiqueta="Ingresos ajustados al escenario" valor={formatearSoles(ajustado)} /><Cifra etiqueta="Gastos estimados" valor={formatearSoles(gastos)} /><Cifra etiqueta="Obligaciones mensuales estimadas" valor={formatearSoles(obligaciones)} /><Cifra etiqueta="Excedente normal estimado" valor={formatearSoles(ingresos - gastos - obligaciones)} /><Cifra etiqueta="Excedente ajustado" valor={formatearSoles(ajustado - gastos - obligaciones)} acento={ajustado - gastos - obligaciones < 0} /></div>
-          </Seccion> : tab === 'riesgo' ? <Seccion titulo="Factores del escenario">
+          </Seccion>
+          <ResumenEvidencia clientCode={cliente.clienteId} titulo="Evidencia confirmada" descripcion="Cifras reales leídas de los documentos del cliente que el asesor confirmó." acciones={<Link to={`/gestiones?cliente=${cliente.clienteId}&tab=evidencias`} className="inline-flex items-center gap-2 text-dato text-tinta-2 hover:text-white">Ver evidencias en Gestiones<ArrowUpRightIcon size={16} aria-hidden /></Link>} />
+          </> : tab === 'riesgo' ? <Seccion titulo="Factores del escenario">
             <dl className="space-y-5">{[
               ['Exposición directa', cliente.exposicionDirecta ? 'Sí' : 'No'],
               ['Exposición logística', cliente.exposicionLogistica ? 'Sí' : 'No'],
