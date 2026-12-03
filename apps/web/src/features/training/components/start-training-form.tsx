@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Input, Label, NativeSelect, Textarea } from '@repo/ui'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
 import { startTrainingSchema, type StartTrainingValues } from '../schemas/training-schema'
 import { ALGORITHMS } from '../types'
 
@@ -21,35 +22,28 @@ export function StartTrainingForm({ onSubmit, disabled, children }: Props) {
     defaultValues: { target_column: '', algorithm: 'random_forest', hyperparameters: '{}' },
   })
   return (
-    <form className="space-y-3" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form className="grid max-w-xl gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
       {children}
-      <div className="space-y-1.5">
-        <Label htmlFor="training-target">Target column</Label>
-        <Input id="training-target" {...register('target_column')} />
-        {errors.target_column ? (
-          <p className="text-sm text-destructive">{errors.target_column.message}</p>
-        ) : null}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="training-algorithm">Algorithm</Label>
-        <NativeSelect id="training-algorithm" {...register('algorithm')}>
+      <Campo id="training-target" etiqueta="Columna objetivo" error={errors.target_column?.message}>
+        <input id="training-target" className="campo" {...register('target_column')} />
+      </Campo>
+      <Campo id="training-algorithm" etiqueta="Algoritmo">
+        <SelectorNativo id="training-algorithm" {...register('algorithm')}>
           {ALGORITHMS.map((a) => (
             <option key={a} value={a}>
               {a}
             </option>
           ))}
-        </NativeSelect>
+        </SelectorNativo>
+      </Campo>
+      <Campo id="training-hyper" etiqueta="Hiperparámetros (JSON)" error={errors.hyperparameters?.message}>
+        <textarea id="training-hyper" rows={3} className="campo font-mono" {...register('hyperparameters')} />
+      </Campo>
+      <div>
+        <Boton type="submit" variante="principal" disabled={disabled || isSubmitting}>
+          Iniciar entrenamiento
+        </Boton>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="training-hyper">Hyperparameters (JSON)</Label>
-        <Textarea id="training-hyper" {...register('hyperparameters')} />
-        {errors.hyperparameters ? (
-          <p className="text-sm text-destructive">{errors.hyperparameters.message}</p>
-        ) : null}
-      </div>
-      <Button type="submit" disabled={disabled || isSubmitting}>
-        Start training
-      </Button>
     </form>
   )
 }

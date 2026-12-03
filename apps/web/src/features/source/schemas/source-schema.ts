@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { jsonObjectField } from '@/lib/json'
+import { campoJsonObjeto } from '@/features/laboratorio/json'
 import { SOURCE_TYPES } from '../types'
 
 export const createSourceSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
+  name: z.string().trim().min(1, 'El nombre es obligatorio'),
   type: z.enum(SOURCE_TYPES),
-  config: jsonObjectField(),
-  credentials: jsonObjectField(true),
+  config: campoJsonObjeto(),
+  credentials: campoJsonObjeto(true),
 })
 
 export type CreateSourceValues = z.infer<typeof createSourceSchema>

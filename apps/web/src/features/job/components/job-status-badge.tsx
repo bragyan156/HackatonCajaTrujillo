@@ -1,13 +1,14 @@
-import { Badge } from '@repo/ui'
+import { Insignia, type TonoInsignia } from '@/features/laboratorio/Insignia'
+import { ESTADOS_TAREA } from '@/features/laboratorio/etiquetas'
 import type { JobStatus } from '../types'
 
-const VARIANTS = {
-  queued: 'secondary',
-  running: 'default',
-  succeeded: 'success',
-  failed: 'destructive',
-} as const
+const TONOS: Record<JobStatus, TonoInsignia> = {
+  queued: 'neutro',
+  running: 'activo',
+  succeeded: 'exito',
+  failed: 'error',
+}
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
-  return <Badge variant={VARIANTS[status]}>{status}</Badge>
+  return <Insignia tono={TONOS[status]}>{ESTADOS_TAREA[status]}</Insignia>
 }

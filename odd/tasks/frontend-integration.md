@@ -22,7 +22,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | T0 | S1 | inline | done | merge commit 150bec0, no conflicts; prototype builds (`tsc -b` exit 0) and runs |
 | T1 | S1, S2, S3 | delegated (writer: context backstop) | done | prototype in `apps/web`, `frontend/` removed; RED 6/10 then GREEN 10/10 (`RutaProtegida.test.tsx`); web 6/6 tasks, 17 tests; parent checked in Chrome that `/login` → `/dashboard` (gerente) looks the same as the prototype and shows the real email |
 | T2 | S4 | delegated (writer: parallel with T3) | done | Evidence/OCR is inline in the Gestiones "Evidencias" tab (`?tab=evidencias`), the Expediente's Economía tab and the jefe's Reportes. RED 10/12, GREEN 12/12. The parent fixed the asesor dashboard counter so it comes from the API (RED 1/2, GREEN 2/2) and the header copy. |
-| T3 | S7 | delegated (writer: parallel with T2) | in progress | ML views in the new design |
+| T3 | S7 | delegated (writer: parallel with T2) | done | The 8 ML screens are in the new design under the "Laboratorio ML" nav group, on the same paths as before. RED 43/43, GREEN 58/58. Seam check: web 6/6 tasks, 79 tests. |
 | T4 | S5, S6 | inline | pending | e2e, docs, full checks, visual check in Chrome |
 
 ## Log
@@ -46,3 +46,11 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
   - The viewer (`soloLectura`) sees the evidence but cannot upload, correct or confirm.
   - The old per-day bar chart became a table: its `--series-*` CSS variables are gone.
   - Two fixes were outside T2's surface, so the parent made them: the asesor's "Evidencias por revisar" now counts real documents in their demo portfolio, and the header's info panel no longer says evidence lives in the browser.
+- **L10** (2026-12-03, T3 writer, checked by the parent):
+  - Write forms are gated by `soloLectura` in the UI. Inference stays available to the viewer because it only reads a model.
+  - Old ML components were rewritten in place; shared pieces are in `features/laboratorio/`.
+  - Seam check (`turbo run lint check-types test build --filter=@repo/web --force`): 6/6 tasks, 79 tests.
+  - Chrome check as the asesor, against the real API:
+    - the nav shows "Laboratorio ML";
+    - in Gestiones → Evidencias, a document upload went through OCR with devlum and showed the extracted boleta, and a photo upload was stored.
+  - One unexpected full-page reload during the first upload did not reproduce; it coincided with T3 rewriting `router.tsx` under the running Vite dev server.

@@ -1,38 +1,27 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui'
+import { DatabaseIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
+import { Vacio } from '@/components/Estados'
+import { Celda, Fila, Tabla } from '@/features/laboratorio/Tabla'
 import { formatDate } from '@/lib/format'
 import type { Dataset } from '../types'
 
 export function DatasetList({ datasets }: { datasets: Dataset[] }) {
   if (datasets.length === 0)
-    return <p className="text-sm text-muted-foreground">No datasets yet.</p>
+    return <Vacio icono={DatabaseIcon} titulo="Aún no hay datasets" descripcion="Crea el primero con el formulario de arriba." />
   return (
-    <Table aria-label="Datasets">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Latest version</TableHead>
-          <TableHead>Created</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {datasets.map((dataset) => (
-          <TableRow key={dataset.id}>
-            <TableCell>
-              <Link
-                className="font-medium text-primary hover:underline"
-                to={`/datasets/${dataset.id}`}
-              >
-                {dataset.name}
-              </Link>
-            </TableCell>
-            <TableCell>{dataset.description ?? '-'}</TableCell>
-            <TableCell>{dataset.latest_version ? `v${dataset.latest_version}` : '-'}</TableCell>
-            <TableCell>{formatDate(dataset.created_at)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Tabla titulo="Datasets" columnas={['Nombre', 'Descripción', 'Última versión', 'Creado']}>
+      {datasets.map((dataset) => (
+        <Fila key={dataset.id}>
+          <Celda>
+            <Link className="font-medium text-white hover:underline" to={`/datasets/${dataset.id}`}>
+              {dataset.name}
+            </Link>
+          </Celda>
+          <Celda>{dataset.description ?? '-'}</Celda>
+          <Celda>{dataset.latest_version ? `v${dataset.latest_version}` : '-'}</Celda>
+          <Celda>{formatDate(dataset.created_at)}</Celda>
+        </Fila>
+      ))}
+    </Tabla>
   )
 }

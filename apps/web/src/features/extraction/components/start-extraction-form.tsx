@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Label, NativeSelect } from '@repo/ui'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
 import type { Dataset } from '@/features/dataset/types'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
 import type { Source } from '@/features/source/types'
 import { startExtractionSchema, type StartExtractionValues } from '../schemas/extraction-schema'
 
@@ -21,38 +22,32 @@ export function StartExtractionForm({ sources, datasets, onSubmit }: Props) {
     defaultValues: { source_id: '', dataset_id: '' },
   })
   return (
-    <form className="space-y-3" onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className="space-y-1.5">
-        <Label htmlFor="extraction-source">Source</Label>
-        <NativeSelect id="extraction-source" {...register('source_id')}>
-          <option value="">Select a source</option>
+    <form className="grid max-w-xl gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <Campo id="extraction-source" etiqueta="Fuente" error={errors.source_id?.message}>
+        <SelectorNativo id="extraction-source" {...register('source_id')}>
+          <option value="">Elige una fuente</option>
           {sources.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
-        </NativeSelect>
-        {errors.source_id ? (
-          <p className="text-sm text-destructive">{errors.source_id.message}</p>
-        ) : null}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="extraction-dataset">Target dataset</Label>
-        <NativeSelect id="extraction-dataset" {...register('dataset_id')}>
-          <option value="">Select a dataset</option>
+        </SelectorNativo>
+      </Campo>
+      <Campo id="extraction-dataset" etiqueta="Dataset destino" error={errors.dataset_id?.message}>
+        <SelectorNativo id="extraction-dataset" {...register('dataset_id')}>
+          <option value="">Elige un dataset</option>
           {datasets.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
             </option>
           ))}
-        </NativeSelect>
-        {errors.dataset_id ? (
-          <p className="text-sm text-destructive">{errors.dataset_id.message}</p>
-        ) : null}
+        </SelectorNativo>
+      </Campo>
+      <div>
+        <Boton type="submit" variante="principal" disabled={isSubmitting}>
+          Iniciar extracción
+        </Boton>
       </div>
-      <Button type="submit" disabled={isSubmitting}>
-        Start extraction
-      </Button>
     </form>
   )
 }

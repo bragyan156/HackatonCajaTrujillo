@@ -1,6 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, AlertDescription, Button, Label, NativeSelect, Textarea } from '@repo/ui'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
+import { Bloque } from '@/features/laboratorio/Bloque'
+import { AvisoError } from '@/features/laboratorio/EstadoConsulta'
 import type { Model } from '@/features/model_registry/types'
 import { predictSchema, type PredictValues } from '../schemas/inference-schema'
 import type { PredictResult } from '../types'
@@ -22,42 +25,32 @@ export function PredictForm({ models, onSubmit, result, error }: Props) {
     defaultValues: { model_id: '', rows: '[\n  {}\n]' },
   })
   return (
-    <div className="space-y-4">
-      <form className="space-y-3" noValidate onSubmit={handleSubmit(onSubmit)}>
-        <div className="space-y-1.5">
-          <Label htmlFor="predict-model">Model</Label>
-          <NativeSelect id="predict-model" {...register('model_id')}>
-            <option value="">Select a model</option>
+    <div className="space-y-6">
+      <form className="grid max-w-xl gap-5" noValidate onSubmit={handleSubmit(onSubmit)}>
+        <Campo id="predict-model" etiqueta="Modelo" error={errors.model_id?.message}>
+          <SelectorNativo id="predict-model" {...register('model_id')}>
+            <option value="">Elige un modelo</option>
             {models.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
               </option>
             ))}
-          </NativeSelect>
-          {errors.model_id ? (
-            <p className="text-sm text-destructive">{errors.model_id.message}</p>
-          ) : null}
+          </SelectorNativo>
+        </Campo>
+        <Campo id="predict-rows" etiqueta="Filas (arreglo JSON)" error={errors.rows?.message}>
+          <textarea id="predict-rows" rows={6} className="campo font-mono" {...register('rows')} />
+        </Campo>
+        <div>
+          <Boton type="submit" variante="principal" disabled={isSubmitting}>
+            Predecir
+          </Boton>
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="predict-rows">Rows (JSON array)</Label>
-          <Textarea id="predict-rows" className="font-mono" rows={6} {...register('rows')} />
-          {errors.rows ? <p className="text-sm text-destructive">{errors.rows.message}</p> : null}
-        </div>
-        <Button type="submit" disabled={isSubmitting}>
-          Predict
-        </Button>
       </form>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
+      <AvisoError mensaje={error} />
       {result ? (
-        <div className="space-y-1" data-testid="predictions">
-          <h3 className="font-semibold">Predictions (model v{result.model_version})</h3>
-          <pre className="rounded-md bg-muted p-3 text-sm">
-            {JSON.stringify(result.predictions, null, 2)}
-          </pre>
+        <div className="space-y-3" data-testid="predicciones">
+          <h3 className="text-cuerpo font-medium text-tinta">Predicciones (modelo v{result.model_version})</h3>
+          <Bloque>{JSON.stringify(result.predictions, null, 2)}</Bloque>
         </div>
       ) : null}
     </div>

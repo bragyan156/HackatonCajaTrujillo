@@ -1,63 +1,55 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@repo/ui'
+import { CubeIcon } from '@phosphor-icons/react'
+import { Boton } from '@/components/Boton'
+import { Vacio } from '@/components/Estados'
+import { Seccion } from '@/components/Seccion'
+import { Insignia, type TonoInsignia } from '@/features/laboratorio/Insignia'
 import type { Model } from '../types'
 
 interface Props {
   models: Model[]
   onChangeStage: (modelId: string, version: number, action: 'promote' | 'archive') => void
+  /** Disables promote/archive (read-only profile). */
+  readOnly?: boolean
 }
 
-export function ModelRegistryTable({ models, onChangeStage }: Props) {
+function tonoDe(stage: string): TonoInsignia {
+  return stage === 'production' ? 'exito' : 'neutro'
+}
+
+export function ModelRegistryTable({ models, onChangeStage, readOnly = false }: Props) {
   if (models.length === 0)
-    return <p className="text-sm text-muted-foreground">No models yet. Train one first.</p>
+    return <Vacio icono={CubeIcon} titulo="Aún no hay modelos" descripcion="Entrena uno primero." />
   return (
-    <div className="space-y-4">
+    <div>
       {models.map((model) => (
-        <Card key={model.id}>
-          <CardHeader>
-            <CardTitle>{model.name}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {model.versions.map((v) => (
-                <li key={v.id} className="flex items-center gap-3 text-sm">
-                  <span className="font-medium">{`v${v.version}`}</span>
-                  <Badge
-                    variant={
-                      v.stage === 'production'
-                        ? 'success'
-                        : v.stage === 'archived'
-                          ? 'outline'
-                          : 'secondary'
-                    }
-                  >
-                    {v.stage}
-                  </Badge>
-                  <span className="flex-1 truncate text-muted-foreground">
-                    {v.metrics ? JSON.stringify(v.metrics) : ''}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={v.stage === 'production'}
-                    aria-label={`Promote ${model.name} v${v.version}`}
-                    onClick={() => onChangeStage(model.id, v.version, 'promote')}
-                  >
-                    Promote
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={v.stage === 'archived'}
-                    aria-label={`Archive ${model.name} v${v.version}`}
-                    onClick={() => onChangeStage(model.id, v.version, 'archive')}
-                  >
-                    Archive
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <Seccion key={model.id} titulo={model.name}>
+          <ul className="divide-y divide-divisor rounded-superficie border border-divisor">
+            {model.versions.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-center gap-4 px-4 py-3 text-dato">
+                <span className="numero font-medium text-white">{`v${v.version}`}</span>
+                <Insignia tono={tonoDe(v.stage)}>{v.stage}</Insignia>
+                <span className="min-w-0 flex-1 truncate text-gris">{v.metrics ? JSON.stringify(v.metrics) : ''}</span>
+                <Boton
+                  tamano="compacto"
+                  disabled={readOnly || v.stage === 'production'}
+                  aria-label={`Promover ${model.name} v${v.version}`}
+                  onClick={() => onChangeStage(model.id, v.version, 'promote')}
+                >
+                  Promover
+                </Boton>
+                <Boton
+                  tamano="compacto"
+                  variante="discreto"
+                  disabled={readOnly || v.stage === 'archived'}
+                  aria-label={`Archivar ${model.name} v${v.version}`}
+                  onClick={() => onChangeStage(model.id, v.version, 'archive')}
+                >
+                  Archivar
+                </Boton>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
       ))}
     </div>
   )

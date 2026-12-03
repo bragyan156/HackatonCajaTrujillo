@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Button, Input, Label, NativeSelect } from '@repo/ui'
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
 import type { Dataset } from '@/features/dataset/types'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
 import { parseJsonObject } from '@/lib/json'
 import {
   addStepSchema,
@@ -23,6 +24,9 @@ interface Props {
   }) => Promise<unknown> | void
 }
 
+const BOTON_ICONO =
+  'inline-flex size-9 items-center justify-center rounded-control text-gris transition-colors hover:bg-hover hover:text-tinta disabled:pointer-events-none disabled:opacity-40'
+
 /** Presentational: owns only the draft step list; saving is delegated to `onSave`. */
 export function PipelineBuilder({ datasets, onSave }: Props) {
   const [steps, setSteps] = useState<CleaningStep[]>([])
@@ -36,85 +40,74 @@ export function PipelineBuilder({ datasets, onSave }: Props) {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <form
-        className="flex flex-wrap items-end gap-3"
+        className="grid max-w-xl gap-5 sm:grid-cols-[1fr_1.4fr_auto] sm:items-start"
         noValidate
         onSubmit={stepForm.handleSubmit((values) => {
-          setSteps((current) =>
-            addStep(current, { type: values.type, params: parseJsonObject(values.params) }),
-          )
+          setSteps((current) => addStep(current, { type: values.type, params: parseJsonObject(values.params) }))
           stepForm.reset()
         })}
       >
-        <div className="space-y-1.5">
-          <Label htmlFor="step-type">Step type</Label>
-          <NativeSelect id="step-type" {...stepForm.register('type')}>
+        <Campo id="step-type" etiqueta="Tipo de paso">
+          <SelectorNativo id="step-type" {...stepForm.register('type')}>
             {STEP_TYPES.map((type) => (
               <option key={type} value={type}>
                 {type}
               </option>
             ))}
-          </NativeSelect>
+          </SelectorNativo>
+        </Campo>
+        <Campo id="step-params" etiqueta="Parámetros (JSON)" error={stepForm.formState.errors.params?.message}>
+          <input id="step-params" className="campo font-mono" {...stepForm.register('params')} />
+        </Campo>
+        <div className="sm:pt-7">
+          <Boton type="submit">Agregar paso</Boton>
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="step-params">Params (JSON)</Label>
-          <Input id="step-params" {...stepForm.register('params')} />
-          {stepForm.formState.errors.params ? (
-            <p className="text-sm text-destructive">{stepForm.formState.errors.params.message}</p>
-          ) : null}
-        </div>
-        <Button type="submit" variant="outline">
-          Add step
-        </Button>
       </form>
 
-      <ol className="space-y-2" aria-label="Pipeline steps">
+      <ol className="space-y-2" aria-label="Pasos del pipeline">
         {steps.map((step, index) => (
           <li
             key={`${step.type}-${index}`}
-            className="flex items-center gap-2 rounded-md border p-2 text-sm"
+            className="flex items-center gap-3 rounded-superficie border border-divisor bg-superficie px-4 py-2 text-dato"
           >
-            <span className="font-mono text-muted-foreground">{index + 1}.</span>
-            <span className="font-medium">{step.type}</span>
-            <code className="flex-1 truncate text-xs text-muted-foreground">
-              {JSON.stringify(step.params)}
-            </code>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={`Move step ${index + 1} up`}
+            <span className="numero text-gris">{index + 1}.</span>
+            <span className="font-medium text-white">{step.type}</span>
+            <code className="flex-1 truncate text-meta text-gris">{JSON.stringify(step.params)}</code>
+            <button
+              type="button"
+              className={BOTON_ICONO}
+              aria-label={`Subir paso ${index + 1}`}
               disabled={index === 0}
               onClick={() => setSteps((s) => moveStep(s, index, -1))}
             >
-              <ArrowUp className="size-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={`Move step ${index + 1} down`}
+              <ArrowUpIcon className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={BOTON_ICONO}
+              aria-label={`Bajar paso ${index + 1}`}
               disabled={index === steps.length - 1}
               onClick={() => setSteps((s) => moveStep(s, index, 1))}
             >
-              <ArrowDown className="size-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={`Remove step ${index + 1}`}
+              <ArrowDownIcon className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={BOTON_ICONO}
+              aria-label={`Quitar paso ${index + 1}`}
               onClick={() => setSteps((s) => removeStep(s, index))}
             >
-              <Trash2 className="size-4" />
-            </Button>
+              <TrashIcon className="size-4" aria-hidden />
+            </button>
           </li>
         ))}
-        {steps.length === 0 ? (
-          <li className="text-sm text-muted-foreground">No steps yet.</li>
-        ) : null}
+        {steps.length === 0 ? <li className="text-dato text-gris">Aún no hay pasos.</li> : null}
       </ol>
 
       <form
-        className="grid max-w-xl gap-3"
+        className="grid max-w-xl gap-5"
         noValidate
         onSubmit={metaForm.handleSubmit(async (values) => {
           await onSave({ ...values, steps })
@@ -122,32 +115,24 @@ export function PipelineBuilder({ datasets, onSave }: Props) {
           metaForm.reset()
         })}
       >
-        <div className="space-y-1.5">
-          <Label htmlFor="pipeline-name">Pipeline name</Label>
-          <Input id="pipeline-name" {...metaForm.register('name')} />
-          {metaForm.formState.errors.name ? (
-            <p className="text-sm text-destructive">{metaForm.formState.errors.name.message}</p>
-          ) : null}
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="pipeline-dataset">Dataset</Label>
-          <NativeSelect id="pipeline-dataset" {...metaForm.register('dataset_id')}>
-            <option value="">Select a dataset</option>
+        <Campo id="pipeline-name" etiqueta="Nombre del pipeline" error={metaForm.formState.errors.name?.message}>
+          <input id="pipeline-name" className="campo" {...metaForm.register('name')} />
+        </Campo>
+        <Campo id="pipeline-dataset" etiqueta="Dataset del pipeline" error={metaForm.formState.errors.dataset_id?.message}>
+          <SelectorNativo id="pipeline-dataset" {...metaForm.register('dataset_id')}>
+            <option value="">Elige un dataset</option>
             {datasets.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
             ))}
-          </NativeSelect>
-          {metaForm.formState.errors.dataset_id ? (
-            <p className="text-sm text-destructive">
-              {metaForm.formState.errors.dataset_id.message}
-            </p>
-          ) : null}
+          </SelectorNativo>
+        </Campo>
+        <div>
+          <Boton type="submit" variante="principal" disabled={steps.length === 0}>
+            Guardar pipeline
+          </Boton>
         </div>
-        <Button type="submit" disabled={steps.length === 0}>
-          Save pipeline
-        </Button>
       </form>
     </div>
   )

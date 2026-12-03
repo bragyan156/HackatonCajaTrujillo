@@ -1,4 +1,5 @@
-import { Button, Label, NativeSelect } from '@repo/ui'
+import { Boton } from '@/components/Boton'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
 import type { CleaningPipeline } from '../types'
 
 interface Props {
@@ -11,33 +12,25 @@ interface Props {
 }
 
 /** Presentational run form; `children` hosts the dataset-version picker container. */
-export function RunCleaningForm({
-  pipelines,
-  pipelineId,
-  onPipelineChange,
-  onRun,
-  disabled,
-  children,
-}: Props) {
+export function RunCleaningForm({ pipelines, pipelineId, onPipelineChange, onRun, disabled, children }: Props) {
   return (
-    <div className="space-y-3">
-      <div className="space-y-1.5">
-        <Label htmlFor="run-pipeline">Pipeline</Label>
-        <NativeSelect
-          id="run-pipeline"
-          value={pipelineId}
-          onChange={(e) => onPipelineChange(e.target.value)}
-        >
-          <option value="">Select a pipeline</option>
+    <div className="grid max-w-xl gap-5">
+      <Campo id="run-pipeline" etiqueta="Pipeline">
+        <SelectorNativo id="run-pipeline" value={pipelineId} onChange={(e) => onPipelineChange(e.target.value)}>
+          <option value="">Elige un pipeline</option>
           {pipelines.map((p) => (
-            <option key={p.id} value={p.id}>{`${p.name} (${p.steps.length} steps)`}</option>
+            <option key={p.id} value={p.id}>
+              {`${p.name} (${p.steps.length} ${p.steps.length === 1 ? 'paso' : 'pasos'})`}
+            </option>
           ))}
-        </NativeSelect>
-      </div>
+        </SelectorNativo>
+      </Campo>
       {children}
-      <Button onClick={onRun} disabled={disabled}>
-        Run pipeline
-      </Button>
+      <div>
+        <Boton variante="principal" onClick={onRun} disabled={disabled}>
+          Ejecutar pipeline
+        </Boton>
+      </div>
     </div>
   )
 }

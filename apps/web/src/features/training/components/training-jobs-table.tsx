@@ -1,43 +1,34 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui'
+import { BrainIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
+import { Vacio } from '@/components/Estados'
 import { JobStatusBadge } from '@/features/job/components/job-status-badge'
+import { Celda, Fila, Tabla } from '@/features/laboratorio/Tabla'
 import type { TrainingJob } from '../types'
 
 export function TrainingJobsTable({ jobs }: { jobs: TrainingJob[] }) {
   if (jobs.length === 0)
-    return <p className="text-sm text-muted-foreground">No training jobs yet.</p>
+    return <Vacio icono={BrainIcon} titulo="Aún no hay entrenamientos" descripcion="Inicia uno sobre una versión de dataset." />
   return (
-    <Table aria-label="Training jobs">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Algorithm</TableHead>
-          <TableHead>Target</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Metrics</TableHead>
-          <TableHead>Job</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {jobs.map((job) => (
-          <TableRow key={job.id}>
-            <TableCell>{job.algorithm}</TableCell>
-            <TableCell>{job.target_column}</TableCell>
-            <TableCell>
-              <JobStatusBadge status={job.status} />
-            </TableCell>
-            <TableCell>{job.metrics ? JSON.stringify(job.metrics) : '-'}</TableCell>
-            <TableCell>
-              {job.job_id ? (
-                <Link className="text-primary hover:underline" to={`/jobs/${job.job_id}`}>
-                  View job
-                </Link>
-              ) : (
-                '-'
-              )}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <Tabla titulo="Entrenamientos" columnas={['Algoritmo', 'Objetivo', 'Estado', 'Métricas', 'Trabajo']}>
+      {jobs.map((job) => (
+        <Fila key={job.id}>
+          <Celda className="text-white">{job.algorithm}</Celda>
+          <Celda>{job.target_column}</Celda>
+          <Celda>
+            <JobStatusBadge status={job.status} />
+          </Celda>
+          <Celda>{job.metrics ? JSON.stringify(job.metrics) : '-'}</Celda>
+          <Celda>
+            {job.job_id ? (
+              <Link className="text-white underline" to={`/jobs/${job.job_id}`}>
+                Ver tarea
+              </Link>
+            ) : (
+              '-'
+            )}
+          </Celda>
+        </Fila>
+      ))}
+    </Tabla>
   )
 }

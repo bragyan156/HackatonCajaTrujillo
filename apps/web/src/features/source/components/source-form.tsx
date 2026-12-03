@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, AlertDescription, Button, Input, Label, NativeSelect, Textarea } from '@repo/ui'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
+import { Campo, SelectorNativo } from '@/features/laboratorio/Campo'
+import { AvisoError } from '@/features/laboratorio/EstadoConsulta'
 import { createSourceSchema, type CreateSourceValues } from '../schemas/source-schema'
 import { SOURCE_TYPES } from '../types'
 
@@ -21,48 +23,41 @@ export function SourceForm({ onSubmit, error }: Props) {
   })
   return (
     <form
-      className="space-y-3"
+      className="grid max-w-xl gap-5"
       noValidate
       onSubmit={handleSubmit(async (values) => {
         await onSubmit(values)
         reset()
       })}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="source-name">Name</Label>
-        <Input id="source-name" {...register('name')} />
-        {errors.name ? <p className="text-sm text-destructive">{errors.name.message}</p> : null}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="source-type">Type</Label>
-        <NativeSelect id="source-type" {...register('type')}>
+      <Campo id="source-name" etiqueta="Nombre" error={errors.name?.message}>
+        <input id="source-name" className="campo" {...register('name')} />
+      </Campo>
+      <Campo id="source-type" etiqueta="Tipo">
+        <SelectorNativo id="source-type" {...register('type')}>
           {SOURCE_TYPES.map((type) => (
             <option key={type} value={type}>
               {type}
             </option>
           ))}
-        </NativeSelect>
+        </SelectorNativo>
+      </Campo>
+      <Campo id="source-config" etiqueta="Configuración (JSON)" error={errors.config?.message}>
+        <textarea id="source-config" rows={3} className="campo font-mono" {...register('config')} />
+      </Campo>
+      <Campo
+        id="source-credentials"
+        etiqueta="Credenciales (JSON, opcional, se guardan cifradas)"
+        error={errors.credentials?.message}
+      >
+        <textarea id="source-credentials" rows={3} className="campo font-mono" {...register('credentials')} />
+      </Campo>
+      <AvisoError mensaje={error} />
+      <div>
+        <Boton type="submit" variante="principal" disabled={isSubmitting}>
+          Agregar fuente
+        </Boton>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="source-config">Config (JSON)</Label>
-        <Textarea id="source-config" {...register('config')} />
-        {errors.config ? <p className="text-sm text-destructive">{errors.config.message}</p> : null}
-      </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="source-credentials">Credentials (JSON, optional, stored encrypted)</Label>
-        <Textarea id="source-credentials" {...register('credentials')} />
-        {errors.credentials ? (
-          <p className="text-sm text-destructive">{errors.credentials.message}</p>
-        ) : null}
-      </div>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      <Button type="submit" disabled={isSubmitting}>
-        Add source
-      </Button>
     </form>
   )
 }

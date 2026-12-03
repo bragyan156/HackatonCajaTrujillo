@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, AlertDescription, Button, Input, Label, Textarea } from '@repo/ui'
 import { useForm } from 'react-hook-form'
+import { Boton } from '@/components/Boton'
+import { Campo } from '@/features/laboratorio/Campo'
+import { AvisoError } from '@/features/laboratorio/EstadoConsulta'
 import { createDatasetSchema, type CreateDatasetValues } from '../schemas/dataset-schema'
 
 interface Props {
@@ -18,33 +20,25 @@ export function CreateDatasetForm({ onSubmit, error }: Props) {
 
   return (
     <form
-      className="space-y-3"
+      className="grid max-w-xl gap-5"
       noValidate
       onSubmit={handleSubmit(async (values) => {
         await onSubmit(values)
         reset()
       })}
     >
-      <div className="space-y-1.5">
-        <Label htmlFor="dataset-name">Name</Label>
-        <Input id="dataset-name" aria-invalid={Boolean(errors.name)} {...register('name')} />
-        {errors.name ? <p className="text-sm text-destructive">{errors.name.message}</p> : null}
+      <Campo id="dataset-name" etiqueta="Nombre" error={errors.name?.message}>
+        <input id="dataset-name" className="campo" aria-invalid={Boolean(errors.name)} {...register('name')} />
+      </Campo>
+      <Campo id="dataset-description" etiqueta="Descripción" error={errors.description?.message}>
+        <textarea id="dataset-description" rows={3} className="campo" {...register('description')} />
+      </Campo>
+      <AvisoError mensaje={error} />
+      <div>
+        <Boton type="submit" variante="principal" disabled={isSubmitting}>
+          Crear dataset
+        </Boton>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="dataset-description">Description</Label>
-        <Textarea id="dataset-description" {...register('description')} />
-        {errors.description ? (
-          <p className="text-sm text-destructive">{errors.description.message}</p>
-        ) : null}
-      </div>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      <Button type="submit" disabled={isSubmitting}>
-        Create dataset
-      </Button>
     </form>
   )
 }

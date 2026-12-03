@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { jsonObjectField } from '@/lib/json'
+import { campoJsonObjeto } from '@/features/laboratorio/json'
 import { ALGORITHMS } from '../types'
 
 export const startTrainingSchema = z.object({
-  target_column: z.string().trim().min(1, 'Target column is required'),
+  target_column: z.string().trim().min(1, 'La columna objetivo es obligatoria'),
   algorithm: z.enum(ALGORITHMS),
-  hyperparameters: jsonObjectField(),
+  hyperparameters: campoJsonObjeto(),
 })
 export type StartTrainingValues = z.infer<typeof startTrainingSchema>
