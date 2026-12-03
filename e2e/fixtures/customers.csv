@@ -1,0 +1,9 @@
+age,income,segment,churned
+23,31000,basic,0
+35,54000,premium,0
+41,62000,premium,1
+29,38000,basic,1
+52,81000,premium,0
+33,45000,basic,0
+47,70000,premium,1
+26,34000,basic,1
