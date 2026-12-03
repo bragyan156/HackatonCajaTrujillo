@@ -286,6 +286,7 @@ create table public.intervenciones_cauce (
 create index intervenciones_cauce_cliente_idx on public.intervenciones_cauce (cliente_id);
 create index intervenciones_cauce_asesor_idx on public.intervenciones_cauce (asesor_id, resultado);
 create index intervenciones_cauce_fecha_idx on public.intervenciones_cauce (fecha_alerta desc);
+create index intervenciones_cauce_credito_idx on public.intervenciones_cauce (credito_id);
 
 -- Photos, videos, documents and sales notebooks of an intervention (level 2).
 alter table public.evidence
@@ -337,6 +338,9 @@ create table public.alertas (
 );
 create index alertas_pendientes_idx on public.alertas (asesor_id, created_at desc)
   where leida_at is null;
+create index alertas_cliente_idx on public.alertas (cliente_id);
+create index alertas_credito_idx on public.alertas (credito_id);
+create index alertas_intervencion_idx on public.alertas (intervencion_id);
 
 -- ---------------------------------------------------------------------------
 -- auditoria: who changed what (general "Trazabilidad"). The API sets the actor per
@@ -420,13 +424,16 @@ $$;
 -- Category by days past due. Retail loans (micro, small, consumer): 8/30/60/120 days;
 -- mortgages: 30/60/120/365. Medium companies are non-retail: the SBS rates them on cash
 -- flow, so days past due (15/60/120/365) is only an approximation here.
+-- NULL or negative days give NULL (unknown), never a category.
 create or replace function public.calificacion_por_atraso(tipo_credito text, dias integer)
 returns text
 language sql
 immutable
+strict
 set search_path = ''
 as $$
   select case
+    when dias < 0 then null
     when tipo_credito = 'hipotecario' then
       case when dias <= 30 then 'normal' when dias <= 60 then 'cpp'
            when dias <= 120 then 'deficiente' when dias <= 365 then 'dudoso' else 'perdida' end
@@ -441,6 +448,7 @@ $$;
 
 -- Minimum provision: the part covered by the guarantee at the guarantee's rate, the rest
 -- at the no-guarantee rate. Normal loans take the generic rate (0.7 % for mortgages).
+-- Any NULL argument gives NULL; pass 0 for a loan without guarantee value.
 create or replace function public.provision_sbs(
   tipo_credito text,
   calificacion text,
@@ -451,6 +459,7 @@ create or replace function public.provision_sbs(
 returns numeric
 language sql
 stable
+strict
 set search_path = ''
 as $$
   select round(
@@ -596,8 +605,8 @@ select
   cl.ubigeo,
   h.periodo,
   case
-    when abs(hashtext(cl.cliente_id::text)) % 10 < 7 then 'train'
-    when abs(hashtext(cl.cliente_id::text)) % 10 < 9 then 'val'
+    when abs(hashtext(cl.cliente_id::text)::bigint) % 10 < 7 then 'train'
+    when abs(hashtext(cl.cliente_id::text)::bigint) % 10 < 9 then 'val'
     else 'test'
   end as split,
   (case

@@ -20,7 +20,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | T1 | S1-S6 | inline | done | migration `20261203000004_cauce_schema.sql`; RED 25 failing, GREEN 25 passing (`tests/integration/test_cauce_schema.py`), core integration 30 and unit 139 passing |
-| T2 | S1-S6 | delegated (verifier) | pending | Risk item 1 (migration) |
+| T2 | S1-S6 | delegated (verifier) | done | S1-S6 met; blocker B1 fixed (RED 3 failing, GREEN 37 integration passing after `supabase db reset`) |
 | T3 | S7 | inline | pending | apply on remote only after the user's OK |
 
 Route evidence: one migration and its tests; no Writer trigger, so it stays inline.
@@ -40,3 +40,13 @@ Route evidence: one migration and its tests; no Writer trigger, so it stays inli
   - Views: `v_cartera_actual`, `v_intervenciones` and `v_dataset_entrenamiento` (45 columns of §4; months are joined by date; the target is NULL when unknown).
   - Seeds: the 11 Trujillo districts, 20 activities (**Assumption**: sensitivity values to be tuned with the business team), and the SBS rates.
   - One flaky run was caused by leftover evidence rows from the browser validation, not by this change.
+- **L5** (2026-12-03, user): answered "Sí, aplicarlas" to applying the 4 migrations (0001-0004) on the remote Supabase once the verifier finishes.
+- **L6** (2026-12-03, verifier): S1-S6 met. Blocker B1: `calificacion_por_atraso('microempresa', NULL)` returned `'perdida'`. Fixed in one correction batch: both SBS functions are `strict`, and negative days give NULL. The same batch also fixed these advisories:
+  - the split hash uses `bigint`, so `abs()` cannot overflow;
+  - foreign-key indexes were added on `alertas` and `intervenciones_cauce.credito_id`.
+
+  The verifier probes were added as tests. Advisories not fixed:
+  - the dataset reads the loan snapshot (reprogramming, guarantee) as of today, not as of `t`;
+  - the target only counts a move out of `normal`, as §3 says (§4 says "empeora");
+  - the 0.7 % mortgage rate is hardcoded in the function;
+  - the migration cannot be re-run (it fails cleanly).

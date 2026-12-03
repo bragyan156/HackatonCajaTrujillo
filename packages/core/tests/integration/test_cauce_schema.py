@@ -413,3 +413,97 @@ async def test_client_data_is_closed_to_direct_access(db: AsyncConnection) -> No
     state = {name: (rls, policies) for name, rls, policies in rows}
     assert {t: state.get(t) for t in BUSINESS_TABLES} == {t: (True, 0) for t in BUSINESS_TABLES}
     assert {t: state.get(t) for t in READABLE_CATALOGS} == {t: (True, 1) for t in READABLE_CATALOGS}
+
+
+# --- Verifier probes ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("tipo", "dias"), [("microempresa", None), ("microempresa", -1), (None, 5)]
+)
+async def test_sbs_category_is_unknown_for_missing_or_negative_days(
+    db: AsyncConnection, tipo: str | None, dias: int | None
+) -> None:
+    assert (
+        await scalar(
+            db,
+            "select calificacion_por_atraso(cast(:t as text), cast(:d as integer))",
+            t=tipo,
+            d=dias,
+        )
+        is None
+    )
+
+
+async def test_sbs_provision_is_unknown_without_a_balance(db: AsyncConnection) -> None:
+    assert (
+        await scalar(db, "select provision_sbs('microempresa', 'normal', 'sin_garantia', null, 0)")
+        is None
+    )
+
+
+async def test_training_target_treats_a_missing_month_as_unknown(db: AsyncConnection) -> None:
+    _, credito = await seed_credit(db)
+    await add_month(db, credito, "2026-01")
+    await add_month(db, credito, "2026-02")
+    # 2026-03 missing.
+    await add_month(db, credito, "2026-04", atraso=5)
+    await add_month(db, credito, "2026-05", atraso=9)
+    await add_month(db, credito, "2026-06", calificacion="cpp")
+    rows = (
+        await db.execute(
+            text(
+                "select periodo, deterioro_60d from v_dataset_entrenamiento where credito_id = :c"
+            ),
+            {"c": credito},
+        )
+    ).all()
+    assert dict(tuple(r) for r in rows) == {
+        "2026-01": None,  # t+2 is the gap
+        "2026-02": None,  # t+1 is the gap
+        "2026-04": 1,  # 9 days at t+1
+        "2026-05": 1,  # normal -> cpp at t+1
+        "2026-06": None,  # t+1 and t+2 not observed
+    }
+
+
+async def test_signed_in_users_read_catalogs_but_not_client_data(db: AsyncConnection) -> None:
+    await seed_credit(db)
+    await db.execute(text("set local role authenticated"))
+    assert await scalar(db, "select count(*) from distritos") == 11
+    for relation in (
+        "clientes",
+        "creditos",
+        "v_cartera_actual",
+        "v_dataset_entrenamiento",
+        "v_intervenciones",
+        "auditoria",
+    ):
+        assert await scalar(db, f"select count(*) from {relation}") == 0, relation
+
+
+async def test_audit_falls_back_to_the_jwt_user_and_records_deletes(
+    db: AsyncConnection,
+) -> None:
+    cliente = await scalar(
+        db,
+        """insert into clientes (codigo_cliente, tipo_persona, fuente_ingreso_persona,
+             sector_economico, rubro_actividad, segmento_comercial, ubigeo)
+           values (:code, 'natural_con_negocio', 'negocio_propio', 'comercio',
+             'bodega_abarrotes', 'microempresa', '130101')
+           returning cliente_id""",
+        code=f"A-{uuid4().hex[:8]}",
+    )
+    user = uuid4()
+    await db.execute(text("select set_config('request.jwt.claim.sub', :s, true)"), {"s": str(user)})
+    await db.execute(text("delete from clientes where cliente_id = :c"), {"c": cliente})
+    row = (
+        await db.execute(
+            text(
+                "select actor_id, antes is not null, despues is null from auditoria"
+                " where tabla = 'clientes' and registro_id = :c and operacion = 'DELETE'"
+            ),
+            {"c": str(cliente)},
+        )
+    ).one()
+    assert tuple(row) == (user, True, True)
