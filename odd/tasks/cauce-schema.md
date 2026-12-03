@@ -21,7 +21,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | --- | --- | --- | --- | --- |
 | T1 | S1-S6 | inline | done | migration `20261203000004_cauce_schema.sql`; RED 25 failing, GREEN 25 passing (`tests/integration/test_cauce_schema.py`), core integration 30 and unit 139 passing |
 | T2 | S1-S6 | delegated (verifier) | done | S1-S6 met; blocker B1 fixed (RED 3 failing, GREEN 37 integration passing after `supabase db reset`) |
-| T3 | S7 | inline | pending | apply on remote only after the user's OK |
+| T3 | S7 | inline | done | 0001-0004 applied on remote (one transaction each, recorded in `supabase_migrations.schema_migrations`); 27 tables, 3 views, bucket `datasets`, RLS on everywhere |
 
 Route evidence: one migration and its tests; no Writer trigger, so it stays inline.
 
@@ -50,3 +50,4 @@ Route evidence: one migration and its tests; no Writer trigger, so it stays inli
   - the target only counts a move out of `normal`, as §3 says (§4 says "empeora");
   - the 0.7 % mortgage rate is hardcoded in the function;
   - the migration cannot be re-run (it fails cleanly).
+- **L7** (2026-12-03, parent): applied 0001-0004 on the remote through the session pooler and recorded them in `supabase_migrations.schema_migrations`, so the Supabase CLI will not re-run them. A read-only check found 27 tables, 3 views, the `datasets` bucket, the seeds (11 districts, 20 activities, 20 SBS rates), no table with RLS off, and working SBS functions.
