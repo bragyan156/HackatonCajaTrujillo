@@ -1,0 +1,63 @@
+# uv workspace root. Members are listed explicitly; add `apps/worker` here when it exists.
+[project]
+name = "cajatrujillo"
+version = "0.0.0"
+description = "Data/ML monorepo (uv workspace root)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["core", "api"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/core", "apps/api"]
+
+[tool.uv.sources]
+core = { workspace = true }
+api = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.4",
+  "pytest>=9",
+  "pytest-asyncio>=1.5",
+  "import-linter>=2.17",
+  "httpx>=0.29",
+]
+
+# ---------------------------------------------------------------------------
+# Shared tooling configuration (members point at this file explicitly).
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/core/src", "apps/api/src", "apps/worker/src"]
+extend-exclude = [".venv", "dist", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF", "TID"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["B008"]
+"**/api/**/router.py" = ["B008"]
+"**/api/deps.py" = ["B008"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[[tool.mypy.overrides]]
+module = ["asyncpg.*"]
+ignore_missing_imports = true

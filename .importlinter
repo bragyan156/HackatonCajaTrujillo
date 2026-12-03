@@ -1,0 +1,44 @@
+[importlinter]
+root_package = core
+include_external_packages = True
+
+[importlinter:contract:pure-layers]
+name = domain and application never import frameworks or infrastructure
+type = forbidden
+source_modules =
+    core.shared.domain
+    core.shared.application
+    core.modules.*.domain
+    core.modules.*.application
+forbidden_modules =
+    fastapi
+    starlette
+    sqlalchemy
+    asyncpg
+    supabase
+    polars
+    pandas
+    pandera
+    sklearn
+    celery
+    redis
+    joblib
+    httpx
+    jwt
+    pydantic_settings
+    core.shared.infrastructure
+    core.modules.*.infrastructure
+
+[importlinter:contract:module-layers]
+name = within a module, domain <- application <- infrastructure
+type = layers
+layers =
+    infrastructure
+    application
+    domain
+containers =
+    core.shared
+    core.modules.dataset
+    core.modules.job
+    core.modules.auth
+    core.modules.user
