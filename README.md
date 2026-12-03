@@ -41,6 +41,7 @@ Before `pnpm dev`:
    `uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
 3. Apply the migrations and create the `datasets` bucket: `supabase db reset`.
 4. Run the worker and Redis (jobs need them): `docker compose -f docker-compose.dev.yml up redis worker`.
+5. Install the git hooks once: `pnpm exec lefthook install` (pnpm 12 blocks lefthook's install script, see `allowBuilds` in `pnpm-workspace.yaml`).
 
 The web app runs at <http://localhost:5173> and the API at <http://localhost:8000> (`/openapi.json`, `/health`).
 

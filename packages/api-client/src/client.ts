@@ -1,7 +1,7 @@
 import createClient, { type Client, type Middleware } from 'openapi-fetch'
 import type { components, paths } from './schema'
 
-type ErrorBody = components['schemas']['ErrorBody']
+type ErrorBody = components['schemas']['ErrorResponse']
 
 /** Typed error thrown for every non-2xx response (built from the C1 error body). */
 export class ApiError extends Error {

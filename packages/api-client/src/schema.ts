@@ -11,7 +11,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health"];
+        /** Health */
+        get: operations["getHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -27,7 +28,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_me"];
+        /** Get Me */
+        get: operations["getMe"];
         put?: never;
         post?: never;
         delete?: never;
@@ -43,9 +45,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_datasets"];
+        /** List Datasets */
+        get: operations["listDatasets"];
         put?: never;
-        post: operations["create_dataset"];
+        /** Create Dataset */
+        post: operations["createDataset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -59,7 +63,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_dataset"];
+        /** Get Dataset */
+        get: operations["getDataset"];
         put?: never;
         post?: never;
         delete?: never;
@@ -75,9 +80,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_dataset_versions"];
+        /** List Versions */
+        get: operations["listDatasetVersions"];
         put?: never;
-        post: operations["create_dataset_version"];
+        /** Create Version */
+        post: operations["createDatasetVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -93,23 +100,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_dataset_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/datasets/{dataset_id}/versions/{version_id}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["preview_dataset_version"];
-        put?: never;
-        post?: never;
+        /** Request Upload Url */
+        post: operations["requestDatasetUploadUrl"];
         delete?: never;
         options?: never;
         head?: never;
@@ -123,7 +115,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["diff_dataset_versions"];
+        /** Diff Versions */
+        get: operations["diffDatasetVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/versions/{version_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Version */
+        get: operations["previewDatasetVersion"];
         put?: never;
         post?: never;
         delete?: never;
@@ -139,7 +149,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_jobs"];
+        /** List Jobs */
+        get: operations["listJobs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -155,7 +166,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_job"];
+        /** Get Job */
+        get: operations["getJob"];
         put?: never;
         post?: never;
         delete?: never;
@@ -171,9 +183,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_sources"];
+        /** List Sources */
+        get: operations["listSources"];
         put?: never;
-        post: operations["create_source"];
+        /** Create Source */
+        post: operations["createSource"];
         delete?: never;
         options?: never;
         head?: never;
@@ -187,9 +201,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_extractions"];
+        /** List Extractions */
+        get: operations["listExtractions"];
         put?: never;
-        post: operations["start_extraction"];
+        /** Start Extraction */
+        post: operations["startExtraction"];
         delete?: never;
         options?: never;
         head?: never;
@@ -203,9 +219,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_cleaning_pipelines"];
+        /** List Pipelines */
+        get: operations["listCleaningPipelines"];
         put?: never;
-        post: operations["create_cleaning_pipeline"];
+        /** Create Pipeline */
+        post: operations["createCleaningPipeline"];
         delete?: never;
         options?: never;
         head?: never;
@@ -219,9 +237,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Runs */
+        get: operations["listCleaningRuns"];
         put?: never;
-        post: operations["start_cleaning_run"];
+        /** Start Run */
+        post: operations["startCleaningRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -235,9 +255,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_training_jobs"];
+        /** List Training Jobs */
+        get: operations["listTrainingJobs"];
         put?: never;
-        post: operations["start_training_job"];
+        /** Start Training */
+        post: operations["startTrainingJob"];
         delete?: never;
         options?: never;
         head?: never;
@@ -251,7 +273,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_models"];
+        /** List Models */
+        get: operations["listModels"];
         put?: never;
         post?: never;
         delete?: never;
@@ -269,7 +292,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["promote_model_version"];
+        /** Promote Version */
+        post: operations["promoteModelVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -285,7 +309,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["archive_model_version"];
+        /** Archive Version */
+        post: operations["archiveModelVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -301,6 +326,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Predict */
         post: operations["predict"];
         delete?: never;
         options?: never;
@@ -317,7 +343,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["start_batch_inference"];
+        /** Start Batch */
+        post: operations["startBatchInference"];
         delete?: never;
         options?: never;
         head?: never;
@@ -328,361 +355,746 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ColumnSchema: {
-            name: string;
-            dtype: string;
-            nullable: boolean;
+        /** BatchStartIn */
+        BatchStartIn: {
+            /**
+             * Model Id
+             * Format: uuid
+             */
+            model_id: string;
+            /**
+             * Dataset Version Id
+             * Format: uuid
+             */
+            dataset_version_id: string;
         };
-        SchemaSnapshot: {
-            columns: components["schemas"]["ColumnSchema"][];
-        };
-        ColumnTypeChange: {
-            name: string;
-            from_dtype: string;
-            to_dtype: string;
-        };
-        DatasetCreate: {
-            name: string;
-            description?: string | null;
-        };
-        DatasetOut: {
-            /** Format: uuid */
+        /** CleaningPipelineOut */
+        CleaningPipelineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
             id: string;
+            /** Name */
             name: string;
-            description: string | null;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Steps */
+            steps: components["schemas"]["CleaningStepDto"][];
+            /** Created By */
             created_by: string | null;
-            latest_version: number | null;
-            /** Format: date-time */
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-            /** Format: date-time */
+            /**
+             * Updated At
+             * Format: date-time
+             */
             updated_at: string;
         };
-        DatasetVersionOut: {
-            /** Format: uuid */
+        /** CleaningRunOut */
+        CleaningRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
             id: string;
-            /** Format: uuid */
-            dataset_id: string;
-            version: number;
-            /** @enum {string} */
-            stage: "raw" | "cleaned" | "features";
-            parent_version_id: string | null;
-            schema_snapshot: components["schemas"]["SchemaSnapshot"];
-            row_count: number;
-            checksum: string;
-            storage_path: string;
+            /**
+             * Pipeline Id
+             * Format: uuid
+             */
+            pipeline_id: string;
+            /**
+             * Input Version Id
+             * Format: uuid
+             */
+            input_version_id: string;
+            /** Output Version Id */
+            output_version_id: string | null;
+            /** Job Id */
+            job_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+            /** Quality Report */
             quality_report: {
                 [key: string]: unknown;
             } | null;
-            /** Format: date-time */
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-        };
-        DatasetDetailOut: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            description: string | null;
-            created_by: string | null;
-            latest_version: number | null;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
+            /**
+             * Updated At
+             * Format: date-time
+             */
             updated_at: string;
+        };
+        /** CleaningRunStartIn */
+        CleaningRunStartIn: {
+            /**
+             * Pipeline Id
+             * Format: uuid
+             */
+            pipeline_id: string;
+            /**
+             * Dataset Version Id
+             * Format: uuid
+             */
+            dataset_version_id: string;
+        };
+        /** CleaningStepDto */
+        CleaningStepDto: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "dedupe" | "null_strategy" | "cast" | "outlier" | "normalize";
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+        };
+        /** ColumnChange */
+        ColumnChange: {
+            /** Name */
+            name: string;
+            /** From Dtype */
+            from_dtype: string;
+            /** To Dtype */
+            to_dtype: string;
+        };
+        /** ColumnSchema */
+        ColumnSchema: {
+            /** Name */
+            name: string;
+            /** Dtype */
+            dtype: string;
+            /** Nullable */
+            nullable: boolean;
+        };
+        /** DataResponse[CleaningPipelineOut] */
+        DataResponse_CleaningPipelineOut_: {
+            data: components["schemas"]["CleaningPipelineOut"];
+        };
+        /** DataResponse[DatasetDetailOut] */
+        DataResponse_DatasetDetailOut_: {
+            data: components["schemas"]["DatasetDetailOut"];
+        };
+        /** DataResponse[DatasetOut] */
+        DataResponse_DatasetOut_: {
+            data: components["schemas"]["DatasetOut"];
+        };
+        /** DataResponse[DatasetVersionOut] */
+        DataResponse_DatasetVersionOut_: {
+            data: components["schemas"]["DatasetVersionOut"];
+        };
+        /** DataResponse[JobAcceptedOut] */
+        DataResponse_JobAcceptedOut_: {
+            data: components["schemas"]["JobAcceptedOut"];
+        };
+        /** DataResponse[JobOut] */
+        DataResponse_JobOut_: {
+            data: components["schemas"]["JobOut"];
+        };
+        /** DataResponse[MeOut] */
+        DataResponse_MeOut_: {
+            data: components["schemas"]["MeOut"];
+        };
+        /** DataResponse[ModelVersionOut] */
+        DataResponse_ModelVersionOut_: {
+            data: components["schemas"]["ModelVersionOut"];
+        };
+        /** DataResponse[PredictOut] */
+        DataResponse_PredictOut_: {
+            data: components["schemas"]["PredictOut"];
+        };
+        /** DataResponse[SourceOut] */
+        DataResponse_SourceOut_: {
+            data: components["schemas"]["SourceOut"];
+        };
+        /** DataResponse[UploadUrlOut] */
+        DataResponse_UploadUrlOut_: {
+            data: components["schemas"]["UploadUrlOut"];
+        };
+        /** DataResponse[VersionDiffOut] */
+        DataResponse_VersionDiffOut_: {
+            data: components["schemas"]["VersionDiffOut"];
+        };
+        /** DataResponse[VersionPreviewOut] */
+        DataResponse_VersionPreviewOut_: {
+            data: components["schemas"]["VersionPreviewOut"];
+        };
+        /** DataResponse[dict[str, str]] */
+        DataResponse_dict_str__str__: {
+            /** Data */
+            data: {
+                [key: string]: string;
+            };
+        };
+        /** DataResponse[list[CleaningPipelineOut]] */
+        DataResponse_list_CleaningPipelineOut__: {
+            /** Data */
+            data: components["schemas"]["CleaningPipelineOut"][];
+        };
+        /** DataResponse[list[CleaningRunOut]] */
+        DataResponse_list_CleaningRunOut__: {
+            /** Data */
+            data: components["schemas"]["CleaningRunOut"][];
+        };
+        /** DataResponse[list[DatasetOut]] */
+        DataResponse_list_DatasetOut__: {
+            /** Data */
+            data: components["schemas"]["DatasetOut"][];
+        };
+        /** DataResponse[list[DatasetVersionOut]] */
+        DataResponse_list_DatasetVersionOut__: {
+            /** Data */
+            data: components["schemas"]["DatasetVersionOut"][];
+        };
+        /** DataResponse[list[ExtractionRunOut]] */
+        DataResponse_list_ExtractionRunOut__: {
+            /** Data */
+            data: components["schemas"]["ExtractionRunOut"][];
+        };
+        /** DataResponse[list[JobOut]] */
+        DataResponse_list_JobOut__: {
+            /** Data */
+            data: components["schemas"]["JobOut"][];
+        };
+        /** DataResponse[list[ModelOut]] */
+        DataResponse_list_ModelOut__: {
+            /** Data */
+            data: components["schemas"]["ModelOut"][];
+        };
+        /** DataResponse[list[SourceOut]] */
+        DataResponse_list_SourceOut__: {
+            /** Data */
+            data: components["schemas"]["SourceOut"][];
+        };
+        /** DataResponse[list[TrainingJobOut]] */
+        DataResponse_list_TrainingJobOut__: {
+            /** Data */
+            data: components["schemas"]["TrainingJobOut"][];
+        };
+        /** DatasetCreateIn */
+        DatasetCreateIn: {
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+        };
+        /** DatasetDetailOut */
+        DatasetDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Created By */
+            created_by: string | null;
+            /** Latest Version */
+            latest_version: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Versions */
             versions: components["schemas"]["DatasetVersionOut"][];
         };
-        UploadUrlRequest: {
-            filename: string;
-            content_type: string;
+        /** DatasetOut */
+        DatasetOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Created By */
+            created_by: string | null;
+            /** Latest Version */
+            latest_version: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
-        UploadUrlOut: {
-            path: string;
-            signed_url: string;
-            token: string;
-        };
-        CreateVersionRequest: {
+        /** DatasetVersionOut */
+        DatasetVersionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Version */
+            version: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "raw" | "cleaned" | "features";
+            /** Parent Version Id */
+            parent_version_id: string | null;
+            schema_snapshot: components["schemas"]["SchemaSnapshot"];
+            /** Row Count */
+            row_count: number;
+            /** Checksum */
+            checksum: string;
+            /** Storage Path */
             storage_path: string;
+            /** Quality Report */
+            quality_report: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
-        VersionDiffOut: {
-            /** Format: uuid */
-            from_version_id: string;
-            /** Format: uuid */
-            to_version_id: string;
-            added_columns: components["schemas"]["ColumnSchema"][];
-            removed_columns: components["schemas"]["ColumnSchema"][];
-            changed_columns: components["schemas"]["ColumnTypeChange"][];
-            row_count_delta: number;
+        /** ErrorBody */
+        ErrorBody: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
         };
-        VersionPreviewOut: {
-            columns: string[];
+        /** ErrorResponse */
+        ErrorResponse: {
+            error: components["schemas"]["ErrorBody"];
+        };
+        /** ExtractionRunOut */
+        ExtractionRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Job Id */
+            job_id: string | null;
+            /** Dataset Version Id */
+            dataset_version_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+            /** Row Count */
+            row_count: number | null;
+            /** Error */
+            error: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ExtractionStartIn */
+        ExtractionStartIn: {
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+        };
+        /**
+         * JobAcceptedOut
+         * @description Body of ``202`` responses that enqueue background work.
+         */
+        JobAcceptedOut: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+        };
+        /** JobOut */
+        JobOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "extraction" | "cleaning" | "training" | "batch_inference";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+            /** Progress */
+            progress: number;
+            /** Logs */
+            logs: string[];
+            /** Error */
+            error: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            } | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** MeOut */
+        MeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "admin" | "analyst" | "viewer";
+        };
+        /** ModelOut */
+        ModelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Versions */
+            versions: components["schemas"]["ModelVersionOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ModelVersionOut */
+        ModelVersionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Model Id
+             * Format: uuid
+             */
+            model_id: string;
+            /** Version */
+            version: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "staging" | "production" | "archived";
+            /** Algorithm */
+            algorithm: string;
+            /** Training Job Id */
+            training_job_id: string | null;
+            /** Dataset Version Id */
+            dataset_version_id: string | null;
+            /** Metrics */
+            metrics: {
+                [key: string]: unknown;
+            };
+            /** Artifact Path */
+            artifact_path: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PipelineCreateIn */
+        PipelineCreateIn: {
+            /** Name */
+            name: string;
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Steps */
+            steps: components["schemas"]["CleaningStepDto"][];
+        };
+        /** PredictIn */
+        PredictIn: {
+            /**
+             * Model Id
+             * Format: uuid
+             */
+            model_id: string;
+            /** Rows */
             rows: {
                 [key: string]: unknown;
             }[];
         };
-        JobOut: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            type: "extraction" | "cleaning" | "training" | "batch_inference";
-            /** @enum {string} */
-            status: "queued" | "running" | "succeeded" | "failed";
-            progress: number;
-            logs: string[];
-            error: string | null;
-            payload: {
-                [key: string]: unknown;
-            };
-            result: {
-                [key: string]: unknown;
-            } | null;
-            created_by: string | null;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            updated_at: string;
+        /** PredictOut */
+        PredictOut: {
+            /** Predictions */
+            predictions: unknown[];
+            /** Model Version */
+            model_version: number;
         };
-        JobAcceptedOut: {
-            /** Format: uuid */
-            job_id: string;
+        /** SchemaSnapshot */
+        SchemaSnapshot: {
+            /** Columns */
+            columns: components["schemas"]["ColumnSchema"][];
         };
-        MeOut: {
-            /** Format: uuid */
-            id: string;
-            email: string | null;
-            /** @enum {string} */
-            role: "admin" | "analyst" | "viewer";
-        };
-        SourceCreate: {
+        /** SourceCreateIn */
+        SourceCreateIn: {
+            /** Name */
             name: string;
-            /** @enum {string} */
+            /**
+             * Type
+             * @enum {string}
+             */
             type: "api" | "file" | "database" | "scraping";
-            config: {
+            /** Config */
+            config?: {
                 [key: string]: unknown;
             };
+            /** Credentials */
             credentials?: {
                 [key: string]: unknown;
             } | null;
         };
+        /**
+         * SourceOut
+         * @description Credentials are write-only: only ``has_credentials`` is ever returned.
+         */
         SourceOut: {
-            /** Format: uuid */
+            /**
+             * Id
+             * Format: uuid
+             */
             id: string;
+            /** Name */
             name: string;
-            /** @enum {string} */
+            /**
+             * Type
+             * @enum {string}
+             */
             type: "api" | "file" | "database" | "scraping";
+            /** Config */
             config: {
                 [key: string]: unknown;
             };
+            /** Has Credentials */
             has_credentials: boolean;
-            /** Format: date-time */
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-            /** Format: date-time */
+            /**
+             * Updated At
+             * Format: date-time
+             */
             updated_at: string;
         };
-        ExtractionCreate: {
-            /** Format: uuid */
-            source_id: string;
-            /** Format: uuid */
-            dataset_id: string;
-        };
-        ExtractionRunOut: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            source_id: string;
-            /** Format: uuid */
-            dataset_id: string;
-            job_id: string | null;
-            /** @enum {string} */
-            status: "queued" | "running" | "succeeded" | "failed";
-            row_count: number | null;
-            error: string | null;
-            dataset_version_id: string | null;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            updated_at: string;
-        };
-        CleaningStep: {
-            /** @enum {string} */
-            type: "dedupe" | "null_strategy" | "cast" | "outlier" | "normalize";
-            params: {
-                [key: string]: unknown;
-            };
-        };
-        CleaningPipelineCreate: {
-            name: string;
-            /** Format: uuid */
-            dataset_id: string;
-            steps: components["schemas"]["CleaningStep"][];
-        };
-        CleaningPipelineOut: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** Format: uuid */
-            dataset_id: string;
-            steps: components["schemas"]["CleaningStep"][];
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            updated_at: string;
-        };
-        CleaningRunCreate: {
-            /** Format: uuid */
-            pipeline_id: string;
-            /** Format: uuid */
-            dataset_version_id: string;
-        };
-        TrainingJobCreate: {
-            /** Format: uuid */
-            dataset_version_id: string;
-            target_column: string;
-            /** @enum {string} */
-            algorithm: "random_forest" | "logistic_regression" | "linear_regression";
-            hyperparameters: {
-                [key: string]: unknown;
-            };
-        };
+        /** TrainingJobOut */
         TrainingJobOut: {
-            /** Format: uuid */
+            /**
+             * Id
+             * Format: uuid
+             */
             id: string;
-            /** Format: uuid */
+            /**
+             * Dataset Version Id
+             * Format: uuid
+             */
             dataset_version_id: string;
+            /** Target Column */
             target_column: string;
-            /** @enum {string} */
+            /**
+             * Algorithm
+             * @enum {string}
+             */
             algorithm: "random_forest" | "logistic_regression" | "linear_regression";
+            /** Hyperparameters */
             hyperparameters: {
                 [key: string]: unknown;
             };
-            /** @enum {string} */
-            status: "queued" | "running" | "succeeded" | "failed";
-            metrics: {
-                [key: string]: unknown;
-            } | null;
+            /** Job Id */
             job_id: string | null;
-            model_id: string | null;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
-            updated_at: string;
-        };
-        ModelVersionOut: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            model_id: string;
-            version: number;
-            /** @enum {string} */
-            stage: "staging" | "production" | "archived";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+            /** Metrics */
             metrics: {
                 [key: string]: unknown;
             } | null;
-            artifact_path: string;
-            training_job_id: string | null;
-            /** Format: date-time */
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-        };
-        ModelOut: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            task: string | null;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: date-time */
+            /**
+             * Updated At
+             * Format: date-time
+             */
             updated_at: string;
-            versions: components["schemas"]["ModelVersionOut"][];
         };
-        PredictRequest: {
-            /** Format: uuid */
-            model_id: string;
+        /** TrainingStartIn */
+        TrainingStartIn: {
+            /**
+             * Dataset Version Id
+             * Format: uuid
+             */
+            dataset_version_id: string;
+            /** Target Column */
+            target_column: string;
+            /**
+             * Algorithm
+             * @enum {string}
+             */
+            algorithm: "random_forest" | "logistic_regression" | "linear_regression";
+            /** Hyperparameters */
+            hyperparameters?: {
+                [key: string]: unknown;
+            };
+        };
+        /** UploadUrlIn */
+        UploadUrlIn: {
+            /** Filename */
+            filename: string;
+            /** Content Type */
+            content_type: string;
+        };
+        /** UploadUrlOut */
+        UploadUrlOut: {
+            /** Path */
+            path: string;
+            /** Signed Url */
+            signed_url: string;
+            /** Token */
+            token: string;
+        };
+        /** VersionCreateIn */
+        VersionCreateIn: {
+            /** Storage Path */
+            storage_path: string;
+        };
+        /** VersionDiffOut */
+        VersionDiffOut: {
+            /**
+             * From Version Id
+             * Format: uuid
+             */
+            from_version_id: string;
+            /**
+             * To Version Id
+             * Format: uuid
+             */
+            to_version_id: string;
+            /** Added Columns */
+            added_columns: components["schemas"]["ColumnSchema"][];
+            /** Removed Columns */
+            removed_columns: components["schemas"]["ColumnSchema"][];
+            /** Changed Columns */
+            changed_columns: components["schemas"]["ColumnChange"][];
+            /** Row Count Delta */
+            row_count_delta: number;
+        };
+        /** VersionPreviewOut */
+        VersionPreviewOut: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
             rows: {
                 [key: string]: unknown;
             }[];
-        };
-        PredictOut: {
-            predictions: unknown[];
-            model_version: number;
-        };
-        BatchInferenceRequest: {
-            /** Format: uuid */
-            model_id: string;
-            /** Format: uuid */
-            dataset_version_id: string;
-        };
-        ErrorDetail: {
-            code: string;
-            message: string;
-        };
-        ErrorBody: {
-            error: components["schemas"]["ErrorDetail"];
-        };
-        HealthOut: {
-            status: string;
-        };
-        HealthResponse: {
-            data: components["schemas"]["HealthOut"];
-        };
-        MeOutResponse: {
-            data: components["schemas"]["MeOut"];
-        };
-        DatasetOutListResponse: {
-            data: components["schemas"]["DatasetOut"][];
-        };
-        DatasetOutResponse: {
-            data: components["schemas"]["DatasetOut"];
-        };
-        DatasetDetailOutResponse: {
-            data: components["schemas"]["DatasetDetailOut"];
-        };
-        DatasetVersionOutListResponse: {
-            data: components["schemas"]["DatasetVersionOut"][];
-        };
-        UploadUrlOutResponse: {
-            data: components["schemas"]["UploadUrlOut"];
-        };
-        DatasetVersionOutResponse: {
-            data: components["schemas"]["DatasetVersionOut"];
-        };
-        VersionPreviewOutResponse: {
-            data: components["schemas"]["VersionPreviewOut"];
-        };
-        VersionDiffOutResponse: {
-            data: components["schemas"]["VersionDiffOut"];
-        };
-        JobOutListResponse: {
-            data: components["schemas"]["JobOut"][];
-        };
-        JobOutResponse: {
-            data: components["schemas"]["JobOut"];
-        };
-        SourceOutListResponse: {
-            data: components["schemas"]["SourceOut"][];
-        };
-        SourceOutResponse: {
-            data: components["schemas"]["SourceOut"];
-        };
-        ExtractionRunOutListResponse: {
-            data: components["schemas"]["ExtractionRunOut"][];
-        };
-        JobAcceptedOutResponse: {
-            data: components["schemas"]["JobAcceptedOut"];
-        };
-        CleaningPipelineOutListResponse: {
-            data: components["schemas"]["CleaningPipelineOut"][];
-        };
-        CleaningPipelineOutResponse: {
-            data: components["schemas"]["CleaningPipelineOut"];
-        };
-        TrainingJobOutListResponse: {
-            data: components["schemas"]["TrainingJobOut"][];
-        };
-        ModelOutListResponse: {
-            data: components["schemas"]["ModelOut"][];
-        };
-        ModelVersionOutResponse: {
-            data: components["schemas"]["ModelVersionOut"];
-        };
-        PredictOutResponse: {
-            data: components["schemas"]["PredictOut"];
         };
     };
     responses: never;
@@ -693,7 +1105,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health: {
+    getHealth: {
         parameters: {
             query?: never;
             header?: never;
@@ -702,18 +1114,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    "application/json": components["schemas"]["DataResponse_dict_str__str__"];
                 };
             };
         };
     };
-    get_me: {
+    getMe: {
         parameters: {
             query?: never;
             header?: never;
@@ -722,111 +1134,40 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_MeOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    list_datasets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DatasetOutListResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    create_dataset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DatasetCreate"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DatasetOutResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Conflict */
@@ -835,7 +1176,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -844,12 +1185,146 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_dataset: {
+    listDatasets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_DatasetOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createDataset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatasetCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_DatasetOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getDataset: {
         parameters: {
             query?: never;
             header?: never;
@@ -860,31 +1335,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetDetailOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_DatasetDetailOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -893,12 +1386,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_dataset_versions: {
+    listDatasetVersions: {
         parameters: {
             query?: never;
             header?: never;
@@ -909,31 +1402,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetVersionOutListResponse"];
+                    "application/json": components["schemas"]["DataResponse_list_DatasetVersionOut__"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -942,12 +1453,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    create_dataset_version: {
+    createDatasetVersion: {
         parameters: {
             query?: never;
             header?: never;
@@ -958,44 +1469,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateVersionRequest"];
+                "application/json": components["schemas"]["VersionCreateIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DatasetVersionOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_DatasetVersionOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1004,12 +1524,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    create_dataset_upload: {
+    requestDatasetUploadUrl: {
         parameters: {
             query?: never;
             header?: never;
@@ -1020,44 +1540,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UploadUrlRequest"];
+                "application/json": components["schemas"]["UploadUrlIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UploadUrlOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_UploadUrlOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1066,64 +1595,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    preview_dataset_version: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                dataset_id: string;
-                version_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VersionPreviewOutResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    diff_dataset_versions: {
+    diffDatasetVersions: {
         parameters: {
             query: {
                 from_version_id: string;
@@ -1137,31 +1614,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VersionDiffOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_VersionDiffOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1170,16 +1665,86 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_jobs: {
+    previewDatasetVersion: {
         parameters: {
             query?: {
-                type?: "extraction" | "cleaning" | "training" | "batch_inference";
-                status?: "queued" | "running" | "succeeded" | "failed";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                dataset_id: string;
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_VersionPreviewOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listJobs: {
+        parameters: {
+            query?: {
+                type?: ("extraction" | "cleaning" | "training" | "batch_inference") | null;
+                status?: ("queued" | "running" | "succeeded" | "failed") | null;
             };
             header?: never;
             path?: never;
@@ -1187,22 +1752,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobOutListResponse"];
+                    "application/json": components["schemas"]["DataResponse_list_JobOut__"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1211,12 +1803,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    get_job: {
+    getJob: {
         parameters: {
             query?: never;
             header?: never;
@@ -1227,120 +1819,40 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_JobOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    list_sources: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SourceOutListResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    create_source: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SourceCreate"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SourceOutResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Conflict */
@@ -1349,7 +1861,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1358,12 +1870,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_extractions: {
+    listSources: {
         parameters: {
             query?: never;
             header?: never;
@@ -1372,82 +1884,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExtractionRunOutListResponse"];
+                    "application/json": components["schemas"]["DataResponse_list_SourceOut__"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    start_extraction: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExtractionCreate"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobAcceptedOutResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1456,50 +1935,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_cleaning_pipelines: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CleaningPipelineOutListResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    create_cleaning_pipeline: {
+    createSource: {
         parameters: {
             query?: never;
             header?: never;
@@ -1508,44 +1949,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CleaningPipelineCreate"];
+                "application/json": components["schemas"]["SourceCreateIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CleaningPipelineOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_SourceOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1554,72 +2004,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    start_cleaning_run: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CleaningRunCreate"];
-            };
-        };
-        responses: {
-            /** @description Success */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobAcceptedOutResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Validation error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    list_training_jobs: {
+    listExtractions: {
         parameters: {
             query?: never;
             header?: never;
@@ -1628,22 +2018,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TrainingJobOutListResponse"];
+                    "application/json": components["schemas"]["DataResponse_list_ExtractionRunOut__"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1652,12 +2069,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    start_training_job: {
+    startExtraction: {
         parameters: {
             query?: never;
             header?: never;
@@ -1666,44 +2083,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["TrainingJobCreate"];
+                "application/json": components["schemas"]["ExtractionStartIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobAcceptedOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_JobAcceptedOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1712,12 +2138,148 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    list_models: {
+    listCleaningPipelines: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_CleaningPipelineOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createCleaningPipeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PipelineCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_CleaningPipelineOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listCleaningRuns: {
         parameters: {
             query?: never;
             header?: never;
@@ -1726,22 +2288,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelOutListResponse"];
+                    "application/json": components["schemas"]["DataResponse_list_CleaningRunOut__"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1750,12 +2339,280 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    promote_model_version: {
+    startCleaningRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningRunStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_JobAcceptedOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listTrainingJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_TrainingJobOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    startTrainingJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_JobAcceptedOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_ModelOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    promoteModelVersion: {
         parameters: {
             query?: never;
             header?: never;
@@ -1767,40 +2624,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelVersionOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_ModelVersionOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1809,12 +2675,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    archive_model_version: {
+    archiveModelVersion: {
         parameters: {
             query?: never;
             header?: never;
@@ -1826,40 +2692,49 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelVersionOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_ModelVersionOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1868,7 +2743,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1882,44 +2757,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PredictRequest"];
+                "application/json": components["schemas"]["PredictIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PredictOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_PredictOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1928,12 +2812,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
     };
-    start_batch_inference: {
+    startBatchInference: {
         parameters: {
             query?: never;
             header?: never;
@@ -1942,44 +2826,53 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BatchInferenceRequest"];
+                "application/json": components["schemas"]["BatchStartIn"];
             };
         };
         responses: {
-            /** @description Success */
+            /** @description Successful Response */
             202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobAcceptedOutResponse"];
+                    "application/json": components["schemas"]["DataResponse_JobAcceptedOut_"];
                 };
             };
-            /** @description Unauthorized */
+            /** @description Missing or invalid access token */
             401: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden */
+            /** @description Role not allowed */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not found */
+            /** @description Resource not found */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation error */
@@ -1988,7 +2881,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorBody"];
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

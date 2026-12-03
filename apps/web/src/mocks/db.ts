@@ -90,7 +90,7 @@ function seed(): MockDb {
       {
         id: IDS.model,
         name: 'churn',
-        task: 'classification',
+        description: null,
         created_at: NOW,
         updated_at: NOW,
         versions: [
@@ -99,10 +99,13 @@ function seed(): MockDb {
             model_id: IDS.model,
             version: 1,
             stage: 'staging',
+            algorithm: 'random_forest',
             metrics: { accuracy: 0.9 },
-            artifact_path: 'models/churn/1.joblib',
+            artifact_path: `models/${IDS.model}/1/model.joblib`,
             training_job_id: null,
+            dataset_version_id: null,
             created_at: NOW,
+            updated_at: NOW,
           },
         ],
       },

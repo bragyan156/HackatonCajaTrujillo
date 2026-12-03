@@ -60,7 +60,7 @@ export const handlers = [
 
   http.get(`${base}/datasets`, () => ok(mockDb.datasets)),
   http.post(`${base}/datasets`, async ({ request }) => {
-    const body = (await request.json()) as S['DatasetCreate']
+    const body = (await request.json()) as S['DatasetCreateIn']
     if (mockDb.datasets.some((d) => d.name === body.name)) {
       return fail(409, 'conflict', `Dataset ${body.name} already exists`)
     }
@@ -105,7 +105,7 @@ export const handlers = [
     ),
   ),
   http.post(`${base}/datasets/:datasetId/versions`, async ({ params, request }) => {
-    const body = (await request.json()) as S['CreateVersionRequest']
+    const body = (await request.json()) as S['VersionCreateIn']
     const datasetId = String(params.datasetId)
     const dataset = mockDb.datasets.find((d) => d.id === datasetId)
     if (!dataset) return fail(404, 'not_found', 'Dataset not found')
@@ -120,7 +120,7 @@ export const handlers = [
     return ok(version, 201)
   }),
   http.post(`${base}/datasets/:datasetId/uploads`, async ({ params, request }) => {
-    const body = (await request.json()) as S['UploadUrlRequest']
+    const body = (await request.json()) as S['UploadUrlIn']
     if (!body.filename.endsWith('.csv'))
       return fail(422, 'validation_error', 'Only .csv files are accepted')
     const uploadId = newId()
@@ -161,12 +161,12 @@ export const handlers = [
 
   http.get(`${base}/sources`, () => ok(mockDb.sources)),
   http.post(`${base}/sources`, async ({ request }) => {
-    const body = (await request.json()) as S['SourceCreate']
+    const body = (await request.json()) as S['SourceCreateIn']
     const source: S['SourceOut'] = {
       id: newId(),
       name: body.name,
       type: body.type,
-      config: body.config,
+      config: body.config ?? {},
       has_credentials: Boolean(body.credentials),
       created_at: NOW,
       updated_at: NOW,
@@ -177,17 +177,18 @@ export const handlers = [
 
   http.get(`${base}/extractions`, () => ok(mockDb.extractions)),
   http.post(`${base}/extractions`, async ({ request }) => {
-    const body = (await request.json()) as S['ExtractionCreate']
+    const body = (await request.json()) as S['ExtractionStartIn']
     const job = enqueueJob('extraction', body)
     return ok({ job_id: job.id } satisfies S['JobAcceptedOut'], 202)
   }),
 
   http.get(`${base}/cleaning/pipelines`, () => ok(mockDb.pipelines)),
   http.post(`${base}/cleaning/pipelines`, async ({ request }) => {
-    const body = (await request.json()) as S['CleaningPipelineCreate']
+    const body = (await request.json()) as S['PipelineCreateIn']
     const pipeline: S['CleaningPipelineOut'] = {
       id: newId(),
       ...body,
+      created_by: null,
       created_at: NOW,
       updated_at: NOW,
     }
@@ -215,7 +216,7 @@ export const handlers = [
   }),
 
   http.post(`${base}/inference/predict`, async ({ request }) => {
-    const body = (await request.json()) as S['PredictRequest']
+    const body = (await request.json()) as S['PredictIn']
     return ok({ predictions: body.rows.map(() => 1), model_version: 1 } satisfies S['PredictOut'])
   }),
   http.post(`${base}/inference/batch`, async ({ request }) => {
