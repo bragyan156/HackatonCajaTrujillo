@@ -11,6 +11,7 @@ export interface MockDb {
   pipelines: S['CleaningPipelineOut'][]
   trainingJobs: S['TrainingJobOut'][]
   models: S['ModelOut'][]
+  evidence: S['EvidenceOut'][]
   /** Number of GET /jobs/{id} calls per job, used to simulate progress. */
   jobPolls: Map<string, number>
 }
@@ -110,6 +111,7 @@ function seed(): MockDb {
         ],
       },
     ],
+    evidence: [],
     jobPolls: new Map(),
   }
 }

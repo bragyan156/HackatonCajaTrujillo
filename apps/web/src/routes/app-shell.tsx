@@ -2,6 +2,8 @@ import { Badge, Button, cn } from '@repo/ui'
 import {
   Activity,
   BrainCircuit,
+  Camera,
+  ChartColumn,
   Database,
   DatabaseZap,
   Eraser,
@@ -25,6 +27,8 @@ const NAV = [
   { to: '/training', label: 'Training', icon: BrainCircuit },
   { to: '/models', label: 'Models', icon: Boxes },
   { to: '/inference', label: 'Inference', icon: Play },
+  { to: '/evidence', label: 'Evidence', icon: Camera, end: true },
+  { to: '/evidence/summary', label: 'Evidence summary', icon: ChartColumn },
   { to: '/jobs', label: 'Jobs', icon: Activity },
 ]
 
@@ -39,10 +43,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <aside className="w-56 shrink-0 border-r bg-card p-4">
           <div className="mb-6 text-lg font-semibold">CajaTrujillo</div>
           <nav aria-label="Main" className="space-y-1">
-            {NAV.map(({ to, label, icon: Icon }) => (
+            {NAV.map(({ to, label, icon: Icon, ...rest }) => (
               <NavLink
                 key={to}
                 to={to}
+                end={'end' in rest ? rest.end : false}
                 className={({ isActive }) =>
                   cn(
                     'flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent',

@@ -11,6 +11,7 @@ export const JOB_TYPES: readonly JobType[] = [
   'cleaning',
   'training',
   'batch_inference',
+  'image_extraction',
 ]
 export const JOB_STATUSES: readonly JobStatus[] = ['queued', 'running', 'succeeded', 'failed']
 

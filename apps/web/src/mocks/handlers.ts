@@ -2,6 +2,7 @@ import type { components } from '@repo/api-client'
 import { http, HttpResponse } from 'msw'
 import { env } from '@/lib/env'
 import { IDS, makeVersion, mockDb } from './db'
+import { evidenceHandlers } from './evidence-handlers'
 
 type S = components['schemas']
 
@@ -223,4 +224,5 @@ export const handlers = [
     const job = enqueueJob('batch_inference', (await request.json()) as Record<string, unknown>)
     return ok({ job_id: job.id } satisfies S['JobAcceptedOut'], 202)
   }),
+  ...evidenceHandlers,
 ]
