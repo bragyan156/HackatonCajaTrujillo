@@ -17,6 +17,10 @@ dependencies = [
   "joblib>=1.6",
   "celery>=5.7",
   "redis>=8",
+  "h5py>=3.12",
+  "fastexcel>=0.14",
+  "shapely>=2.1",
+  "pyshp>=2.3",
 ]
 
 [dependency-groups]

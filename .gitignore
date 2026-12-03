@@ -26,6 +26,9 @@ test-results/
 supabase/.temp/
 supabase/.branches/
 
+# raw data downloads (large; regenerate with `pnpm raw:ingest`)
+data/
+
 # notebooks output
 notebooks/.ipynb_checkpoints/
 
@@ -34,3 +37,23 @@ notebooks/.ipynb_checkpoints/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# modelos entrenados: son binarios pickle; cargar uno ajeno puede ejecutar código
+*.joblib
+*.pkl
+*.pickle
+models/
+
+# datos pesados fuera de data/, por si alguien los copia a otra carpeta
+*.parquet
+*.nc
+*.part
+
+# credenciales sueltas
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# configuración local de Claude Code (AGENTS.md pide no subirla)
+.claude/settings.local.json

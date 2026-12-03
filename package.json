@@ -15,7 +15,9 @@
     "test:e2e": "turbo run test:e2e",
     "generate:api": "turbo run generate:api",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "raw:ingest": "uv run --package worker python -m worker.raw_ingest",
+    "dataset:build": "uv run --package worker python -m worker.build_risk_dataset"
   },
   "devDependencies": {
     "lefthook": "^2.2.4",

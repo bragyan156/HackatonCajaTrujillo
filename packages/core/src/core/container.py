@@ -5,6 +5,7 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 """
 
 from collections.abc import Mapping
+from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -51,6 +52,15 @@ from core.modules.model_registry import (
     ModelRegistryService,
     SqlAlchemyModelRegistry,
 )
+from core.modules.raw_ingestion import (
+    DEFAULT_CATALOG,
+    CsvManifest,
+    HttpxRawFetcher,
+    LocalInbox,
+    LocalRawStore,
+    RawIngestionService,
+)
+from core.modules.risk_dataset import PolarsRiskDatasetEngine, RiskDatasetService
 from core.modules.source import (
     FernetSecretCipher,
     FileCsvConnector,
@@ -264,3 +274,27 @@ def build_container(settings: Settings) -> Container:
     )
     container.engine = engine
     return container
+
+
+def build_raw_ingestion_service(root: Path) -> RawIngestionService:
+    """Raw files on local disk under ``root`` (no database or bucket needed)."""
+    store = LocalRawStore(root)
+    return RawIngestionService(
+        catalog=DEFAULT_CATALOG,
+        fetcher=HttpxRawFetcher(store.staging_dir),
+        inbox=LocalInbox(root),
+        store=store,
+        manifest=CsvManifest(root),
+        clock=SystemClock(),
+    )
+
+
+def build_risk_dataset_service(raw_root: Path, output_root: Path) -> RiskDatasetService:
+    """Reads the raw files listed in ``raw_root/manifest.csv``; writes under ``output_root``."""
+    return RiskDatasetService(
+        manifest=CsvManifest(raw_root),
+        engine=PolarsRiskDatasetEngine(),
+        clock=SystemClock(),
+        raw_root=raw_root,
+        output_root=output_root,
+    )
