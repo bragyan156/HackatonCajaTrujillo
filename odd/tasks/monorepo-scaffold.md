@@ -85,12 +85,12 @@ Root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `.prettierrc`, `.gitig
 
 | ID | Specs | Route | Status | Evidence |
 |----|-------|-------|--------|----------|
-| T1 | S1, S3, C2, C3 | inline (parent) | done | root config + this document |
-| T2 | S1-S7, S9, S11, C1 (reference + job + auth) | delegated writer `backend` — trigger: parallel units T2/T3/T4 launched together, disjoint surfaces | in progress | |
-| T3 | S1, S2, S3, S8, S9, S10.4 (web AGENTS), C1 | delegated writer `web` — same parallel trigger | in progress | |
-| T4 | S9 (docker, CI), S10.3-5, S11 | delegated writer `infra-docs` — same parallel trigger | in progress | |
-| T5 | S4, S6, S9, S10.2, C1 (flow + other modules) | continuation of writer `backend` (depends on T2) | pending | |
-| T6 | S11 seam: install, regenerate api-client, full turbo run, fixes | inline (parent) | pending | |
+| T1 | S1, S3, C2, C3 | inline (parent) | done | 9d81fcb |
+| T2 | S1-S7, S9, S11, C1 (reference + job + auth) | delegated writer `backend` — trigger: parallel units T2/T3/T4 launched together, disjoint surfaces | done; verifier (item 2): no blockers, 19/20 probes (N1 fixed in T5) | be9d152 — core 56 unit + 2 integration (PG17 w/ stubs), api 21 tests, mypy strict, lint-imports 2 contracts, violation proof |
+| T3 | S1, S2, S3, S8, S9, S10.4 (web AGENTS), C1 | delegated writer `web` — same parallel trigger | done | c01c936 — turbo 15/15 (web 8, ui 3, api-client 2 tests), playwright --list ok |
+| T4 | S9 (docker, CI), S10.3-5, S11 | delegated writer `infra-docs` — same parallel trigger | done | 8190677 — compose config -q ok (dev/prod), YAML parse ok, prettier ok; images not built |
+| T5 | S4, S6, S9, S10.2, C1 (flow + other modules) | continuation of writer `backend` (depends on T2) | done | 7b4a5cb — core 102, api 35, worker 5 tests; mypy strict; lint-imports + sklearn violation proof; 3 integration tests on PG17 stub; N1/N3 fixes + verifier probes |
+| T6 | S11 seam: install, regenerate api-client, full turbo run, fixes | inline (parent) | done | a8074ac, af735aa — clean clone: `pnpm install --frozen-lockfile`, `uv sync --frozen`, `pnpm turbo run lint check-types test build` 27/27; `generate:api` no drift |
 
 ## Log
 
@@ -263,3 +263,10 @@ Multi-tenancy, feature store, distributed training, MLflow integration
 
 - L2 (2026-12-03, environment evidence): node v26.13.1, npm 12.2.2, uv 0.12.23, Python 3.12.3 and docker 29.10 are installed. pnpm, the supabase CLI and redis-server are **not** installed. pnpm 12.26.0 runs through `npx -y pnpm@12.26.0`, and the parent keeps a PATH shim for it outside the repository. Without the supabase CLI, `supabase db reset` and the integration tests cannot be verified locally; that stays pending until the CLI is installed.
 - L3 (2026-12-03, routing): large task (separate deliverables, many sessions' worth). T2/T3/T4 run as parallel writers with disjoint edit surfaces; T5 continues the backend writer; T6 seam check inline.
+- L4 (2026-12-03, T4 evidence): CI `supabase` job uses `supabase start -x ...` (not `db start`) because the bucket row needs the storage schema. lefthook hooks are installed with `pnpm exec lefthook install` (pnpm 12 `allowBuilds: {lefthook: false}`). The README must say so; the parent fixes that in T6.
+- L5 (2026-12-03, T3 evidence): web pinned typescript ~6.0.3. MSW 3 renamed the option to `onUnhandledFrame`. openapi-fetch now resolves fetch lazily for MSW. The hand-written `openapi.json` guessed the T5 DTOs, so the parent regenerates it from the real API in T6. turbo cannot spawn the npx pnpm shim (Exec format error); the parent installed real pnpm 12.26.0 in scratch.
+- L6 (2026-12-03, T2 evidence): uv 0.12 needs a virtual root (`package = false`). Storage uses httpx against the Storage REST API (no supabase-py). There is no unit of work (one short transaction per repo call). Schema names are generated as `DataResponse_DatasetOut_`. RED was a collection-time ImportError for the whole test set.
+- L7 (2026-12-03, RDD): RDD is on (global). Assessing a9ec7d6..be9d152 gives risk high (auth hot path, CI shell, escalation item 2), but that candidate has 21,740 lines across 324 paths. The independent verifier for item 2 runs on be9d152 first. Native review is then scoped to the backend commit alone (base c01c936).
+- L8 (2026-12-03, T5 evidence): connectors api/database/scraping are stubs that return a sample table, and file reads a CSV from the bucket. Batch predictions go to `reports/{dataset_id}/predictions/{batch_id}.parquet`. A pandera violation is recorded (`passed=false`) and does not abort the run. There is an extra `GET /cleaning/runs`. execute() records failures without a Celery retry.
+- L9 (2026-12-03, T6 seam): the regenerated schema renamed the request DTOs (`*In`), so web types and mocks were mapped and `ErrorBody` became `ErrorResponse`. A pnpm 12 npm package is a shebang-less launcher; turbo needs a wrapper that runs `node .../pnpm.mjs`, which is only a local environment issue. Turbo outputs were tidied. The README has the lefthook install step.
+- L10 (2026-12-03, RDD): assessing c01c936..HEAD (committed-only) gives high (auth hot path + escalation item 2), 316 files and 17,608 lines. Lenses risk and reliability. START returned consent_required, which is pending the user's decision. Unverified: `supabase db reset` (no CLI), the e2e happy path (needs the full stack), Docker image builds.
