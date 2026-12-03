@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: 'Run the Playwright e2e job'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  js-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version is read from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - name: Lint, type-check, test, build
+        run: pnpm turbo run lint check-types test build
+      - name: Check api-client drift
+        run: |
+          pnpm turbo run generate:api
+          git diff --exit-code packages/api-client
+
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      # `supabase db start` runs only Postgres; `storage.buckets` is created by the
+      # storage service, so start the stack (minus unneeded services) to apply migrations.
+      - name: Start Supabase and apply migrations
+        run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Lint database schema
+        run: supabase db lint
+      - name: Check the datasets bucket exists
+        run: |
+          count=$(psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -tAc \
+            "select count(*) from storage.buckets where id = 'datasets'")
+          test "$count" = "1"
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: [js-python, supabase]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: '3.12'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Start Supabase and write .env
+        run: |
+          supabase start
+          cp .env.example .env
+          supabase status -o env | sed -e 's/^API_URL=/SUPABASE_URL=/' >> .env
+      - name: Run e2e
+        run: pnpm turbo run test:e2e

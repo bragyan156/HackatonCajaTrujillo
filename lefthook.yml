@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: false
+  commands:
+    prettier:
+      glob: '*.{js,jsx,ts,tsx,json,md,yml,yaml,css}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    ruff-check:
+      glob: '*.py'
+      run: uv run ruff check --fix {staged_files}
+      stage_fixed: true
+    ruff-format:
+      glob: '*.py'
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    eslint:
+      glob: '{apps/web,packages/ui}/**/*.{ts,tsx}'
+      run: pnpm turbo run lint --filter=@repo/web --filter=@repo/ui
+
+pre-push:
+  commands:
+    turbo:
+      run: pnpm turbo run lint check-types test --affected

@@ -1,0 +1,83 @@
+# Local development helpers. Supabase runs through its CLI (`supabase start`),
+# so containers reach it through host.docker.internal.
+# The web dev server stays on the host (`pnpm dev`); the optional `web` profile
+# serves the production build instead.
+x-backend-env: &backend-env
+  env_file: .env
+  extra_hosts:
+    - 'host.docker.internal:host-gateway'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    <<: *backend-env
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command:
+      [
+        'uvicorn',
+        'api.main:app',
+        '--host',
+        '0.0.0.0',
+        '--port',
+        '8000',
+        '--reload',
+        '--reload-dir',
+        '/src/apps/api/src',
+        '--reload-dir',
+        '/src/packages/core/src',
+      ]
+    ports:
+      - '8000:8000'
+    volumes:
+      - ./apps/api/src:/src/apps/api/src:ro
+      - ./packages/core/src:/src/packages/core/src:ro
+    environment:
+      SUPABASE_URL: http://host.docker.internal:54321
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@host.docker.internal:54322/postgres
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      PYTHONPATH: /src/apps/api/src:/src/packages/core/src
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *backend-env
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    volumes:
+      - ./apps/worker/src:/src/apps/worker/src:ro
+      - ./packages/core/src:/src/packages/core/src:ro
+    environment:
+      SUPABASE_URL: http://host.docker.internal:54321
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@host.docker.internal:54322/postgres
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      PYTHONPATH: /src/apps/worker/src:/src/packages/core/src
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    profiles: ['web']
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-http://127.0.0.1:54321}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
+    ports:
+      - '8080:80'

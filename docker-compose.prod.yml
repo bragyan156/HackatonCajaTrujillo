@@ -1,0 +1,57 @@
+# Production-like stack. Supabase is external (hosted project or self-managed):
+# point SUPABASE_URL / DATABASE_URL in .env at it. No bind mounts.
+x-backend-env: &backend-env
+  env_file: .env
+  restart: unless-stopped
+  environment:
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  api:
+    <<: *backend-env
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - '8000:8000'
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *backend-env
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:?set VITE_API_URL}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:?set VITE_SUPABASE_ANON_KEY}
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+    depends_on:
+      - api
+
+volumes:
+  redis-data:
