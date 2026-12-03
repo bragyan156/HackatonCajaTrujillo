@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from core.modules.job import Job
 
-JobTypeName = Literal["extraction", "cleaning", "training", "batch_inference"]
+JobTypeName = Literal["extraction", "cleaning", "training", "batch_inference", "image_extraction"]
 JobStatusName = Literal["queued", "running", "succeeded", "failed"]
 
 

@@ -6,6 +6,7 @@ from core.container import Container
 from core.modules.auth import Principal
 from core.modules.cleaning import CleaningService
 from core.modules.dataset import DatasetService, DatasetVersionService
+from core.modules.evidence import EvidenceService
 from core.modules.extraction import ExtractionService
 from core.modules.inference import InferenceService
 from core.modules.job import JobService
@@ -65,3 +66,7 @@ def get_model_registry_service(
 
 def get_inference_service(container: Container = Depends(get_container)) -> InferenceService:
     return container.inference_service
+
+
+def get_evidence_service(container: Container = Depends(get_container)) -> EvidenceService:
+    return container.evidence_service
