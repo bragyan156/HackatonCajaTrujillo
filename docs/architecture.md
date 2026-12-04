@@ -91,7 +91,7 @@ sequenceDiagram
   end
 ```
 
-`JobQueuePort` hides Celery, so it can be swapped later (for example Supabase pgmq). Subscribing to job updates through Supabase Realtime is a possible future option, not part of this scaffold. Processors live in `apps/worker/src/worker/processors/<job>_processor.py` (note the underscore: `<job>.processor.py` is not an importable module name). Tests run Celery in eager mode, and `JOB_QUEUE_BACKEND=inline` runs jobs in-process for tests only.
+`JobQueuePort` hides Celery, so it can be swapped later (for example Supabase pgmq). Subscribing to job updates through Supabase Realtime is a possible future option, not part of this scaffold. Processors live in `apps/worker/src/worker/processors/<job>_processor.py` (note the underscore: `<job>.processor.py` is not an importable module name). Tests run Celery in eager mode, and `JOB_QUEUE_BACKEND=inline` runs jobs in-process: `build_container` registers the real handlers, so the API runs each job inside the request that enqueues it, with no worker or Redis (enough for an MVP; tests leave the handlers unregistered).
 
 ## Storage layout
 

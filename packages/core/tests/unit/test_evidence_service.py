@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 
-from core.container import Container
+from core.container import Container, register_inline_job_handlers
 from core.modules.auth.domain.entities import Principal
 from core.modules.evidence import (
     MAX_IMAGE_BYTES,
@@ -87,6 +87,21 @@ async def test_execute_extraction_stores_data_for_review(
     assert done.status is EvidenceStatus.NEEDS_REVIEW and done.extraction == SAMPLE_EXTRACTION
     assert isinstance(container.image_extractor, FakeImageDataExtractor)
     assert container.image_extractor.calls == [(b"image-bytes", "image/webp")]
+    job = await container.job_service.get(doc.job_id)
+    assert job.status is JobStatus.SUCCEEDED
+    assert job.result == {"evidence_id": str(doc.id), "entry_count": 3}
+
+
+async def test_inline_queue_with_handlers_extracts_during_registration(
+    container: Container, analyst: Principal
+) -> None:
+    register_inline_job_handlers(container)
+    path = await upload(container, analyst, "cuaderno.webp")
+    doc = await container.evidence_service.register_document(analyst, path, "C-1", None)
+
+    assert doc.status is EvidenceStatus.NEEDS_REVIEW and doc.extraction == SAMPLE_EXTRACTION
+    assert container.image_extractor.calls == [(b"image-bytes", "image/webp")]  # type: ignore[attr-defined]
+    assert doc.job_id is not None
     job = await container.job_service.get(doc.job_id)
     assert job.status is JobStatus.SUCCEEDED
     assert job.result == {"evidence_id": str(doc.id), "entry_count": 3}

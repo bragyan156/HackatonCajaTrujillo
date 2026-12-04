@@ -5,8 +5,10 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 """
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
+from uuid import UUID
 
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -38,7 +40,7 @@ from core.modules.evidence import (
     SqlAlchemyEvidenceRepository,
     UnconfiguredImageDataExtractor,
 )
-from core.modules.job import JobRepositoryPort, JobService, SqlAlchemyJobRepository
+from core.modules.job import JobRepositoryPort, JobService, JobType, SqlAlchemyJobRepository
 from core.modules.portfolio import (
     ParquetPortfolioReader,
     PortfolioConfig,
@@ -84,7 +86,7 @@ from core.shared.application.ports import (
 )
 from core.shared.infrastructure.clock import SystemClock, UuidGenerator
 from core.shared.infrastructure.db import create_engine, create_session_factory
-from core.shared.infrastructure.queue import build_job_queue
+from core.shared.infrastructure.queue import InlineJobQueue, build_job_queue
 from core.shared.infrastructure.storage import SupabaseObjectStorage
 from core.shared.infrastructure.supabase import SupabaseApiConfig
 
@@ -200,6 +202,19 @@ def build_risk_model(settings: Settings) -> RiskModelPort:
     )
 
 
+def register_inline_job_handlers(container: Container) -> None:
+    """With ``JOB_QUEUE_BACKEND=inline`` the api runs its jobs in-process, inside the request
+    that enqueues them: no worker or Redis needed, the request waits for the job instead."""
+    queue = container.job_queue
+    if not isinstance(queue, InlineJobQueue):
+        return
+
+    async def image_extraction(job_id: UUID, _payload: Mapping[str, Any]) -> None:
+        await container.evidence_service.execute_extraction(job_id)
+
+    queue.register(JobType.IMAGE_EXTRACTION.value, image_extraction)
+
+
 def build_container(settings: Settings) -> Container:
     """Real wiring. Creating the engine does not connect to the database."""
     engine = create_engine(settings.database_url)
@@ -242,6 +257,7 @@ def build_container(settings: Settings) -> Container:
         ),
     )
     container.engine = engine
+    register_inline_job_handlers(container)
     return container
 
 

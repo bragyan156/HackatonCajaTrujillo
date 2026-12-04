@@ -38,7 +38,7 @@ Before `pnpm dev`:
 
 1. Copy the env file: `cp .env.example .env`, then paste the keys printed by `supabase status` into `.env`: `VITE_SUPABASE_ANON_KEY` (the web login), `SUPABASE_SERVICE_ROLE_KEY` (api and worker only, never the browser) and the JWT secret if shown. Evidence OCR (photos and documents) also needs the image-extraction gateway: `IMAGE_EXTRACTION_BASE_URL`, `IMAGE_EXTRACTION_API_KEY` and `IMAGE_EXTRACTION_MODEL`; leave them empty to disable it (see `.env.example`).
 2. Apply the migrations and create the `datasets` bucket: `supabase db reset`.
-3. Run the worker and Redis (evidence OCR jobs need them): `docker compose -f docker-compose.dev.yml up redis worker`.
+3. Pick the job queue (evidence OCR): `JOB_QUEUE_BACKEND=inline` runs the OCR inside the API request, with no worker or Redis; `JOB_QUEUE_BACKEND=celery` needs the worker and Redis: `docker compose -f docker-compose.dev.yml up redis worker`.
 4. Install the git hooks once: `pnpm exec lefthook install` (pnpm 12 blocks lefthook's install script, see `allowBuilds` in `pnpm-workspace.yaml`).
 
 The web app (the CAUCE design, Spanish UI, login with a Supabase user) runs at <http://localhost:5173> and the API at <http://localhost:8000> (`/openapi.json`, `/health`). The role of the user (`admin`, `analyst`, `viewer`) selects the profile: admin sees the jefe views, analyst the asesor views, viewer is read-only. Which modules are real and which still use demo data: [docs/modulos-frontend.md](docs/modulos-frontend.md).
