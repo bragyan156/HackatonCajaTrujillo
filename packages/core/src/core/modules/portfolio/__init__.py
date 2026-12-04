@@ -1,7 +1,12 @@
 """Synthetic portfolio + model forecast, scoped to the viewer (manager or advisor)."""
 
-from core.modules.portfolio.application.ports import PortfolioReaderPort
-from core.modules.portfolio.application.services import PortfolioQueryService
+from core.modules.portfolio.application.ports import (
+    CarteraSinkPort,
+    CarteraSourcePort,
+    PortfolioReaderPort,
+)
+from core.modules.portfolio.application.services import CarteraLoadService, PortfolioQueryService
+from core.modules.portfolio.domain import load_rules
 from core.modules.portfolio.domain.entities import (
     CLIENT_WINDOW,
     RISK_ORDER,
@@ -30,7 +35,12 @@ from core.modules.portfolio.domain.errors import (
     InvalidMonitorWindowError,
     PortfolioDataNotFoundError,
 )
-from core.modules.portfolio.infrastructure.adapters import ParquetPortfolioReader
+from core.modules.portfolio.domain.load_rules import CarteraLoadSummary, CarteraRows
+from core.modules.portfolio.infrastructure.adapters import (
+    ParquetCarteraSource,
+    ParquetPortfolioReader,
+)
+from core.modules.portfolio.infrastructure.persistence.sqlalchemy import SqlCarteraSink
 
 __all__ = [
     "CLIENT_WINDOW",
@@ -40,6 +50,11 @@ __all__ = [
     "AdvisorSummary",
     "AgencyOutlook",
     "AgencySummary",
+    "CarteraLoadService",
+    "CarteraLoadSummary",
+    "CarteraRows",
+    "CarteraSinkPort",
+    "CarteraSourcePort",
     "Client",
     "ClimateAlert",
     "DistrictMonth",
@@ -47,6 +62,7 @@ __all__ = [
     "InvalidMonitorWindowError",
     "Monitor",
     "MonthPoint",
+    "ParquetCarteraSource",
     "ParquetPortfolioReader",
     "PortfolioConfig",
     "PortfolioData",
@@ -55,9 +71,11 @@ __all__ = [
     "PortfolioReaderPort",
     "Profile",
     "RiskLevel",
+    "SqlCarteraSink",
     "TrendPoint",
     "TrendRow",
     "Viewer",
     "Workspace",
+    "load_rules",
     "risk_level",
 ]

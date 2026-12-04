@@ -40,10 +40,13 @@ from core.modules.evidence import (
 )
 from core.modules.job import JobRepositoryPort, JobService, SqlAlchemyJobRepository
 from core.modules.portfolio import (
+    CarteraLoadService,
+    ParquetCarteraSource,
     ParquetPortfolioReader,
     PortfolioConfig,
     PortfolioQueryService,
     PortfolioReaderPort,
+    SqlCarteraSink,
 )
 from core.modules.raw_ingestion import (
     DEFAULT_CATALOG,
@@ -358,4 +361,14 @@ def build_provision_forecast_service(
         writer=ParquetForecastWriter(),
         clock=SystemClock(),
         output_root=output_root,
+    )
+
+
+def build_cartera_load_service(
+    settings: Settings, cartera_dir: Path, forecast_dir: Path, dataset: Path
+) -> CarteraLoadService:
+    """Loads the synthetic portfolio and its forecast into ``DATABASE_URL``."""
+    return CarteraLoadService(
+        source=ParquetCarteraSource(cartera_dir, forecast_dir, dataset),
+        sink=SqlCarteraSink(create_engine(settings.database_url)),
     )

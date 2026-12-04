@@ -17,10 +17,21 @@ pnpm model:train-arrears                                                    # mo
 pnpm model:forecast-provisions -- --meses 3                                 # pronóstico
 pnpm model:forecast-provisions -- --meses 6 --estado critico alto --top 20
 pnpm model:report                                                           # gráficos
+pnpm portfolio:load-db                                                      # prueba de carga en la base (se revierte)
+pnpm portfolio:load-db --confirmar                                          # carga cartera + pronóstico en DATABASE_URL
 ```
 
 Sin pnpm: `python -m uv run --package worker python -m worker.<comando>` (por ejemplo
 `worker.forecast_provisions --meses 3`).
+
+`portfolio:load-db` lleva la última cartera y el último pronóstico a las tablas de la base
+(`distritos`, `catalogo_rubros`, `agencias`, `asesores`, `clientes`, `creditos`,
+`historial_pagos_mensual`, `endeudamiento_externo`, `evaluaciones_riesgo` y
+`clima_distrito_mensual`). Se puede repetir: los ids salen de los códigos de la cartera, así que
+actualiza en vez de duplicar, y nunca borra. Lo que la cartera no trae se deriva y está explicado
+en `core/modules/portfolio/domain/load_rules.py`: agencia por provincia, 5 rubros nuevos con su
+sensibilidad, segmento y producto según el tipo de crédito, monto pagado según el cambio en días
+de atraso y nivel de riesgo (crítico→rojo, alto→naranja, medio→amarillo, bajo→verde).
 
 ## El proceso
 
@@ -56,15 +67,15 @@ Se calculan las seis ventanas de una vez y se guardan; el mapa y los filtros sol
 Los tramos contienen todos los cortes de la tabla de clasificación, así cada tramo cae en una sola
 categoría para cualquier tipo de crédito:
 
-| Tramo | Micro, pequeña, consumo | Hipotecario | Corporativo, grande, mediana |
-|---|---|---|---|
-| 0 | Normal | Normal | Normal |
-| 1-8 | Normal | Normal | CPP |
-| 9-30 | CPP | Normal | CPP |
-| 31-60 | Deficiente | CPP | CPP |
-| 61-120 | Dudoso | Deficiente | Deficiente |
-| 121-365 | Pérdida | Dudoso | Dudoso |
-| >365 | Pérdida | Pérdida | Pérdida |
+| Tramo   | Micro, pequeña, consumo | Hipotecario | Corporativo, grande, mediana |
+| ------- | ----------------------- | ----------- | ---------------------------- |
+| 0       | Normal                  | Normal      | Normal                       |
+| 1-8     | Normal                  | Normal      | CPP                          |
+| 9-30    | CPP                     | Normal      | CPP                          |
+| 31-60   | Deficiente              | CPP         | CPP                          |
+| 61-120  | Dudoso                  | Deficiente  | Deficiente                   |
+| 121-365 | Pérdida                 | Dudoso      | Dudoso                       |
+| >365    | Pérdida                 | Pérdida     | Pérdida                      |
 
 ## Archivos
 
@@ -76,12 +87,12 @@ sistema, entidades, cuota/ingreso, créditos nuevos, reprogramación, categoría
 **Pronóstico** (`data/predictions/provisiones/<último mes de datos>/`), una fila por ventana
 (`meses` = 1..6):
 
-| Archivo | Una fila por | Para |
-|---|---|---|
-| `pronostico_zona.parquet` | distrito × ventana (los 1,891) | el mapa: estado, prob. máxima, mes pico, clientes, afectados, gasto |
-| `pronostico_zona_mes.parquet` | distrito × mes | la evolución mes a mes |
-| `pronostico_credito.parquet` | crédito × ventana | la lista filtrable: cliente, asesor, zona, estado, categoría hoy y esperada, P(deterioro), gasto, P de cada tramo |
-| `resumen.json` | ventana | totales por estado y gasto total |
+| Archivo                       | Una fila por                   | Para                                                                                                              |
+| ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `pronostico_zona.parquet`     | distrito × ventana (los 1,891) | el mapa: estado, prob. máxima, mes pico, clientes, afectados, gasto                                               |
+| `pronostico_zona_mes.parquet` | distrito × mes                 | la evolución mes a mes                                                                                            |
+| `pronostico_credito.parquet`  | crédito × ventana              | la lista filtrable: cliente, asesor, zona, estado, categoría hoy y esperada, P(deterioro), gasto, P de cada tramo |
+| `resumen.json`                | ventana                        | totales por estado y gasto total                                                                                  |
 
 ## API (solo lectura)
 
@@ -89,14 +100,14 @@ El worker calcula y guarda las seis ventanas; la API solo filtra lo guardado
 (`CREDIT_RISK_PREDICTIONS_DIR`, por defecto `data/predictions/provisiones`). Todas piden el token
 de Supabase como el resto de `/api/v1` y responden `{ "data": ... }`.
 
-| Endpoint | Para |
-|---|---|
-| `GET /api/v1/credit-risk/forecast/options` | valores de los filtros: estados, departamentos, agencias, asesores, rubros, tipos de crédito |
-| `GET /api/v1/credit-risk/forecast/summary` | totales de la ventana: zonas por estado, clientes, afectados, provisión constituida y esperada, gasto (total y por estado) |
-| `GET /api/v1/credit-risk/forecast/zones` | el mapa: los 1,891 distritos con estado, prob. máxima, mes pico, clientes, afectados y gasto |
-| `GET /api/v1/credit-risk/forecast/zones/{ubigeo}` | un distrito y su probabilidad mes a mes (1 a 6) |
-| `GET /api/v1/credit-risk/forecast/credits` | la lista de clientes/créditos paginada (`limit`, `offset`) y ordenada (`orden=gasto`, `prob_deterioro`, `saldo`, `dias_atraso`, `prob_clima`) |
-| `GET /api/v1/credit-risk/models` | reportes de los modelos (métricas, comparación, importancias) para los gráficos del front |
+| Endpoint                                          | Para                                                                                                                                          |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/credit-risk/forecast/options`        | valores de los filtros: estados, departamentos, agencias, asesores, rubros, tipos de crédito                                                  |
+| `GET /api/v1/credit-risk/forecast/summary`        | totales de la ventana: zonas por estado, clientes, afectados, provisión constituida y esperada, gasto (total y por estado)                    |
+| `GET /api/v1/credit-risk/forecast/zones`          | el mapa: los 1,891 distritos con estado, prob. máxima, mes pico, clientes, afectados y gasto                                                  |
+| `GET /api/v1/credit-risk/forecast/zones/{ubigeo}` | un distrito y su probabilidad mes a mes (1 a 6)                                                                                               |
+| `GET /api/v1/credit-risk/forecast/credits`        | la lista de clientes/créditos paginada (`limit`, `offset`) y ordenada (`orden=gasto`, `prob_deterioro`, `saldo`, `dias_atraso`, `prob_clima`) |
+| `GET /api/v1/credit-risk/models`                  | reportes de los modelos (métricas, comparación, importancias) para los gráficos del front                                                     |
 
 Filtros (query) de `summary`, `zones` y `credits`: `meses` (1 a 6, por defecto 3), `estado`
 (se repite: `estado=critico&estado=alto`), `departamento`, `provincia`, `ubigeo`, `asesor_id`,
@@ -152,14 +163,14 @@ Corrida final (una sola versión): cartera `data/synthetic/cartera/2026-12-04` (
 Validación: 115 284 filas de créditos emitidos en 2024 (ningún modelo las vio al ajustar). Prueba:
 121 086 filas emitidas desde 2025-01.
 
-| Modelo | Log loss valid. | AUC deterioro | Provisión esp. vs real | Log loss prueba | Seg. |
-|---|---|---|---|---|---|
-| Matriz de transición (línea base) | 0,5100 | 0,657 | +3,0 % | 0,5437 | – |
-| **CatBoost (ganador)** | **0,4682** | 0,869 | −1,9 % | 0,4946 | 84 |
-| XGBoost | 0,4689 | 0,870 | −3,5 % | 0,4937 | 94 |
-| LightGBM | 0,4691 | 0,869 | −3,0 % | 0,4942 | 44 |
-| HistGradientBoosting | 0,4700 | 0,869 | −3,5 % | 0,4962 | 50 |
-| Regresión logística multinomial | 0,4824 | 0,853 | −1,8 % | 0,5078 | 1 013 |
+| Modelo                            | Log loss valid. | AUC deterioro | Provisión esp. vs real | Log loss prueba | Seg.  |
+| --------------------------------- | --------------- | ------------- | ---------------------- | --------------- | ----- |
+| Matriz de transición (línea base) | 0,5100          | 0,657         | +3,0 %                 | 0,5437          | –     |
+| **CatBoost (ganador)**            | **0,4682**      | 0,869         | −1,9 %                 | 0,4946          | 84    |
+| XGBoost                           | 0,4689          | 0,870         | −3,5 %                 | 0,4937          | 94    |
+| LightGBM                          | 0,4691          | 0,869         | −3,0 %                 | 0,4942          | 44    |
+| HistGradientBoosting              | 0,4700          | 0,869         | −3,5 %                 | 0,4962          | 50    |
+| Regresión logística multinomial   | 0,4824          | 0,853         | −1,8 %                 | 0,5078          | 1 013 |
 
 ![Comparación de modelos de atraso](img/modelos/atraso_comparacion_modelos.png)
 
@@ -169,13 +180,13 @@ total. Se reentrena con todo el periodo (483 679 filas, objetivo hasta 2024-12).
 
 **Modelo final en prueba** (créditos emitidos desde 2025-01):
 
-| Métrica | CatBoost | Línea base |
-|---|---|---|
-| Log loss (menor es mejor) | 0,4907 | 0,5437 |
-| Acierto de tramo | 84,8 % | 84,4 % |
-| Acierto de categoría SBS | 93,9 % | 93,6 % |
-| AUC de deterioro (Normal → peor) | 0,883 | 0,660 |
-| Provisión esperada vs real | +1,4 % | +3,4 % |
+| Métrica                          | CatBoost | Línea base |
+| -------------------------------- | -------- | ---------- |
+| Log loss (menor es mejor)        | 0,4907   | 0,5437     |
+| Acierto de tramo                 | 84,8 %   | 84,4 %     |
+| Acierto de categoría SBS         | 93,9 %   | 93,6 %     |
+| AUC de deterioro (Normal → peor) | 0,883    | 0,660      |
+| Provisión esperada vs real       | +1,4 %   | +3,4 %     |
 
 El acierto de tramo casi no cambia porque la mayoría de créditos sigue al día; la ganancia está
 en **ordenar quién se deteriora** (AUC 0,88 vs 0,66) y en dar probabilidades bien calibradas, que
@@ -186,17 +197,17 @@ el AUC se mantiene en 0,875–0,887 ([gráfico](img/modelos/atraso_metricas_por_
 
 Importancia por permutación en prueba (cuánto empeora el log loss al desordenar):
 
-| Grupo | Aumento del log loss |
-|---|---|
-| Atraso actual e historial | +0,219 |
-| Endeudamiento (cuota/ingreso, entidades, sobreendeudamiento) | +0,205 |
-| Horizonte | +0,022 |
-| Crédito | +0,006 |
-| **Clima pronosticado** | **+0,005** |
-| Ingresos | +0,003 |
-| Rubro y actividad | +0,002 |
-| Clima observado | +0,001 |
-| Negocio | +0,001 |
+| Grupo                                                        | Aumento del log loss |
+| ------------------------------------------------------------ | -------------------- |
+| Atraso actual e historial                                    | +0,219               |
+| Endeudamiento (cuota/ingreso, entidades, sobreendeudamiento) | +0,205               |
+| Horizonte                                                    | +0,022               |
+| Crédito                                                      | +0,006               |
+| **Clima pronosticado**                                       | **+0,005**           |
+| Ingresos                                                     | +0,003               |
+| Rubro y actividad                                            | +0,002               |
+| Clima observado                                              | +0,001               |
+| Negocio                                                      | +0,001               |
 
 Variables sueltas más influyentes: `ratio_cuota_ingreso`, `tramo_actual`, `dias_atraso`,
 `horizonte`, `dias_atraso_max_6m`, `num_entidades`, `sobreendeudado`; la primera de clima es
@@ -214,14 +225,14 @@ exposición secreta del generador (Spearman 0,85), que el modelo nunca vio.
 
 ### Pronóstico (datos hasta 2025-12)
 
-| Ventana | Hasta | Crítico | Alto | Medio | Bajo | Clientes afectados | Gasto de provisiones esperado |
-|---|---|---|---|---|---|---|---|
-| 1 mes | 2026-01 | 73 | 539 | 773 | 506 | 24 (1,0 %) | S/ 47 992 |
-| 2 meses | 2026-02 | 190 | 835 | 692 | 174 | 51 (2,0 %) | S/ 167 085 |
-| 3 meses | 2026-03 | 318 | 1 069 | 434 | 70 | 72 (2,9 %) | S/ 316 809 |
-| 4 meses | 2026-04 | 318 | 1 069 | 434 | 70 | 86 (3,4 %) | S/ 469 885 |
-| 5 meses | 2026-05 | 318 | 1 069 | 434 | 70 | 100 (4,0 %) | S/ 629 424 |
-| 6 meses | 2026-06 | 318 | 1 069 | 434 | 70 | 102 (4,1 %) | S/ 694 168 |
+| Ventana | Hasta   | Crítico | Alto  | Medio | Bajo | Clientes afectados | Gasto de provisiones esperado |
+| ------- | ------- | ------- | ----- | ----- | ---- | ------------------ | ----------------------------- |
+| 1 mes   | 2026-01 | 73      | 539   | 773   | 506  | 24 (1,0 %)         | S/ 47 992                     |
+| 2 meses | 2026-02 | 190     | 835   | 692   | 174  | 51 (2,0 %)         | S/ 167 085                    |
+| 3 meses | 2026-03 | 318     | 1 069 | 434   | 70   | 72 (2,9 %)         | S/ 316 809                    |
+| 4 meses | 2026-04 | 318     | 1 069 | 434   | 70   | 86 (3,4 %)         | S/ 469 885                    |
+| 5 meses | 2026-05 | 318     | 1 069 | 434   | 70   | 100 (4,0 %)        | S/ 629 424                    |
+| 6 meses | 2026-06 | 318     | 1 069 | 434   | 70   | 102 (4,1 %)        | S/ 694 168                    |
 
 Provisión constituida hoy: S/ 2 281 267. Los estados de las zonas dejan de cambiar desde la
 ventana de 3 meses porque el peor mes ya cae en la temporada de lluvias (enero a marzo); el gasto
