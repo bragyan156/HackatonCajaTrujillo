@@ -51,3 +51,4 @@ containers =
     core.modules.training
     core.modules.inference
     core.modules.evidence
+    core.modules.cauce

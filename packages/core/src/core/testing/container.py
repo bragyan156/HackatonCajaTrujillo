@@ -5,6 +5,7 @@ from core.container import Container
 from core.modules.auth.domain.entities import TokenClaims
 from core.modules.source.domain.entities import SourceType
 from core.shared.infrastructure.queue import InlineJobQueue
+from core.testing.cauce import InMemoryCauceRepository
 from core.testing.evidence import FakeImageDataExtractor, InMemoryEvidenceRepository
 from core.testing.flow import (
     FakeCipher,
@@ -72,6 +73,7 @@ def build_test_container(
         predictor=FakePredictor(),
         evidence_repository=InMemoryEvidenceRepository(),
         image_extractor=FakeImageDataExtractor(),
+        cauce_repository=InMemoryCauceRepository(),
     )
     parts.update(overrides)
     return Container(**parts)

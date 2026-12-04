@@ -4,6 +4,7 @@ from fastapi import Depends, Request
 
 from core.container import Container
 from core.modules.auth import Principal
+from core.modules.cauce import CauceService
 from core.modules.cleaning import CleaningService
 from core.modules.dataset import DatasetService, DatasetVersionService
 from core.modules.evidence import EvidenceService
@@ -70,3 +71,7 @@ def get_inference_service(container: Container = Depends(get_container)) -> Infe
 
 def get_evidence_service(container: Container = Depends(get_container)) -> EvidenceService:
     return container.evidence_service
+
+
+def get_cauce_service(container: Container = Depends(get_container)) -> CauceService:
+    return container.cauce_service

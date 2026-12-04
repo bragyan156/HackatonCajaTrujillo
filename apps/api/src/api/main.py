@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.error_handlers import register_exception_handlers
 from api.middleware import AuthMiddleware, RateLimitMiddleware, RequestLoggingMiddleware
+from api.modules.cauce.router import router as cauce_router
 from api.modules.cleaning.router import router as cleaning_router
 from api.modules.dataset.router import router as dataset_router
 from api.modules.evidence.router import router as evidence_router
@@ -77,6 +78,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         model_registry_router,
         inference_router,
         evidence_router,
+        cauce_router,
     ):
         v1.include_router(module_router)
     app.include_router(v1)

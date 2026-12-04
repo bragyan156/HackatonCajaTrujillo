@@ -12,7 +12,7 @@ const PUNTO: Record<string, string> = {
 }
 
 export function Header({ abrirMenu }: { abrirMenu: () => void }) {
-  const { perfil, cambiarPerfil, escenario } = useSesion()
+  const { user, signOut, perfil, cambiarPerfil, escenario } = useSesion()
   const [informacion, setInformacion] = useState(false)
   const cerrarInformacion = useCallback(() => setInformacion(false), [])
 
@@ -65,6 +65,16 @@ export function Header({ abrirMenu }: { abrirMenu: () => void }) {
             aria-hidden
           />
         </label>
+        {user ? (
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            title={user.email}
+            className="etiqueta ml-1 rounded-control border border-divisor px-3 py-1.5 text-tinta-2 transition-colors hover:bg-hover hover:text-white"
+          >
+            Salir
+          </button>
+        ) : null}
       </div>
       {informacion ? (
         <PanelLateral modal titulo="Información del prototipo" cerrar={cerrarInformacion}>

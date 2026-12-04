@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from core.config import Settings
 from core.modules.auth import AuthService, SupabaseJwtVerifier, TokenVerifierPort
+from core.modules.cauce import CauceRepositoryPort, CauceService, SqlAlchemyCauceRepository
 from core.modules.cleaning import (
     CleaningEnginePort,
     CleaningRunRepositoryPort,
@@ -125,6 +126,7 @@ class Container:
         predictor: PredictorPort,
         evidence_repository: EvidenceRepositoryPort,
         image_extractor: ImageDataExtractorPort,
+        cauce_repository: CauceRepositoryPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -153,6 +155,7 @@ class Container:
         self.predictor = predictor
         self.evidence_repository = evidence_repository
         self.image_extractor = image_extractor
+        self.cauce_repository = cauce_repository
         self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
@@ -214,6 +217,7 @@ class Container:
         self.evidence_service = EvidenceService(
             evidence_repository, storage, image_extractor, self.job_service, clock, ids
         )
+        self.cauce_service = CauceService(cauce_repository)
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -300,6 +304,7 @@ def build_container(settings: Settings) -> Container:
         predictor=JoblibModelPredictor(),
         evidence_repository=SqlAlchemyEvidenceRepository(session_factory),
         image_extractor=build_image_extractor(settings),
+        cauce_repository=SqlAlchemyCauceRepository(session_factory),
     )
     container.engine = engine
     return container

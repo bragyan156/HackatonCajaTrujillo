@@ -1,11 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { LayoutInterno } from './layouts/LayoutInterno'
 import { Pendiente } from '@/features/Pendiente'
+import { Login } from '@/features/auth/Login'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { ExpedienteCliente } from '@/features/cartera/ExpedienteCliente'
 import { Cargando } from '@/components/Estados'
 
 export const router = createBrowserRouter([
+  { path: '/login', element: <Login /> },
   {
     path: '/',
     element: <LayoutInterno />,
