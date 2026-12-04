@@ -1,12 +1,28 @@
-# Datos del cliente que usa CAUCE (versión ajustada con las observaciones del owner)
+# Datos del cliente que usa CAUCE (versión alineada con el owner y el modelo climático)
 
 Listado de los datos del cliente y su crédito que alimentan la plataforma, con una definición breve y entendible para cada uno.
 
 > **Notas generales:**
-> - Los datos se cruzan con el clima mediante el **distrito del negocio** y el **mes**.
-> - Los datos personales (DNI, RUC, nombres y dirección) **no** se usan; el cliente se identifica con un código anónimo.
-> - **Los ingresos solo se registran al momento del desembolso.** Después el cliente no vuelve a entregar información, salvo que pida otro crédito o un beneficio.
-> - Un cliente puede tener **más de un crédito**, y un crédito puede tener **varias garantías**.
+> - El sistema separa claramente **inteligencia artificial** y **cálculo financiero normativo** en 4 pasos (ver Sección 0): el ML llega hasta estimar la criticidad climática del distrito y los `dias_atraso_proyectado`; todo el cálculo de calificación, provisiones y nueva mora es determinístico con las tablas SBS.
+> - Los datos personales (DNI, RUC, nombres y dirección) **no** se usan; el cliente se identifica con un código anónimo (`cliente_id`).
+> - **Los ingresos solo se registran al momento del desembolso.** Después el cliente no vuelve a entregar información, salvo que pida otro crédito, un beneficio o reciba una visita del asesor.
+> - Un cliente puede tener **más de un crédito**, y un crédito puede tener **varias garantías** (hasta 4 tramos SBS).
+
+---
+
+## 0. Relación entre Datos del Cliente, Modelo ML y Cálculos SBS
+
+```mermaid
+flowchart LR
+  M1["1. Modelo ML Clima<br/>(ubigeo × periodo)"] --> C["2. Cruce con Cliente<br/>(ubigeo_negocio + periodo_corte)"]
+  C --> M2["3. Pronóstico de Atraso<br/>(dias_atraso_proyectado)"]
+  M2 --> SBS["4. Cálculos Propios SBS<br/>(Res. 11356-2008 + 02368-2023)"]
+```
+
+1. **Modelo ML 1 (Clima):** identifica distritos críticos y probabilidad de emergencia (`distrito_critico_clima`, `prob_emergencia_climatica`).
+2. **Cruce con datos del cliente:** une esa criticidad por `(ubigeo_negocio, periodo_corte)` con el rubro/sensibilidad del negocio, historial de pagos, deuda externa y apoyos previos.
+3. **Pronóstico de atraso del cliente:** traduce el choque climático + fragilidad financiera en **`dias_atraso_proyectado`** al horizonte definido (ej. 3 o 6 meses).
+4. **Cálculos propios SBS (sin ML):** aplica las tablas fijas de la **Res. SBS N° 11356-2008** (y su modificatoria **Res. SBS N° 02368-2023**) sobre toda la cartera y luego filtra por clientes/zonas críticas.
 
 ---
 
@@ -18,19 +34,20 @@ Listado de los datos del cliente y su crédito que alimentan la plataforma, con 
 | `tipo_persona` | Si es persona natural o persona jurídica. |
 | `fuente_ingreso` | De dónde viene su dinero: negocio propio, empleo dependiente o trabajo independiente. Es distinto de si es persona natural o jurídica. |
 | `ciiu_codigo` | Código oficial de la actividad económica del cliente. |
-| `actividad_economica` | A qué se dedica exactamente (bodega, transporte de carga, cultivo de arroz, etc.). |
+| `actividad_economica` | Rubro específico al que se dedica (bodega, transporte de carga, cultivo de arroz, etc.). |
 | `sector_economico` | Gran grupo al que pertenece la actividad: agricultura, comercio, transporte, servicios, etc. |
-| `segmento_comercial` | Tipo de cliente según la Caja: micro, pequeña, consumo, hipotecario o corporativo. Es el mismo dato que el tipo de crédito. |
-| `ubigeo_negocio` | Distrito donde funciona el negocio o trabaja el cliente. Es la llave para cruzar con el clima. |
-| `ubigeo_domicilio` | Distrito donde vive el cliente; sirve si su casa y su negocio están en zonas distintas. |
-| `latitud` / `longitud` | Ubicación exacta del negocio en el mapa (opcional). |
+| `ubigeo_negocio` | Código de distrito de **6 dígitos** (`char(6)`) donde funciona el negocio o trabaja el cliente. **Llave principal para cruzar con el clima** (usa la misma tabla de equivalencia de distritos nuevos que HDX/CENEPRED). |
+| `ubigeo_domicilio` | Código de distrito de **6 dígitos** donde vive el cliente; sirve si su casa y su negocio están en zonas distintas. |
+| `latitud` / `longitud` | Ubicación exacta del negocio en el mapa (opcional; sirve para cruzar con zonas críticas, no entra cruda al modelo). |
 | `tipo_local` | Dónde opera: local propio, alquilado, puesto de mercado, ambulante o sin local. |
 | `num_trabajadores` | Cuántas personas trabajan en el negocio. |
 | `fecha_inicio_actividad` | Desde cuándo tiene su negocio o empleo actual. |
 | `fecha_primer_desembolso` | Fecha de su primer desembolso con Caja Trujillo; marca desde cuándo es cliente. |
 | `canal_contacto` | Por dónde se puede contactar al cliente (WhatsApp, SMS o llamada). Es información para el asesor: **quien se comunica con el cliente es el asesor**, no el sistema. |
 
-## 2. Agencia y asesor
+## 2. Agencia y asesor (gestión operativa)
+
+> Estos datos son para asignar alertas y filtrar reportes por agencia o asesor; no entran como variables predictivas al modelo de riesgo.
 
 | Dato | Qué significa |
 |---|---|
@@ -40,7 +57,7 @@ Listado de los datos del cliente y su crédito que alimentan la plataforma, con 
 
 ## 3. Sensibilidad del rubro frente al clima
 
-> La Caja no tiene estos datos: **los construye el equipo de CAUCE** (por ejemplo, a partir de CENEPRED y del tipo de actividad). Cada rubro tiene una calificación de 1 (poco sensible) a 5 (muy sensible).
+> La Caja no tiene estos datos: **los construye el equipo de CAUCE** (a partir de CENEPRED y del tipo de actividad). Cada rubro tiene una calificación de 1 (poco sensible) a 5 (muy sensible).
 
 | Dato | Qué significa |
 |---|---|
@@ -54,33 +71,35 @@ Listado de los datos del cliente y su crédito que alimentan la plataforma, con 
 | Dato | Qué significa |
 |---|---|
 | `credito_id` | Código que identifica cada crédito. Un cliente puede tener más de uno. |
-| `producto` | Nombre del producto de la Caja (ej. microempresa). |
-| `destino_credito` | Para qué se usa el dinero: capital de trabajo, activo fijo o consumo. La Caja lo llama "destino". |
+| `tipo_credito_sbs` | Tipología regulatoria SBS: microempresa, pequeña empresa, consumo, hipotecario o corporativo. Define qué tabla de calificación y provisión aplica. |
+| `producto` | Producto comercial de la Caja (ej. capital de trabajo, activo fijo, campaña agrícola, personal). |
+| `destino_credito` | Para qué se usa el dinero: capital de trabajo, activo fijo o consumo. |
 | `moneda` | Soles (PEN) o dólares (USD). |
 | `monto_desembolsado` | Dinero que se le prestó al inicio. |
-| `saldo_capital` | Lo que todavía debe de capital; es el monto expuesto de la Caja. |
-| `monto_cuota` | Lo que debe pagar cada cuota. |
+| `saldo_capital` | Saldo vigente de capital al último corte; es el monto expuesto de la Caja. |
+| `monto_cuota` | Lo que debe pagar en cada cuota. |
 | `tipo_cuota` | Si paga **cuotas mensuales** o una **cuota única** (típico del crédito agrícola, que se paga al cosechar). |
 | `tasa_interes_tea` | Tasa de interés anual del crédito. |
 | `plazo_dias` | Duración programada del crédito, expresada en días. |
 | `cuotas_pagadas` | Cuántas cuotas ya canceló. |
 | `fecha_desembolso` | Cuándo empezó el crédito. |
-| `fecha_cancelacion` | Cuándo termina el crédito (no confundir con el vencimiento, que es de cada cuota). Hay créditos que ya debieron cancelarse y siguen activos. |
+| `fecha_vencimiento` | Fecha programada de término del crédito (puede haber créditos ya vencidos que siguen activos). |
+| `fecha_cancelacion` | Fecha real en que se terminó de pagar el crédito (vacía mientras siga activo). |
 | `estado_credito` | Situación actual: vigente, vencido, judicial, cancelado, castigado o vendido. |
 
-## 5. Garantías del crédito
+## 5. Garantías del crédito (4 tramos SBS)
 
-> Un crédito puede tener varias garantías a la vez. Por eso se registra **una fila por cada garantía** y el saldo se **reparte** entre ellas. Cada tipo tiene su propia tabla de provisión (Resolución SBS 11356-2008).
+> Un crédito puede tener varias garantías a la vez. Se registra **una fila por cada garantía** y el saldo se **reparte** entre ellas de modo que **la suma de todos los tramos sea exactamente igual al `saldo_capital`**. Se aplican únicamente las **tasas fijas** de la Resolución SBS 11356-2008 (**sin provisión procíclica**).
 
 | Dato | Qué significa |
 |---|---|
-| `tipo_garantia` | Tipo de respaldo: preferida, de muy rápida realización, autoliquidable o sin garantía. |
+| `tipo_garantia` | Los 4 tipos de respaldo SBS: `sin_garantia`, `preferida`, `muy_rapida_realizacion` o `autoliquidable`. |
 | `valor_garantia` | Cuánto vale esa garantía si hay que ejecutarla. |
-| `saldo_asignado` | Parte del saldo capital que cubre esta garantía. |
-| `cobertura_garantia_pct` | Qué porcentaje de la deuda cubre esta garantía. |
-| `provision_por_tramo` | Dinero a reservar por ese tramo, según la tabla que le corresponde. |
+| `saldo_asignado` | Parte del saldo capital que cubre este tramo de garantía. |
+| `cobertura_garantia_pct` | Porcentaje de la deuda total del crédito que cubre esta garantía. |
+| `provision_por_tramo` | Dinero a reservar por ese tramo, según la tabla fija SBS que corresponde al `tipo_credito_sbs` y calificación. |
 
-*Ejemplo:* con un saldo de S/ 1 millón: S/ 500 mil cubiertos por una casa (preferida), S/ 300 mil por un plazo fijo (autoliquidable) y S/ 200 mil sin garantía. Cada tramo usa su propia tabla.
+*Consolidación para el modelo (nivel crédito × mes):* para que el modelo ML reciba una sola fila por crédito, las garantías se resumen en `tiene_garantia_preferida`, `cobertura_total_pct` y `provision_actual_total` (suma de los tramos).
 
 ## 6. Apoyos recibidos anteriormente
 
@@ -92,21 +111,20 @@ Listado de los datos del cliente y su crédito que alimentan la plataforma, con 
 | `en_periodo_gracia` | Si actualmente tiene un tiempo sin pagar cuotas. |
 | `num_reprogramaciones` | Cuántas veces se ha reprogramado. |
 | `modalidad_apoyo` | Si el apoyo fue general (norma masiva de la SBS) o por evaluación individual. |
-| `fecha_ultimo_apoyo` | Cuándo recibió el último apoyo (por confirmar si la Caja lo tiene registrado). |
+| `fecha_ultimo_apoyo` | Cuándo recibió el último apoyo (clave para estimar en cuánto tiempo podría volver a caer en crítico). |
 
 ## 7. Comportamiento de pago (corte mensual)
 
 | Dato | Qué significa |
 |---|---|
-| `periodo_corte` | Mes de cierre al que corresponde la información (corte de octubre, noviembre, etc.). |
-| `monto_cuota_exigible` | La cuota que le tocaba pagar ese mes (por confirmar si incluye capital e intereses). |
-| `monto_pagado_mes` | Lo que realmente pagó. |
+| `periodo_corte` | Año y mes del cierre en formato **`YYYY-MM`** (ej. `2026-10`). **Llave temporal para cruzar con el clima.** |
+| `saldo_cierre_mes` | Saldo capital del crédito al cierre de ese `periodo_corte` (necesario históricamente para evitar *data leakage*). |
+| `monto_cuota_exigible` | La cuota que le tocaba pagar ese mes (`0` en meses sin vencimiento para créditos de `cuota_unica`). |
+| `monto_pagado_mes` | Lo que realmente pagó ese mes. |
 | `pago_parcial_flag` | Marca si pagó solo una parte de la cuota; es una señal temprana de falta de liquidez. |
-| `dias_atraso` | Cuántos días de retraso tenía al cierre del mes. La mora se cuenta desde más de 30 días. |
-| `calificacion_sbs` | Categoría interna: normal, CPP, deficiente, dudoso o pérdida. |
-| `provision_estimada` | Dinero que la Caja debe reservar por ese crédito según su categoría. |
-
-> El saldo al cierre del mes es el mismo `saldo_capital`, por eso no se repite.
+| `dias_atraso` | Días de retraso al cierre del mes (puede ser negativo si pagó adelantado, ej. `-8`). En normativa SBS micro/pequeña empresa, `<= 8` días es Normal; la mora contable se reporta desde `> 30` días. |
+| `calificacion_sbs` | Categoría interna actual: `normal`, `cpp`, `deficiente`, `dudoso` o `perdida`. |
+| `provision_actual` | Provisión contable actual del crédito al cierre (suma de `provision_por_tramo` con tasas fijas). |
 
 ## 8. Ingresos y endeudamiento
 
@@ -120,69 +138,107 @@ Listado de los datos del cliente y su crédito que alimentan la plataforma, con 
 | `num_entidades_sf_desembolso` | En cuántas entidades financieras tenía deudas cuando se le dio el crédito. |
 | `num_entidades_sf_actual` | En cuántas entidades tiene deudas hoy. Si pasó de 2 a 5, es señal de sobreendeudamiento. |
 | `deuda_total_sf` | Total que debe en todo el sistema financiero (incluida la Caja). |
-| `cuota_total_sf_est` | Suma **estimada** de lo que paga cada mes en todas sus deudas. Es una estimación, porque el cliente no entrega ese dato. |
-| `deuda_vencida_sf` | Monto vencido que tiene en otras entidades. |
-| `incremento_deuda_sf_3m` | Cuánto aumentó su deuda en el sistema financiero en 3 meses (ej. de S/ 10 mil a S/ 50 mil). Indica que tomó nuevo crédito para sostenerse. |
-| `calificacion_externa` | La peor calificación que tiene en el sistema financiero (normal, CPP, deficiente, dudoso o pérdida). |
+| `cuota_total_sf_est` | Suma **estimada** de lo que paga cada mes en todas sus deudas. |
+| `deuda_vencida_sf` | Monto vencido que tiene en otras entidades (activa alineamiento SBS). |
+| `incremento_deuda_sf_3m` | Cuánto aumentó su deuda en el sistema financiero en 3 meses. Indica que tomó nuevo crédito para sostenerse. |
+| `calificacion_externa` | La peor calificación que tiene en el sistema financiero (`normal`, `cpp`, `deficiente`, `dudoso` o `perdida`). |
 
-## 9. Datos calculados (se derivan de los anteriores)
+## 9. Variables del clima e interacción (cruce desde `informe_datos_dataset.md`)
+
+> Estas columnas se unen automáticamente por `(ubigeo_negocio = ubigeo, periodo_corte = periodo)` desde el Modelo 1 climático y el dataset de clima.
 
 | Dato | Qué significa |
 |---|---|
-| `antiguedad_negocio_meses` | Meses que lleva el negocio funcionando. |
-| `antiguedad_cliente_meses` | Meses desde su primer desembolso con la Caja. |
+| `prob_emergencia_climatica` | Probabilidad de emergencia por lluvias en el distrito (salida del Modelo 1). |
+| `distrito_critico_clima` | Nivel/bandera de criticidad climática del distrito (ej. distrito crítico por FEN). |
+| `lluvia_anom_lag1_mm` | Anomalía de lluvia del mes anterior (`t-1`) en el distrito. |
+| `lluvia_3m_mm` | Lluvia acumulada en los últimos 3 meses en el distrito (clave para campañas agrícolas de cuota única). |
+| `icen_lag1` / `nino_costero` | Índice de El Niño (`t-1`) y bandera de fenómeno El Niño activo. |
+| `inund_riesgo_nivel` / `mm_riesgo_nivel` | Nivel de riesgo estructural del distrito por inundación y huaicos/deslizamientos (1 a 5, CENEPRED). |
+| `vias_km` | Longitud de vías expuestas en el distrito (riesgo de aislamiento). |
+| `inter_clima_rubro_lluvia` | Interacción: `prob_emergencia_climatica × sensibilidad_lluvia_inund`. |
+| `inter_huaico_rubro_vias` | Interacción: `mm_riesgo_nivel × sensibilidad_bloqueo_vias`. |
+
+## 10. Datos calculados (derivados reproducibles en cartera real y sintética)
+
+> Todas estas variables se calculan de la misma forma tanto en datos sintéticos como en la cartera real de Caja Trujillo.
+
+| Dato | Qué significa |
+|---|---|
+| `antiguedad_negocio_meses` | Meses que lleva el negocio funcionando al corte. |
+| `antiguedad_cliente_meses` | Meses desde su primer desembolso con la Caja al corte. |
 | `avance_credito_pct` | Porcentaje del crédito ya pagado. |
-| `meses_desde_apoyo` | Meses desde su último apoyo; ayuda a detectar recaídas. |
+| `meses_para_vencimiento` | Meses faltantes hasta `fecha_vencimiento` (crítico para créditos agrícolas de `cuota_unica`). |
+| `meses_desde_apoyo` | Meses desde su último apoyo (`fecha_ultimo_apoyo`); ayuda a proyectar tiempo de recaída en refinanciados/reprogramados. |
 | `dias_atraso_max_3m` / `dias_atraso_max_6m` | Mayor atraso que tuvo en los últimos 3 y 6 meses. |
-| `ratio_pago_mes` | Qué proporción de la cuota pagó (pagado ÷ exigible). |
+| `ratio_pago_mes` | Qué proporción de la cuota pagó (`monto_pagado_mes ÷ monto_cuota_exigible`). |
 | `pagos_parciales_3m` | Cuántas veces pagó solo una parte en los últimos 3 meses. |
-| `calificacion_sbs_num` | La calificación convertida a número (0 normal … 4 pérdida). |
-| `meses_desde_eval_ingreso` | Qué tan antiguo es el dato de ingresos (suele ser alto). |
+| `calificacion_sbs_num` | La calificación actual convertida a número (0 normal … 4 pérdida). |
+| `meses_desde_eval_ingreso` | Qué tan antiguo es el dato de ingresos (`periodo_corte - fecha_evaluacion_ingreso`). |
 | `ratio_cuota_ingreso_sf` | Qué parte de su último ingreso conocido se va en cuotas estimadas del sistema financiero. |
 | `sobreendeudado_flag` | Marca si destina más de 40% de su ingreso a cuotas o tiene deudas en 4 o más entidades. |
 | `tiene_vencido_sf` | Marca si tiene deudas vencidas en otras entidades. |
 | `aumento_entidades` | Diferencia entre entidades actuales y las del desembolso. |
+| `tuvo_intervencion_prev_3m` | `1` si recibió alerta/visita/reprogramación en los últimos 3 meses (evita confundir al modelo si el atraso bajó a `0` por apoyo). |
 
-**Solo disponibles en los datos sintéticos** (en la cartera real no se registran porque el ingreso no se actualiza):
+*(Nota: la caída de ingresos no se mide directamente mes a mes porque el ingreso no se actualiza; en ambos entornos —sintético y real— se infiere con señales indirectas: `pagos_parciales_3m`, `incremento_deuda_sf_3m`, `aumento_entidades` y la exposición climática del rubro).*
+
+## 11. Lo que el modelo predice y lo que calcula el sistema (KPIs del owner)
+
+### A. Salida del Modelo 2 (ML)
+| Dato | Qué significa |
+|---|---|
+| `dias_atraso_proyectado` | Días de atraso que se proyecta alcanzará el crédito en el horizonte definido (ej. a 3 o 6 meses) por efecto combinado de su cartera y el choque climático. |
+| `prob_deterioro` | Probabilidad de que el crédito caiga en deterioro temprano (`> 8` o `> 30` días según horizonte). |
+
+### B. Cálculo financiero determinístico (Tablas SBS — fuera del ML)
+Se calcula para **toda la cartera** y luego se filtra por clientes críticos o zonas críticas, siguiendo el marco normativo vigente:
+- **Resolución SBS N° 11356-2008:** tablas de clasificación por días de atraso según `tipo_credito_sbs` y las **4 tablas de tasas fijas de provisión** (Tabla 1 Sin garantía, Tabla 2 Preferida, Tabla 3 Muy rápida realización, Tabla 4 Autoliquidable), **sin provisión procíclica**.
+- **Resolución SBS N° 02368-2023 (modificatoria):** define `Mediana Empresa` por ventas anuales `>= S/ 5 millones` (reclasificando por debajo a `Pequeña Empresa`) y habilita el uso de **información transaccional** (billeteras digitales/POS) para evaluar MYPE (respalda la evidencia digital Nivel 2).
 
 | Dato | Qué significa |
 |---|---|
-| `variacion_ingreso_pct` | Cuánto subió o bajó su ingreso frente a su promedio. |
-| `caida_ingreso_flag` | Marca si sus ingresos cayeron más de 20%. |
-| `meses_con_caida_3m` | En cuántos de los últimos 3 meses cayeron sus ingresos. |
+| `calificacion_proyectada` | Calificación interna proyectada (`normal`, `cpp`, `deficiente`, `dudoso`, `perdida`) obtenida al cruzar `dias_atraso_proyectado` con la tabla de `tipo_credito_sbs`. |
+| `provision_proyectada` | Provisión futura calculada aplicando la tabla fija SBS (sin procíclica) sobre cada tramo de garantía del `saldo_capital`. |
+| `gasto_provisiones_impacto` | **KPI financiero principal:** `provision_proyectada - provision_actual`. Es el gasto adicional que impacta los estados financieros. |
+| `nueva_mora_30d` | **KPI de morosidad:** `saldo_capital` de clientes hoy al día (`dias_atraso <= 30`) cuyo `dias_atraso_proyectado > 30`. |
+| `ranking_pareto_gasto` | Ordenamiento Pareto (80/20) de mayor a menor `gasto_provisiones_impacto` para priorizar intervenciones. |
 
-En la cartera real, la caída de ingresos se **infiere** con señales indirectas (pagos parciales, pagos de último día, aumento de deuda externa y exposición climática del rubro) y se actualiza con cada visita del asesor.
-
-## 10. Lo que el modelo predice
-
-| Dato | Qué significa |
-|---|---|
-| `deterioro_60d` | Indica si el crédito empeorará en los próximos 60 días. Es la señal con la que se generan las alertas (definición pendiente de revisión con el owner). |
-
-## 11. Lo que CAUCE genera (salidas, no entran al modelo)
+## 12. Lo que CAUCE genera en operación (salidas de gestión)
 
 | Dato | Qué significa |
 |---|---|
 | `intervencion_id` | Código de cada acción; coincide con el ID de la plataforma de la Caja para ubicar al cliente. |
 | `fecha_alerta` | Cuándo se generó la alerta. |
-| `nivel_riesgo_asignado` | Color de la alerta: verde, amarillo, naranja o rojo. |
-| `nivel_verificacion` | Cómo se confirmó la afectación: 1 remota, 2 con evidencia digital, 3 con visita. |
-| `tipo_accion` | Qué se hizo: contacto preventivo, visita, reprogramación o refinanciación. |
-| `tiene_evidencia_digital` | Si hay fotos o cuaderno de ventas. **Funcionalidad nueva propuesta:** hoy el asesor sube fotos solo en la etapa de admisión, no en el seguimiento. |
-| `estado_negocio` | Evaluación del asesor: operativo, afectado parcial o paralizado. |
+| `nivel_riesgo_asignado` | Color de la alerta: `verde`, `amarillo`, `naranja` o `rojo` (derivado de `prob_deterioro` + criticidad climática + `gasto_provisiones_impacto`). |
+| `nivel_verificacion` | Cómo se confirmó la afectación: `1` remota, `2` con evidencia digital, `3` con visita. |
+| `tipo_accion` | Qué se hizo: `contacto_preventivo`, `visita`, `reprogramacion`, `renovacion` o `refinanciacion`. |
+| `tiene_evidencia_digital` | Si hay fotos o cuaderno de ventas. **Funcionalidad nueva propuesta:** hoy el asesor sube fotos solo en admisión, no en seguimiento. |
+| `estado_negocio` | Evaluación del asesor: `operativo`, `afectado_parcial` o `paralizado`. |
 | `compromiso_pago_fecha` | Fecha en que el cliente se comprometió a pagar. |
-| `resultado` | Cómo terminó: pendiente, efectiva, recaída o sin contacto. |
+| `resultado` | Cómo terminó: `pendiente`, `efectiva`, `recaida` o `sin_contacto`. |
 
-## 12. Datos que NO se usan
+## 13. Datos que NO se usan
 
 DNI, RUC, nombres y dirección escrita permanecen solo en el sistema de la Caja y **nunca** entran al análisis ni al modelo.
+
+## 14. Gobierno, trazabilidad y validación del modelo (Resolución SBS N° 00053-2023)
+
+En cumplimiento del *Reglamento de Gestión de Riesgos de Modelo* (Res. SBS N° 00053-2023 y su modificatoria Res. SBS N° 03421-2023), cada predicción generada por CAUCE debe conservar trazabilidad y soporte de seguimiento:
+
+| Requisito / Dato | Qué asegura en CAUCE |
+|---|---|
+| `modelo_version_id` / `dataset_version_id` | Inventario y versionado exacto de qué modelo y qué corte de datos generó cada pronóstico (`model_registry` / `dataset_versions`). |
+| `fecha_prediccion` / `horizonte_meses` | Registro del momento del pronóstico y su horizonte (ej. 3 o 6 meses) para auditoría y *backtesting*. |
+| `factores_explicativos` | Explicabilidad de las variables que explican el riesgo (clima, rubro, atrasos, endeudamiento) para revisión humana del asesor y Riesgos. |
+| **Documentación de supuestos y limitaciones** | Dejar explícitos los supuestos del negocio (ingresos del desembolso, créditos de `cuota_unica`, datos sintéticos vs. cartera real y equivalencia de distritos HDX). |
+| **Seguimiento continuo (*backtesting*)** | Comparación periódica entre `dias_atraso_proyectado` / `calificacion_proyectada` y los `dias_atraso` reales observados al cumplirse el horizonte (incluyendo recaídas tras reprogramación). |
 
 ---
 
 ## Pendientes por confirmar con el owner
 
-- Si el monto exigible incluye capital e intereses o solo intereses.
-- Si la Caja registra la fecha del último apoyo.
-- Si se mantiene `ratio_deuda_ingreso_sf` (el owner dijo que no le sonaba).
-- La definición de `deterioro_60d` y de los datos de recaída.
-- Cómo se identifican los créditos nuevos en otras entidades en la cartera real.
+- Si `monto_cuota_exigible` incluye capital e intereses o solo intereses.
+- Si la Caja registra `fecha_ultimo_apoyo` en su core actual.
+- Horizonte exacto de proyección para el cálculo de provisiones y mora (3 meses vs. 6 meses).
+- Cómo se identifican en la cartera real los incrementos recientes de deuda/créditos nuevos en otras entidades (`incremento_deuda_sf_3m`).
