@@ -16,11 +16,14 @@ export function MapaAgencias({
   ambito,
   valores,
   detalle,
+  alSeleccionar,
 }: {
   ambito?: string
   /** Probabilidad por agencia, de 0 a 1. Activa la capa de predicción. */
   valores?: Record<string, number>
   detalle?: (agencia: AgenciaResumen) => ReactNode
+  /** Notifies the agency picked on the map or in the selector. */
+  alSeleccionar?: (agencia: AgenciaResumen) => void
 }) {
   const calor = Boolean(valores)
   const agencias = useMemo(() => AGENCIAS.filter((a) => !ambito || a.nombre === ambito), [ambito])
@@ -32,6 +35,10 @@ export function MapaAgencias({
   const listo = useRef(false)
   const seleccionPendiente = useRef<string | null>(null)
   const [seleccionada, setSeleccionada] = useState(agencias[0] ?? AGENCIAS[0]!)
+
+  useEffect(() => {
+    alSeleccionar?.(seleccionada)
+  }, [alSeleccionar, seleccionada])
 
   useEffect(() => {
     function recibir(event: MessageEvent) {

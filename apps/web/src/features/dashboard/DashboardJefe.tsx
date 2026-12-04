@@ -6,12 +6,14 @@ import { useSesion } from '@/app/sesion'
 import { formatearFecha } from '@/lib/formato'
 import { useState } from 'react'
 import { Selector } from '@/components/Selector'
+import type { AgenciaResumen } from '@/lib/mock/zona'
 import { CORTE_INICIAL, OPCIONES_CORTE, obtenerCorteCartera } from '@/lib/mock/cortes-cartera'
 
 export function DashboardJefe() {
   const { perfil } = useSesion()
   const [corteId, setCorteId] = useState(CORTE_INICIAL)
   const corte = obtenerCorteCartera(corteId)
+  const [agencia, setAgencia] = useState<AgenciaResumen>()
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -30,8 +32,8 @@ export function DashboardJefe() {
         />
       </div>
       <IndicadoresCartera corteId={corteId} />
-      <EquipoAsesores />
-      <MapaAgencias />
+      <MapaAgencias alSeleccionar={setAgencia} />
+      <EquipoAsesores agencia={agencia?.nombre} />
     </div>
   )
 }

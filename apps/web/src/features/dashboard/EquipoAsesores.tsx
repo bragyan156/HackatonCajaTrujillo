@@ -8,16 +8,20 @@ import { useCartera } from '@/app/operaciones-contexto'
 import { ClientesPorRiesgo } from './ClientesPorRiesgo'
 import { ResumenClientesAsesor } from './ResumenClientesAsesor'
 
-export function EquipoAsesores() {
+/** `agencia` limits the list to the advisors of the agency chosen on the map. */
+export function EquipoAsesores({ agencia }: { agencia?: string } = {}) {
   const cartera = useCartera()
   const [seleccionado, setSeleccionado] = useState<AsesorResumen | null>(null)
   const [soloDisponibles, setSoloDisponibles] = useState(false)
   const cerrar = useCallback(() => setSeleccionado(null), [])
-  const visibles = ASESORES.filter((a) => !soloDisponibles || a.disponibilidad === 'disponible')
+  const visibles = ASESORES.filter(
+    (a) => (!agencia || a.agencia === agencia) && (!soloDisponibles || a.disponibilidad === 'disponible'),
+  )
 
   return (
     <Seccion
       titulo="Equipo de asesores"
+      descripcion={agencia ? `Asesores de la agencia ${agencia}, elegida en el mapa.` : undefined}
       acciones={
         <label className="flex cursor-pointer items-center gap-2 text-dato text-tinta-2">
           <input type="checkbox" checked={soloDisponibles} onChange={(e) => setSoloDisponibles(e.target.checked)} className="size-4 accent-rojo" />
@@ -55,6 +59,7 @@ export function EquipoAsesores() {
               )
             })}
       </ul>
+      {visibles.length === 0 ? <p className="text-dato text-tinta-2">No hay asesores {soloDisponibles ? 'disponibles ' : ''}en esta agencia.</p> : null}
       {seleccionado ? <ClientesAsesor key={seleccionado.id} asesor={seleccionado} cerrar={cerrar} /> : null}
     </Seccion>
   )
