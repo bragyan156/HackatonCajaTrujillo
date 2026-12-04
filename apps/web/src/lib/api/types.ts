@@ -70,6 +70,11 @@ export interface ClienteCartera {
   exposicionDirecta: boolean
   exposicionLogistica: boolean
   estadoGestion: EstadoGestion
+  /** From the API (synthetic portfolio + arrears model); absent in the sample data. */
+  rubro?: string
+  categoria?: string
+  categoriaEsperada?: string
+  estadoClimatico?: string
 }
 
 export interface FactorPredictivo {

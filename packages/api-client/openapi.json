@@ -2146,27 +2146,571 @@
           }
         }
       }
+    },
+    "/api/v1/portfolio/workspace": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Workspace",
+        "operationId": "getPortfolioWorkspace",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_WorkspaceOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/clients": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "List Clients",
+        "operationId": "listPortfolioClients",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_PortfolioClientOut__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/trend": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Trend",
+        "operationId": "getPortfolioTrend",
+        "parameters": [
+          {
+            "name": "agencia_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^AG-\\d{4}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agencia Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_TrendPointOut__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portfolio/monitor": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Monitor",
+        "operationId": "getPortfolioMonitor",
+        "parameters": [
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 1,
+              "description": "ventana: los pr\u00f3ximos N meses",
+              "default": 3,
+              "title": "Meses"
+            },
+            "description": "ventana: los pr\u00f3ximos N meses"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_MonitorOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "AdvisorOut": {
+      "AgencyOut": {
         "properties": {
-          "asesor_id": {
-            "type": "string",
-            "title": "Asesor Id"
-          },
           "agencia_id": {
             "type": "string",
             "title": "Agencia Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "departamento": {
+            "type": "string",
+            "title": "Departamento"
+          },
+          "provincia": {
+            "type": "string",
+            "title": "Provincia"
+          },
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "latitud": {
+            "type": "number",
+            "title": "Latitud"
+          },
+          "longitud": {
+            "type": "number",
+            "title": "Longitud"
+          },
+          "asesores": {
+            "type": "integer",
+            "title": "Asesores"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "creditos": {
+            "type": "integer",
+            "title": "Creditos"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "saldo_con_atraso": {
+            "type": "number",
+            "title": "Saldo Con Atraso"
+          },
+          "clientes_por_nivel": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "critico",
+                "vulnerable",
+                "expuesto",
+                "bajo"
+              ]
+            },
+            "type": "object",
+            "title": "Clientes Por Nivel"
+          },
+          "clientes_afectados": {
+            "type": "integer",
+            "title": "Clientes Afectados"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
           }
         },
         "type": "object",
         "required": [
-          "asesor_id",
-          "agencia_id"
+          "agencia_id",
+          "nombre",
+          "departamento",
+          "provincia",
+          "ubigeo",
+          "latitud",
+          "longitud",
+          "asesores",
+          "clientes",
+          "creditos",
+          "saldo_capital",
+          "saldo_con_atraso",
+          "clientes_por_nivel",
+          "clientes_afectados",
+          "provision_constituida",
+          "gasto_provisiones_esperado"
         ],
-        "title": "AdvisorOut"
+        "title": "AgencyOut"
+      },
+      "AgencyOutlookOut": {
+        "properties": {
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "latitud": {
+            "type": "number",
+            "title": "Latitud"
+          },
+          "longitud": {
+            "type": "number",
+            "title": "Longitud"
+          },
+          "prob_max": {
+            "type": "number",
+            "title": "Prob Max"
+          },
+          "mes_pico": {
+            "type": "string",
+            "title": "Mes Pico"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "distrito_pico": {
+            "type": "string",
+            "title": "Distrito Pico"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "clientes_expuestos": {
+            "type": "integer",
+            "title": "Clientes Expuestos"
+          },
+          "saldo_expuesto": {
+            "type": "number",
+            "title": "Saldo Expuesto"
+          },
+          "confianza": {
+            "type": "string",
+            "enum": [
+              "alta",
+              "media",
+              "baja"
+            ],
+            "title": "Confianza"
+          },
+          "serie": {
+            "items": {
+              "$ref": "#/components/schemas/MonthPointOut"
+            },
+            "type": "array",
+            "title": "Serie"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agencia_id",
+          "nombre",
+          "ubigeo",
+          "latitud",
+          "longitud",
+          "prob_max",
+          "mes_pico",
+          "estado",
+          "distrito_pico",
+          "clientes",
+          "clientes_expuestos",
+          "saldo_expuesto",
+          "confianza",
+          "serie"
+        ],
+        "title": "AgencyOutlookOut"
+      },
+      "ClimateAlertOut": {
+        "properties": {
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "distrito": {
+            "type": "string",
+            "title": "Distrito"
+          },
+          "provincia": {
+            "type": "string",
+            "title": "Provincia"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          },
+          "agencia": {
+            "type": "string",
+            "title": "Agencia"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "prob_max": {
+            "type": "number",
+            "title": "Prob Max"
+          },
+          "mes_pico": {
+            "type": "string",
+            "title": "Mes Pico"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ubigeo",
+          "distrito",
+          "provincia",
+          "agencia_id",
+          "agencia",
+          "estado",
+          "prob_max",
+          "mes_pico",
+          "clientes",
+          "saldo_capital"
+        ],
+        "title": "ClimateAlertOut"
       },
       "CreditOut": {
         "properties": {
@@ -2508,6 +3052,18 @@
         ],
         "title": "DataResponse[MeOut]"
       },
+      "DataResponse_MonitorOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MonitorOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[MonitorOut]"
+      },
       "DataResponse_UploadUrlOut_": {
         "properties": {
           "data": {
@@ -2519,6 +3075,18 @@
           "data"
         ],
         "title": "DataResponse[UploadUrlOut]"
+      },
+      "DataResponse_WorkspaceOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WorkspaceOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[WorkspaceOut]"
       },
       "DataResponse_ZoneDetailOut_": {
         "properties": {
@@ -2577,6 +3145,38 @@
           "data"
         ],
         "title": "DataResponse[list[EvidenceOut]]"
+      },
+      "DataResponse_list_PortfolioClientOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioClientOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[PortfolioClientOut]]"
+      },
+      "DataResponse_list_TrendPointOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPointOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[TrendPointOut]]"
       },
       "DataResponse_list_ZoneOut__": {
         "properties": {
@@ -3327,7 +3927,7 @@
           },
           "asesores": {
             "items": {
-              "$ref": "#/components/schemas/AdvisorOut"
+              "$ref": "#/components/schemas/api__modules__credit_risk__schemas__AdvisorOut"
             },
             "type": "array",
             "title": "Asesores"
@@ -3445,6 +4045,284 @@
         ],
         "title": "MeOut"
       },
+      "MonitorOut": {
+        "properties": {
+          "meses": {
+            "type": "integer",
+            "title": "Meses"
+          },
+          "data_until": {
+            "type": "string",
+            "title": "Data Until"
+          },
+          "periodo_desde": {
+            "type": "string",
+            "title": "Periodo Desde"
+          },
+          "periodo_hasta": {
+            "type": "string",
+            "title": "Periodo Hasta"
+          },
+          "agencies": {
+            "items": {
+              "$ref": "#/components/schemas/AgencyOutlookOut"
+            },
+            "type": "array",
+            "title": "Agencies"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/ClimateAlertOut"
+            },
+            "type": "array",
+            "title": "Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meses",
+          "data_until",
+          "periodo_desde",
+          "periodo_hasta",
+          "agencies",
+          "alerts"
+        ],
+        "title": "MonitorOut"
+      },
+      "MonthPointOut": {
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "probabilidad": {
+            "type": "number",
+            "title": "Probabilidad"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "probabilidad"
+        ],
+        "title": "MonthPointOut"
+      },
+      "PortfolioClientOut": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "title": "Cliente Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "rubro": {
+            "type": "string",
+            "title": "Rubro"
+          },
+          "tipo_persona": {
+            "type": "string",
+            "title": "Tipo Persona"
+          },
+          "tipo_local": {
+            "type": "string",
+            "title": "Tipo Local"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          },
+          "asesor_id": {
+            "type": "string",
+            "title": "Asesor Id"
+          },
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "departamento": {
+            "type": "string",
+            "title": "Departamento"
+          },
+          "provincia": {
+            "type": "string",
+            "title": "Provincia"
+          },
+          "distrito": {
+            "type": "string",
+            "title": "Distrito"
+          },
+          "latitud": {
+            "type": "number",
+            "title": "Latitud"
+          },
+          "longitud": {
+            "type": "number",
+            "title": "Longitud"
+          },
+          "creditos": {
+            "type": "integer",
+            "title": "Creditos"
+          },
+          "tipo_credito": {
+            "type": "string",
+            "title": "Tipo Credito"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "cuota_mensual": {
+            "type": "number",
+            "title": "Cuota Mensual"
+          },
+          "dias_atraso": {
+            "type": "integer",
+            "title": "Dias Atraso"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "categoria_esperada": {
+            "type": "string",
+            "title": "Categoria Esperada"
+          },
+          "dias_atraso_esperados": {
+            "type": "number",
+            "title": "Dias Atraso Esperados"
+          },
+          "prob_deterioro": {
+            "type": "number",
+            "title": "Prob Deterioro"
+          },
+          "nivel_riesgo": {
+            "type": "string",
+            "enum": [
+              "critico",
+              "vulnerable",
+              "expuesto",
+              "bajo"
+            ],
+            "title": "Nivel Riesgo"
+          },
+          "estado_climatico": {
+            "type": "string",
+            "title": "Estado Climatico"
+          },
+          "prob_clima": {
+            "type": "number",
+            "title": "Prob Clima"
+          },
+          "afectado": {
+            "type": "boolean",
+            "title": "Afectado"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          },
+          "provision_requerida_esperada": {
+            "type": "number",
+            "title": "Provision Requerida Esperada"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "nombre",
+          "rubro",
+          "tipo_persona",
+          "tipo_local",
+          "agencia_id",
+          "asesor_id",
+          "ubigeo",
+          "departamento",
+          "provincia",
+          "distrito",
+          "latitud",
+          "longitud",
+          "creditos",
+          "tipo_credito",
+          "saldo_capital",
+          "cuota_mensual",
+          "dias_atraso",
+          "categoria",
+          "categoria_esperada",
+          "dias_atraso_esperados",
+          "prob_deterioro",
+          "nivel_riesgo",
+          "estado_climatico",
+          "prob_clima",
+          "afectado",
+          "provision_constituida",
+          "provision_requerida_esperada",
+          "gasto_provisiones_esperado"
+        ],
+        "title": "PortfolioClientOut",
+        "description": "A client and the arrears model's forecast for the next 3 months."
+      },
+      "ProfileOut": {
+        "properties": {
+          "perfil": {
+            "type": "string",
+            "enum": [
+              "jefe",
+              "asesor"
+            ],
+            "title": "Perfil"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "cargo": {
+            "type": "string",
+            "title": "Cargo"
+          },
+          "ambito": {
+            "type": "string",
+            "title": "Ambito"
+          },
+          "asesor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asesor Id"
+          },
+          "agencia_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agencia Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "perfil",
+          "nombre",
+          "cargo",
+          "ambito",
+          "asesor_id",
+          "agencia_id"
+        ],
+        "title": "ProfileOut"
+      },
       "RiskForecastOut": {
         "properties": {
           "ubigeo": {
@@ -3519,6 +4397,39 @@
           "probability"
         ],
         "title": "SeriesPointOut"
+      },
+      "TrendPointOut": {
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "creditos": {
+            "type": "integer",
+            "title": "Creditos"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "saldo_con_atraso": {
+            "type": "number",
+            "title": "Saldo Con Atraso"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "creditos",
+          "saldo_capital",
+          "saldo_con_atraso",
+          "provision_constituida"
+        ],
+        "title": "TrendPointOut"
       },
       "UploadUrlOut": {
         "properties": {
@@ -3616,6 +4527,49 @@
           "gasto_por_estado"
         ],
         "title": "WindowTotalsOut"
+      },
+      "WorkspaceOut": {
+        "properties": {
+          "data_until": {
+            "type": "string",
+            "title": "Data Until"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "zone_name": {
+            "type": "string",
+            "title": "Zone Name"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileOut"
+          },
+          "agencies": {
+            "items": {
+              "$ref": "#/components/schemas/AgencyOut"
+            },
+            "type": "array",
+            "title": "Agencies"
+          },
+          "advisors": {
+            "items": {
+              "$ref": "#/components/schemas/api__modules__portfolio__schemas__AdvisorOut"
+            },
+            "type": "array",
+            "title": "Advisors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_until",
+          "generated_at",
+          "zone_name",
+          "profile",
+          "agencies",
+          "advisors"
+        ],
+        "title": "WorkspaceOut"
       },
       "ZoneDetailOut": {
         "properties": {
@@ -3783,6 +4737,88 @@
         ],
         "title": "ZoneOut",
         "description": "A district over the window: climate state, clients and expected provision expense."
+      },
+      "api__modules__credit_risk__schemas__AdvisorOut": {
+        "properties": {
+          "asesor_id": {
+            "type": "string",
+            "title": "Asesor Id"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asesor_id",
+          "agencia_id"
+        ],
+        "title": "AdvisorOut"
+      },
+      "api__modules__portfolio__schemas__AdvisorOut": {
+        "properties": {
+          "asesor_id": {
+            "type": "string",
+            "title": "Asesor Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          },
+          "agencia": {
+            "type": "string",
+            "title": "Agencia"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "clientes_por_nivel": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "critico",
+                "vulnerable",
+                "expuesto",
+                "bajo"
+              ]
+            },
+            "type": "object",
+            "title": "Clientes Por Nivel"
+          },
+          "clientes_afectados": {
+            "type": "integer",
+            "title": "Clientes Afectados"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asesor_id",
+          "nombre",
+          "agencia_id",
+          "agencia",
+          "clientes",
+          "saldo_capital",
+          "clientes_por_nivel",
+          "clientes_afectados",
+          "gasto_provisiones_esperado"
+        ],
+        "title": "AdvisorOut"
       }
     }
   }

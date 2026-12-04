@@ -18,7 +18,7 @@ export interface AsesorResumen {
 /** Estados manuales ficticios; no indican presencia ni conexión en tiempo real.
  * La lista de clientes es una muestra de 8 registros, no los 10 000 créditos.
  */
-export const ASESORES: AsesorResumen[] = [
+export let ASESORES: AsesorResumen[] = [
   { id: 'AS-01', nombre: 'Diego Ramos', avatar: diego, agencia: 'Trujillo Centro', disponibilidad: 'disponible', capacidadSemanal: 12, contactosProgramados: 8 },
   { id: 'AS-02', nombre: 'Marisol Peña', avatar: marisol, agencia: 'Virú', disponibilidad: 'en-campo', capacidadSemanal: 9, contactosProgramados: 7 },
   { id: 'AS-03', nombre: 'Carlos Medina', avatar: carlos, agencia: 'Chepén', disponibilidad: 'sin-cupo', capacidadSemanal: 9, contactosProgramados: 9 },
@@ -39,3 +39,8 @@ export const DISPONIBILIDAD = {
   'en-campo': { texto: 'En campo', color: 'text-expuesto' },
   'sin-cupo': { texto: 'Sin cupo', color: 'text-tinta-2' },
 } as const
+
+/** Replaced by the API data after sign-in (see features/portfolio/cargar.ts). */
+export function establecerAsesores(asesores: AsesorResumen[]) {
+  ASESORES = asesores
+}

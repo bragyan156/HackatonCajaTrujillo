@@ -3,7 +3,7 @@ import { EVOLUCION_CARTERA, SALDO_CON_ATRASO } from './indicadores'
 import { DISTRIBUCION } from './cartera'
 import { ZONA } from './zona'
 
-interface CorteCartera {
+export interface CorteCartera {
   id: string
   etiqueta: string
   fechaCorte: string
@@ -15,7 +15,7 @@ interface CorteCartera {
 /** Fotografías mensuales ficticias. Los saldos son stocks al corte,
  * no sumas de varios meses ni historia real de Caja Trujillo.
  */
-const CORTES: CorteCartera[] = [
+let CORTES: CorteCartera[] = [
   {
     id: '2026-07', etiqueta: 'Julio 2026', fechaCorte: '2026-07-01',
     saldoConAtraso: 3_612_000, saldoVulnerable: 14_600_000,
@@ -53,8 +53,8 @@ const CORTES: CorteCartera[] = [
   },
 ]
 
-export const OPCIONES_CORTE = [...CORTES].reverse().map((c) => ({ valor: c.id, etiqueta: c.etiqueta }))
-export const CORTE_INICIAL = CORTES.at(-1)!.id
+export let OPCIONES_CORTE = [...CORTES].reverse().map((c) => ({ valor: c.id, etiqueta: c.etiqueta }))
+export let CORTE_INICIAL = CORTES.at(-1)!.id
 
 export function obtenerCorteCartera(corteId: string, severidad: SeveridadEscenario = 'fuerte') {
   const indice = CORTES.findIndex((c) => c.id === corteId)
@@ -77,4 +77,11 @@ export function obtenerCorteCartera(corteId: string, severidad: SeveridadEscenar
     evolucion: EVOLUCION_CARTERA.slice(0, indice + 1),
     distribucion,
   }
+}
+
+/** Replaced by the API data after sign-in (see features/portfolio/cargar.ts). */
+export function establecerCortes(cortes: CorteCartera[]) {
+  CORTES = cortes
+  OPCIONES_CORTE = [...CORTES].reverse().map((c) => ({ valor: c.id, etiqueta: c.etiqueta }))
+  CORTE_INICIAL = CORTES.at(-1)!.id
 }

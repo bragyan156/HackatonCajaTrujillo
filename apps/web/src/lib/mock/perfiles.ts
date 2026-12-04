@@ -1,6 +1,6 @@
 import type { Perfil, PerfilId } from '@/lib/api/types'
 
-export const PERFILES: Record<PerfilId, Perfil> = {
+export let PERFILES: Record<PerfilId, Perfil> = {
   jefe: {
     id: 'jefe',
     nombre: 'Lucía Vásquez',
@@ -18,3 +18,8 @@ export const PERFILES: Record<PerfilId, Perfil> = {
 }
 
 export const ORDEN_PERFILES: PerfilId[] = ['jefe', 'asesor']
+
+/** Replaced by the API profile after sign-in (see features/portfolio/cargar.ts). */
+export function establecerPerfiles(perfiles: Record<PerfilId, Perfil>) {
+  PERFILES = perfiles
+}

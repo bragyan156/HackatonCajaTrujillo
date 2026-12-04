@@ -44,3 +44,4 @@ containers =
     core.modules.risk_dataset
     core.modules.risk_model
     core.modules.credit_risk
+    core.modules.portfolio

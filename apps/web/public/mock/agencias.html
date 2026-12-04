@@ -272,7 +272,7 @@ html, body { background: #161616; }
                 marker_f0ceb41ea96abd85554a56cf0ea5a375.setIcon(div_icon_cfeafc9b8dba9b6f7cafc41559dade3f);
             
     
-const agencias = {
+let agencias = {
 "AG-004": marker_40369fbe25d9a862a8db44be17796f91,
 "AG-007": marker_163f9d4a203e5636f460664b6c0be765,
 "AG-001": marker_23249934f36e8b4eafff5160953334df,
@@ -385,13 +385,31 @@ const CalorTerritorial = L.GridLayer.extend({
   }
 });
 
-Object.entries(agencias).forEach(([id, marker]) => {
+function conectar(id, marker) {
   const anunciar = () => window.parent.postMessage({type:'cauce:agencia', id}, window.location.origin);
   marker.on('click', anunciar);
   marker.on('mouseover', anunciar);
   const icono = marker.getElement();
   if (icono) icono.addEventListener('focus', anunciar);
-});
+}
+Object.entries(agencias).forEach(([id, marker]) => conectar(id, marker));
+const COLOR_NIVEL = {critico:'#F5220F', vulnerable:'#FF8A1F', expuesto:'#F5C400', bajo:'#3FA34D'};
+function dibujarAgencias(lista) {
+  const mapa = map_a539ede2cef67ddd7e997a1df538f429;
+  Object.values(agencias).forEach((m) => mapa.removeLayer(m));
+  agencias = {};
+  lista.forEach((a) => {
+    const icono = L.divIcon({
+      html: '<span class="cauce-marker" style="background:' + (COLOR_NIVEL[a.nivel] || '#F5220F') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21h18M6 21V7l6-4 6 4v14M9 10h1m4 0h1M9 14h1m4 0h1M10 21v-4h4v4"/></svg></span>',
+      iconSize: [32, 32], iconAnchor: [16, 16], className: 'cauce-agencia'
+    });
+    const marker = L.marker([a.lat, a.lon], {title: 'Ver agencia ' + a.nombre, icon: icono}).addTo(mapa);
+    marker.bindTooltip('<div>' + a.nombre + '</div>', {sticky: true});
+    agencias[a.id] = marker;
+    conectar(a.id, marker);
+  });
+  if (lista.length) mapa.fitBounds(L.latLngBounds(lista.map((a) => [a.lat, a.lon])), {padding: [36, 36], maxZoom: 10});
+}
 window.addEventListener('message', (e) => {
   if (e.origin !== window.location.origin || e.source !== window.parent) return;
   if (e.data?.type === 'cauce:calor') {
@@ -416,6 +434,10 @@ window.addEventListener('message', (e) => {
       }).addTo(map_a539ede2cef67ddd7e997a1df538f429);
       map_a539ede2cef67ddd7e997a1df538f429.getPane('cauce-zonas').dataset.zonas = String(limites.features.length);
     }).catch(() => { /* Los marcadores siguen disponibles sin los límites. */ });
+    return;
+  }
+  if (e.data?.type === 'cauce:agencias') {
+    dibujarAgencias(e.data.agencias ?? []);
     return;
   }
   if (e.data?.type !== 'cauce:seleccionar') return;

@@ -78,6 +78,15 @@ class Settings(BaseSettings):
     credit_risk_models_dir: str = "data/models/arrears"
     risk_forecast_models_dir: str = "data/models/risk_forecast"
 
+    # Portfolio shown in the web: the latest synthetic portfolio under this folder, joined
+    # with the latest provision forecast. Managers (admin) see the zone; other roles see
+    # the demo advisor.
+    portfolio_dir: str = "data/synthetic/cartera"
+    portfolio_zone_name: str = "Zona Norte"
+    portfolio_zone_departments: str = "LA LIBERTAD,LAMBAYEQUE"
+    portfolio_manager_name: str = "Lucía Vásquez"
+    portfolio_demo_advisor_id: str = "AS-1301-01"
+
     @field_validator("database_url")
     @classmethod
     def _async_driver(cls, value: str) -> str:

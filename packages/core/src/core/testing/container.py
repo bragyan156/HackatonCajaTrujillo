@@ -15,6 +15,7 @@ from core.testing.memory import (
     InMemoryUserRoleRepository,
     SequentialIds,
 )
+from core.testing.portfolio import InMemoryPortfolioReader
 
 
 def build_test_container(
@@ -41,6 +42,7 @@ def build_test_container(
         risk_model=SimulatedRiskModel(),
         forecast_reader=InMemoryForecastReader(),
         model_reports=InMemoryModelReports(),
+        portfolio_reader=InMemoryPortfolioReader(),
     )
     parts.update(overrides)
     return Container(**parts)

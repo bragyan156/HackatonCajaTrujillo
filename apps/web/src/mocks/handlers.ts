@@ -4,6 +4,7 @@ import { env } from '@/lib/env'
 import { creditRiskHandlers } from './credit-risk-handlers'
 import { IDS } from './db'
 import { evidenceHandlers } from './evidence-handlers'
+import { portfolioHandlers } from './portfolio-handlers'
 import { riskHandlers } from './risk-handlers'
 
 type S = components['schemas']
@@ -18,4 +19,5 @@ export const handlers = [
   ...evidenceHandlers,
   ...riskHandlers,
   ...creditRiskHandlers,
+  ...portfolioHandlers,
 ]

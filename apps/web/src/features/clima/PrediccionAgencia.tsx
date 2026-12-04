@@ -40,10 +40,10 @@ export function DetallePrediccion({
 
       <p className="mt-4 text-meta text-gris">Probabilidad de afectación</p>
       <p className="numero text-display text-white">{formatearPorcentaje(prediccion.probabilidad)}</p>
-      <p className="text-meta text-tinta-2">{nombrePeligro} · próximos {horizonte} días</p>
+      <p className="text-meta text-tinta-2">{nombrePeligro} · próximos {horizonte} {horizonte === 1 ? 'mes' : 'meses'}</p>
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-divisor pt-4">
-        <div><dt className="text-meta text-gris">Ventana estimada</dt><dd className="mt-0.5 text-dato text-tinta">{prediccion.ventana}</dd></div>
+        <div><dt className="text-meta text-gris">Mes pico</dt><dd className="mt-0.5 text-dato text-tinta">{prediccion.ventana}</dd></div>
         <div><dt className="text-meta text-gris">Calidad del dato</dt><dd className={`mt-0.5 text-dato ${conf.clase}`}>{conf.texto}</dd></div>
         <div><dt className="text-meta text-gris">Clientes expuestos</dt><dd className="cifra mt-0.5 text-dato text-tinta">{formatearEntero(prediccion.clientes)}</dd></div>
         <div><dt className="text-meta text-gris">Saldo expuesto</dt><dd className="cifra mt-0.5 text-dato text-tinta">{formatearSoles(prediccion.saldo)}</dd></div>
@@ -89,8 +89,8 @@ function MiniEvolucion({ serie, horizonte }: { serie: { dia: number; valor: numb
 
   return (
     <div className="mt-4">
-      <p className="mb-2 text-meta text-gris">Evolución diaria prevista</p>
-      <svg viewBox={`0 0 ${ancho} ${alto}`} className="w-full" role="img" aria-label={`Evolución diaria de la probabilidad prevista a ${horizonte} días`}>
+      <p className="mb-2 text-meta text-gris">Evolución mensual prevista</p>
+      <svg viewBox={`0 0 ${ancho} ${alto}`} className="w-full" role="img" aria-label={`Evolución mensual de la probabilidad prevista a ${horizonte} meses`}>
         <defs>
           <linearGradient id={`evolucion-${id}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--color-critico)" stopOpacity="0.4" />
@@ -102,9 +102,9 @@ function MiniEvolucion({ serie, horizonte }: { serie: { dia: number; valor: numb
         <circle cx={px(indice)} cy={py(pico.valor)} r="2.6" fill="var(--color-critico)" />
       </svg>
       <div className="mt-1 flex justify-between text-meta text-gris">
-        <span>Hoy</span>
-        <span>Pico: día {pico.dia}</span>
-        <span>Día {horizonte}</span>
+        <span>Mes 1</span>
+        <span>Pico: mes {pico.dia}</span>
+        <span>Mes {horizonte}</span>
       </div>
     </div>
   )

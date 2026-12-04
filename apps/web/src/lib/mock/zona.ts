@@ -17,10 +17,13 @@ export interface AgenciaResumen {
   contactadosSemana: number
   perdidaProxy: number
   nivelRiesgo: NivelRiesgo
+  /** Map position, when the API knows it. */
+  latitud?: number
+  longitud?: number
 }
 
 /** Zona Norte. Cinco agencias sinteticas. */
-export const AGENCIAS: AgenciaResumen[] = [
+export let AGENCIAS: AgenciaResumen[] = [
   {
     agenciaId: 'AG-004',
     ubigeo: '131201',
@@ -108,7 +111,7 @@ export const AGENCIAS: AgenciaResumen[] = [
   },
 ]
 
-export const ZONA = {
+export let ZONA = {
   nombre: 'Zona Norte',
   saldoExpuesto: 23_150_000,
   carteraTotal: 107_000_000,
@@ -163,3 +166,9 @@ export const DECISIONES: DecisionPendiente[] = [
     urgencia: 'media',
   },
 ]
+
+/** Replaced by the API data after sign-in (see features/portfolio/cargar.ts). */
+export function establecerZona(d: { agencias: AgenciaResumen[]; zona: typeof ZONA }) {
+  AGENCIAS = d.agencias
+  ZONA = d.zona
+}

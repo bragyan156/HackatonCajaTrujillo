@@ -39,6 +39,12 @@ from core.modules.evidence import (
     UnconfiguredImageDataExtractor,
 )
 from core.modules.job import JobRepositoryPort, JobService, SqlAlchemyJobRepository
+from core.modules.portfolio import (
+    ParquetPortfolioReader,
+    PortfolioConfig,
+    PortfolioQueryService,
+    PortfolioReaderPort,
+)
 from core.modules.raw_ingestion import (
     DEFAULT_CATALOG,
     CsvManifest,
@@ -104,6 +110,7 @@ class Container:
         risk_model: RiskModelPort,
         forecast_reader: ForecastReaderPort,
         model_reports: ModelReportPort,
+        portfolio_reader: PortfolioReaderPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -119,6 +126,7 @@ class Container:
         self.risk_model = risk_model
         self.forecast_reader = forecast_reader
         self.model_reports = model_reports
+        self.portfolio_reader = portfolio_reader
         # services
         self.user_service = UserService(user_role_repository)
         self.auth_service = AuthService(token_verifier, self.user_service)
@@ -130,6 +138,9 @@ class Container:
             risk_model, clock, cache_seconds=settings.risk_forecast_cache_seconds
         )
         self.credit_risk_service = ProvisionForecastQueryService(forecast_reader, model_reports)
+        self.portfolio_query_service = PortfolioQueryService(
+            portfolio_reader, portfolio_config(settings)
+        )
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -139,6 +150,17 @@ class Container:
             await close()
         if self.engine is not None:
             await self.engine.dispose()
+
+
+def portfolio_config(settings: Settings) -> PortfolioConfig:
+    return PortfolioConfig(
+        zone_name=settings.portfolio_zone_name,
+        zone_departments=tuple(
+            d.strip().upper() for d in settings.portfolio_zone_departments.split(",") if d.strip()
+        ),
+        manager_name=settings.portfolio_manager_name,
+        demo_advisor_id=settings.portfolio_demo_advisor_id,
+    )
 
 
 def build_image_extractor(settings: Settings) -> ImageDataExtractorPort:
@@ -213,6 +235,10 @@ def build_container(settings: Settings) -> Container:
         model_reports=JsonModelReports(
             settings.path(settings.credit_risk_models_dir),
             settings.path(settings.risk_forecast_models_dir),
+        ),
+        portfolio_reader=ParquetPortfolioReader(
+            settings.path(settings.portfolio_dir),
+            settings.path(settings.credit_risk_predictions_dir),
         ),
     )
     container.engine = engine
