@@ -1,35 +1,36 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
-import { CleaningPage } from '@/routes/cleaning-page'
-import { DatasetDetailPage } from '@/routes/dataset-detail-page'
-import { DatasetsPage } from '@/routes/datasets-page'
-import { ExtractionsPage } from '@/routes/extractions-page'
-import { InferencePage } from '@/routes/inference-page'
-import { JobDetailPage } from '@/routes/job-detail-page'
-import { JobsPage } from '@/routes/jobs-page'
-import { LoginPage } from '@/routes/login-page'
-import { ModelsPage } from '@/routes/models-page'
-import { NotFoundPage } from '@/routes/not-found-page'
-import { ProtectedLayout } from '@/routes/protected-layout'
-import { SourcesPage } from '@/routes/sources-page'
-import { TrainingPage } from '@/routes/training-page'
+import { Cargando } from '@/components/Estados'
+import { Dashboard } from '@/features/dashboard/Dashboard'
+import { ExpedienteCliente } from '@/features/cartera/ExpedienteCliente'
+import { Pendiente } from '@/features/Pendiente'
+import { PaginaLogin } from '@/features/auth/PaginaLogin'
+import { LayoutInterno } from './layouts/LayoutInterno'
+import { RutaProtegida } from './layouts/RutaProtegida'
+import { RedirigirGestiones } from './RedirigirGestiones'
 
 export const routes: RouteObject[] = [
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: <PaginaLogin /> },
   {
-    element: <ProtectedLayout />,
+    element: <RutaProtegida />,
+    HydrateFallback: Cargando,
     children: [
-      { path: '/', element: <Navigate to="/datasets" replace /> },
-      { path: '/datasets', element: <DatasetsPage /> },
-      { path: '/datasets/:datasetId', element: <DatasetDetailPage /> },
-      { path: '/sources', element: <SourcesPage /> },
-      { path: '/extractions', element: <ExtractionsPage /> },
-      { path: '/cleaning', element: <CleaningPage /> },
-      { path: '/training', element: <TrainingPage /> },
-      { path: '/models', element: <ModelsPage /> },
-      { path: '/inference', element: <InferencePage /> },
-      { path: '/jobs', element: <JobsPage /> },
-      { path: '/jobs/:jobId', element: <JobDetailPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        path: '/',
+        element: <LayoutInterno />,
+        HydrateFallback: Cargando,
+        children: [
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { path: 'dashboard', element: <Dashboard /> },
+          { path: 'clima', lazy: async () => ({ Component: (await import('@/features/clima/MonitorRiesgos')).MonitorRiesgos }) },
+          { path: 'mapa', element: <Navigate to="/clima#mapa-calor" replace /> },
+          { path: 'escenarios', element: <Navigate to="/clima#vigilancia" replace /> },
+          { path: 'cartera', lazy: async () => ({ Component: (await import('@/features/cartera/Cartera')).Cartera }) },
+          { path: 'cartera/:clienteId', element: <ExpedienteCliente /> },
+          { path: 'gestiones', element: <RedirigirGestiones /> },
+          { path: 'reportes', lazy: async () => ({ Component: (await import('@/features/reportes/Reportes')).Reportes }) },
+          { path: '*', element: <Pendiente titulo="Página no encontrada" /> },
+        ],
+      },
     ],
   },
 ]

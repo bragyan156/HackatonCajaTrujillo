@@ -23,7 +23,7 @@ async def test_openapi_is_public(env: Env) -> None:
 
 
 async def test_missing_token_is_401_with_error_body(env: Env) -> None:
-    response = await env.client.get("/api/v1/datasets")
+    response = await env.client.get("/api/v1/evidence")
     assert response.status_code == 401
     body = response.json()
     assert body["error"]["code"] == "unauthorized"
@@ -53,7 +53,7 @@ async def test_unknown_route_uses_error_body(env: Env) -> None:
 
 async def test_cors_preflight_allows_configured_origin(env: Env) -> None:
     response = await env.client.options(
-        "/api/v1/datasets",
+        "/api/v1/evidence",
         headers={
             "Origin": "http://localhost:5173",
             "Access-Control-Request-Method": "GET",
@@ -96,24 +96,30 @@ async def test_probe_public_paths_do_not_bypass_auth_by_prefix() -> None:
 
 async def test_probe_options_returns_no_data() -> None:
     _, _, client = await make_client()
-    for path in ["/api/v1/datasets", "/api/v1/me", "/api/v1/jobs"]:
+    for path in ["/api/v1/evidence", "/api/v1/me", "/api/v1/evidence/uploads"]:
         assert "data" not in (await client.options(path)).text
 
 
 async def test_probe_viewer_cannot_write_anywhere() -> None:
     _, _, client = await make_client()
-    denied = await client.post("/api/v1/datasets", json={"name": "x"}, headers=bearer("viewer"))
+    body = {"filename": "a.jpg"}
+    denied = await client.post("/api/v1/evidence/uploads", json=body, headers=bearer("viewer"))
     assert denied.status_code == 403
-    created = await client.post("/api/v1/datasets", json={"name": "x"}, headers=bearer("analyst"))
+    created = await client.post("/api/v1/evidence/uploads", json=body, headers=bearer("analyst"))
     assert created.status_code == 201
-    did = created.json()["data"]["id"]
     writes = [
-        (f"/api/v1/datasets/{did}/uploads", {"filename": "a.csv", "content_type": "text/csv"}),
-        (f"/api/v1/datasets/{did}/versions", {"storage_path": f"raw/{did}/uploads/{uuid4()}.csv"}),
+        (
+            "/api/v1/evidence/photos",
+            {"storage_path": created.json()["data"]["path"], "client_code": "C"},
+        ),
+        (
+            "/api/v1/evidence/documents",
+            {"storage_path": created.json()["data"]["path"], "client_code": "C"},
+        ),
     ]
-    for path, body in writes:
-        assert (await client.post(path, json=body, headers=bearer("viewer"))).status_code == 403
-    assert (await client.get("/api/v1/datasets", headers=bearer("viewer"))).status_code == 200
+    for path, payload in writes:
+        assert (await client.post(path, json=payload, headers=bearer("viewer"))).status_code == 403
+    assert (await client.get("/api/v1/evidence", headers=bearer("viewer"))).status_code == 200
 
 
 async def test_probe_role_comes_from_db_not_from_claims() -> None:
@@ -128,31 +134,26 @@ async def test_probe_role_comes_from_db_not_from_claims() -> None:
     assert response.json()["data"]["role"] == "viewer"
 
 
-async def test_probe_storage_path_is_scoped_to_the_dataset_upload_form() -> None:
+async def test_probe_storage_path_is_scoped_to_the_evidence_upload_form() -> None:
     _, storage, client = await make_client()
     auth = bearer("analyst")
-    did = (await client.post("/api/v1/datasets", json={"name": "a"}, headers=auth)).json()["data"][
-        "id"
-    ]
-    other = (await client.post("/api/v1/datasets", json={"name": "b"}, headers=auth)).json()[
-        "data"
-    ]["id"]
-    await storage.upload(f"raw/{other}/uploads/{uuid4()}.csv", b"a\n1\n")
+    await storage.upload(f"other/{uuid4()}.jpg", b"img")
     attacks = [
-        f"raw/{other}/uploads/x.csv",
-        f"raw/{other}/uploads/{uuid4()}.csv",
-        f"raw/{did}/uploads/../../{other}/uploads/x.csv",
-        f"raw/{did}/uploads/..%2F..%2F{other}/uploads/x.csv",
-        f"/raw/{did}/uploads/x.csv",
-        f"raw/{did}/uploads/x.parquet",
-        f"raw/{did}/uploads//../x.csv",
-        f"raw/{did}/uploads/a/../../x.csv",
-        f"raw/{did}/uploads/a\\..\\x.csv",
-        f"raw/{did}/uploads/.\x00.csv",
+        f"other/{uuid4()}.jpg",
+        f"evidence/uploads/../../other/{uuid4()}.jpg",
+        f"evidence/uploads/..%2F..%2Fother/{uuid4()}.jpg",
+        f"/evidence/uploads/{uuid4()}.jpg",
+        f"evidence/uploads/{uuid4()}.exe",
+        "evidence/uploads//../x.jpg",
+        "evidence/uploads/a/../../x.jpg",
+        "evidence/uploads/a\\..\\x.jpg",
+        "evidence/uploads/.\x00.jpg",
     ]
     for path in attacks:
         response = await client.post(
-            f"/api/v1/datasets/{did}/versions", json={"storage_path": path}, headers=auth
+            "/api/v1/evidence/photos",
+            json={"storage_path": path, "client_code": "C"},
+            headers=auth,
         )
         assert response.status_code in (404, 422), path
 
@@ -160,21 +161,13 @@ async def test_probe_storage_path_is_scoped_to_the_dataset_upload_form() -> None
 async def test_probe_upload_path_is_server_generated() -> None:
     _, _, client = await make_client()
     auth = bearer("analyst")
-    did = (await client.post("/api/v1/datasets", json={"name": "a"}, headers=auth)).json()["data"][
-        "id"
-    ]
     evil = await client.post(
-        f"/api/v1/datasets/{did}/uploads",
-        json={"filename": "../../evil.csv", "content_type": "text/csv"},
-        headers=auth,
+        "/api/v1/evidence/uploads", json={"filename": "../../evil.jpg"}, headers=auth
     )
-    assert evil.json()["data"]["path"].startswith(f"raw/{did}/uploads/")
+    assert evil.status_code == 201
+    assert evil.json()["data"]["path"].startswith("evidence/uploads/")
     assert ".." not in evil.json()["data"]["path"]
-    wrong = await client.post(
-        f"/api/v1/datasets/{did}/uploads",
-        json={"filename": "a.txt", "content_type": "text/csv"},
-        headers=auth,
-    )
+    wrong = await client.post("/api/v1/evidence/uploads", json={"filename": "a.txt"}, headers=auth)
     assert wrong.status_code == 422
 
 
@@ -184,8 +177,8 @@ async def test_probe_unhandled_errors_do_not_leak_details() -> None:
     async def boom(*args: object, **kwargs: object) -> None:
         raise RuntimeError("SECRET-DB-PASSWORD")
 
-    container.dataset_repository.list = boom  # type: ignore[method-assign]
-    response = await client.get("/api/v1/datasets", headers=bearer("viewer"))
+    container.evidence_repository.list = boom  # type: ignore[method-assign, assignment]
+    response = await client.get("/api/v1/evidence", headers=bearer("viewer"))
     assert response.status_code == 500
     assert "SECRET" not in response.text and "Traceback" not in response.text
     assert response.json()["error"]["code"] == "internal_error"

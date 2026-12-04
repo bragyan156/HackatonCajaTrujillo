@@ -51,3 +51,29 @@ async def test_upload_download_and_exists() -> None:
     assert not await adapter.exists("raw/missing")
     with pytest.raises(NotFoundError):
         await adapter.download("raw/missing")
+
+
+async def test_signed_download_url_is_built_on_the_public_url_and_expires() -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/storage/v1/object/sign/datasets/evidence/uploads/a.jpg"
+        assert request.headers["authorization"] == "Bearer svc"
+        assert request.read() == b'{"expiresIn":600}'
+        return httpx.Response(
+            200, json={"signedURL": "/object/sign/datasets/evidence/uploads/a.jpg?token=xyz"}
+        )
+
+    url = await storage(httpx.MockTransport(handle)).create_signed_download_url(
+        "evidence/uploads/a.jpg", 600
+    )
+    assert (
+        url == "http://sb.public/storage/v1/object/sign/datasets/evidence/uploads/a.jpg?token=xyz"
+    )
+
+
+async def test_signed_download_url_of_a_missing_object_is_not_found() -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": "not_found"})
+
+    with pytest.raises(NotFoundError):
+        await storage(httpx.MockTransport(handle)).create_signed_download_url("evidence/x.jpg", 60)

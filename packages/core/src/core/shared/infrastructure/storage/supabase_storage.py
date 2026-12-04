@@ -56,6 +56,16 @@ class SupabaseObjectStorage:
         signed_url = f"{self._config.public_url.rstrip('/')}/storage/v1{relative}"
         return SignedUpload(path=path, signed_url=signed_url, token=token)
 
+    async def create_signed_download_url(self, path: str, expires_in: int) -> str:
+        response = await self._client.post(
+            f"/object/sign/{self._object(path)}", json={"expiresIn": expires_in}
+        )
+        if response.status_code in (400, 404):
+            raise NotFoundError(f"Object {path} not found")
+        response.raise_for_status()
+        relative: str = response.json()["signedURL"]
+        return f"{self._config.public_url.rstrip('/')}/storage/v1{relative}"
+
     async def exists(self, path: str) -> bool:
         response = await self._client.head(f"/object/authenticated/{self._object(path)}")
         if response.status_code == 200:

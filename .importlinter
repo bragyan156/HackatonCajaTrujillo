@@ -16,16 +16,13 @@ forbidden_modules =
     sqlalchemy
     asyncpg
     supabase
-    polars
-    pandas
-    pandera
-    sklearn
     celery
     redis
-    joblib
     httpx
     jwt
     pydantic_settings
+    anthropic
+    PIL
     core.shared.infrastructure
     core.modules.*.infrastructure
 
@@ -38,13 +35,8 @@ layers =
     domain
 containers =
     core.shared
-    core.modules.dataset
     core.modules.job
     core.modules.auth
     core.modules.user
-    core.modules.source
-    core.modules.extraction
-    core.modules.cleaning
-    core.modules.model_registry
-    core.modules.training
-    core.modules.inference
+    core.modules.evidence
+    core.modules.risk

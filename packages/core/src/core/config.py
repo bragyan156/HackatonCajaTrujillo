@@ -40,14 +40,25 @@ class Settings(BaseSettings):
     supabase_storage_bucket: str = "datasets"
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
 
-    # Security
-    credentials_encryption_key: SecretStr | None = None
-
     # API
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     api_cors_origins: str = "http://localhost:5173"
     api_rate_limit_per_minute: int = 120
+
+    # Evidence: image data extraction. An OpenAI-compatible gateway (base URL + key) wins;
+    # otherwise the Anthropic key selects Claude directly. With neither, extraction is off.
+    image_extraction_base_url: str = ""
+    image_extraction_api_key: SecretStr | None = None
+    anthropic_api_key: SecretStr | None = None
+    image_extraction_model: str = "claude-opus-5-5"
+
+    # Risk model: the climate model is deployed outside the platform. With no URL the
+    # simulated model answers instead (see docs/contracts/risk-model-api.md).
+    risk_model_api_url: str = ""
+    risk_model_api_key: SecretStr | None = None
+    risk_model_timeout_seconds: float = 20
+    risk_forecast_cache_seconds: int = 300
 
     # Worker / job queue
     job_queue_backend: Literal["celery", "inline"] = "celery"
