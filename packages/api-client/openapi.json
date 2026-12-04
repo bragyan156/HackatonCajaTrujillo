@@ -2190,10 +2190,1053 @@
           }
         }
       }
+    },
+    "/api/v1/credit-risk/forecast/options": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "Get Options",
+        "operationId": "getProvisionForecastOptions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ForecastOptionsOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/credit-risk/forecast/summary": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "Get Summary",
+        "operationId": "getProvisionForecastSummary",
+        "parameters": [
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 1,
+              "description": "ventana: los pr\u00f3ximos N meses (1 a 6)",
+              "default": 3,
+              "title": "Meses"
+            },
+            "description": "ventana: los pr\u00f3ximos N meses (1 a 6)"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "critico",
+                      "alto",
+                      "medio",
+                      "bajo",
+                      "sin_dato"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "estado clim\u00e1tico (se puede repetir)",
+              "title": "Estado"
+            },
+            "description": "estado clim\u00e1tico (se puede repetir)"
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Departamento"
+            }
+          },
+          {
+            "name": "provincia",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provincia"
+            }
+          },
+          {
+            "name": "ubigeo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ubigeo"
+            }
+          },
+          {
+            "name": "asesor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asesor Id"
+            }
+          },
+          {
+            "name": "agencia_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agencia Id"
+            }
+          },
+          {
+            "name": "rubro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rubro"
+            }
+          },
+          {
+            "name": "tipo_credito",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Credito"
+            }
+          },
+          {
+            "name": "solo_afectados",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Afectados"
+            }
+          },
+          {
+            "name": "solo_con_clientes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Con Clientes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ForecastSummaryOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/credit-risk/forecast/zones": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "List Zones",
+        "operationId": "listProvisionForecastZones",
+        "parameters": [
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 1,
+              "description": "ventana: los pr\u00f3ximos N meses (1 a 6)",
+              "default": 3,
+              "title": "Meses"
+            },
+            "description": "ventana: los pr\u00f3ximos N meses (1 a 6)"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "critico",
+                      "alto",
+                      "medio",
+                      "bajo",
+                      "sin_dato"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "estado clim\u00e1tico (se puede repetir)",
+              "title": "Estado"
+            },
+            "description": "estado clim\u00e1tico (se puede repetir)"
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Departamento"
+            }
+          },
+          {
+            "name": "provincia",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provincia"
+            }
+          },
+          {
+            "name": "ubigeo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ubigeo"
+            }
+          },
+          {
+            "name": "asesor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asesor Id"
+            }
+          },
+          {
+            "name": "agencia_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agencia Id"
+            }
+          },
+          {
+            "name": "rubro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rubro"
+            }
+          },
+          {
+            "name": "tipo_credito",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Credito"
+            }
+          },
+          {
+            "name": "solo_afectados",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Afectados"
+            }
+          },
+          {
+            "name": "solo_con_clientes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Con Clientes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_ZoneOut__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/credit-risk/forecast/zones/{ubigeo}": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "Get Zone",
+        "operationId": "getProvisionForecastZone",
+        "parameters": [
+          {
+            "name": "ubigeo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{6}$",
+              "description": "distrito INEI (6 d\u00edgitos)",
+              "title": "Ubigeo"
+            },
+            "description": "distrito INEI (6 d\u00edgitos)"
+          },
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 1,
+              "description": "ventana: los pr\u00f3ximos N meses (1 a 6)",
+              "default": 3,
+              "title": "Meses"
+            },
+            "description": "ventana: los pr\u00f3ximos N meses (1 a 6)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ZoneDetailOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/credit-risk/forecast/credits": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "List Credits",
+        "operationId": "listProvisionForecastCredits",
+        "parameters": [
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "gasto",
+                "prob_deterioro",
+                "saldo",
+                "dias_atraso",
+                "prob_clima"
+              ],
+              "type": "string",
+              "default": "gasto",
+              "title": "Orden"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "meses",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 6,
+              "minimum": 1,
+              "description": "ventana: los pr\u00f3ximos N meses (1 a 6)",
+              "default": 3,
+              "title": "Meses"
+            },
+            "description": "ventana: los pr\u00f3ximos N meses (1 a 6)"
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "critico",
+                      "alto",
+                      "medio",
+                      "bajo",
+                      "sin_dato"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "estado clim\u00e1tico (se puede repetir)",
+              "title": "Estado"
+            },
+            "description": "estado clim\u00e1tico (se puede repetir)"
+          },
+          {
+            "name": "departamento",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Departamento"
+            }
+          },
+          {
+            "name": "provincia",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provincia"
+            }
+          },
+          {
+            "name": "ubigeo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{6}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ubigeo"
+            }
+          },
+          {
+            "name": "asesor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asesor Id"
+            }
+          },
+          {
+            "name": "agencia_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agencia Id"
+            }
+          },
+          {
+            "name": "rubro",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rubro"
+            }
+          },
+          {
+            "name": "tipo_credito",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Credito"
+            }
+          },
+          {
+            "name": "solo_afectados",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Afectados"
+            }
+          },
+          {
+            "name": "solo_con_clientes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Solo Con Clientes"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_CreditPageOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/credit-risk/models": {
+      "get": {
+        "tags": [
+          "credit-risk"
+        ],
+        "summary": "Get Models",
+        "operationId": "getCreditRiskModelReports",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_dict_str__Any__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdvisorOut": {
+        "properties": {
+          "asesor_id": {
+            "type": "string",
+            "title": "Asesor Id"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asesor_id",
+          "agencia_id"
+        ],
+        "title": "AdvisorOut"
+      },
       "BatchStartIn": {
         "properties": {
           "model_id": {
@@ -2463,6 +3506,214 @@
         ],
         "title": "ColumnSchema"
       },
+      "CreditOut": {
+        "properties": {
+          "meses": {
+            "type": "integer",
+            "title": "Meses"
+          },
+          "periodo_hasta": {
+            "type": "string",
+            "title": "Periodo Hasta"
+          },
+          "credito_id": {
+            "type": "string",
+            "title": "Credito Id"
+          },
+          "cliente_id": {
+            "type": "string",
+            "title": "Cliente Id"
+          },
+          "nombre_cliente": {
+            "type": "string",
+            "title": "Nombre Cliente"
+          },
+          "asesor_id": {
+            "type": "string",
+            "title": "Asesor Id"
+          },
+          "agencia_id": {
+            "type": "string",
+            "title": "Agencia Id"
+          },
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "departamento": {
+            "type": "string",
+            "title": "Departamento"
+          },
+          "provincia": {
+            "type": "string",
+            "title": "Provincia"
+          },
+          "distrito": {
+            "type": "string",
+            "title": "Distrito"
+          },
+          "tipo_credito": {
+            "type": "string",
+            "title": "Tipo Credito"
+          },
+          "rubro_actividad": {
+            "type": "string",
+            "title": "Rubro Actividad"
+          },
+          "estado_climatico": {
+            "type": "string",
+            "title": "Estado Climatico"
+          },
+          "prob_clima_max": {
+            "type": "number",
+            "title": "Prob Clima Max"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "sk_sin_garantia": {
+            "type": "number",
+            "title": "Sk Sin Garantia"
+          },
+          "sk_gar_preferida": {
+            "type": "number",
+            "title": "Sk Gar Preferida"
+          },
+          "sk_gar_muy_rapida": {
+            "type": "number",
+            "title": "Sk Gar Muy Rapida"
+          },
+          "sk_gar_autoliquidable": {
+            "type": "number",
+            "title": "Sk Gar Autoliquidable"
+          },
+          "dias_atraso_actual": {
+            "type": "integer",
+            "title": "Dias Atraso Actual"
+          },
+          "categoria_actual": {
+            "type": "string",
+            "title": "Categoria Actual"
+          },
+          "tramo_probable": {
+            "type": "string",
+            "title": "Tramo Probable"
+          },
+          "dias_atraso_esperados": {
+            "type": "number",
+            "title": "Dias Atraso Esperados"
+          },
+          "categoria_esperada": {
+            "type": "string",
+            "title": "Categoria Esperada"
+          },
+          "prob_deterioro": {
+            "type": "number",
+            "title": "Prob Deterioro"
+          },
+          "afectado": {
+            "type": "boolean",
+            "title": "Afectado"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          },
+          "provision_requerida_esperada": {
+            "type": "number",
+            "title": "Provision Requerida Esperada"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          },
+          "prob_tramos": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Prob Tramos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meses",
+          "periodo_hasta",
+          "credito_id",
+          "cliente_id",
+          "nombre_cliente",
+          "asesor_id",
+          "agencia_id",
+          "ubigeo",
+          "departamento",
+          "provincia",
+          "distrito",
+          "tipo_credito",
+          "rubro_actividad",
+          "estado_climatico",
+          "prob_clima_max",
+          "saldo_capital",
+          "sk_sin_garantia",
+          "sk_gar_preferida",
+          "sk_gar_muy_rapida",
+          "sk_gar_autoliquidable",
+          "dias_atraso_actual",
+          "categoria_actual",
+          "tramo_probable",
+          "dias_atraso_esperados",
+          "categoria_esperada",
+          "prob_deterioro",
+          "afectado",
+          "provision_constituida",
+          "provision_requerida_esperada",
+          "gasto_provisiones_esperado",
+          "prob_tramos"
+        ],
+        "title": "CreditOut",
+        "description": "A credit over the window: today and what is expected at its end."
+      },
+      "CreditPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreditOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "clientes",
+          "gasto_provisiones_esperado"
+        ],
+        "title": "CreditPageOut"
+      },
       "DataResponse_CleaningPipelineOut_": {
         "properties": {
           "data": {
@@ -2474,6 +3725,18 @@
           "data"
         ],
         "title": "DataResponse[CleaningPipelineOut]"
+      },
+      "DataResponse_CreditPageOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreditPageOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[CreditPageOut]"
       },
       "DataResponse_DatasetDetailOut_": {
         "properties": {
@@ -2510,6 +3773,30 @@
           "data"
         ],
         "title": "DataResponse[DatasetVersionOut]"
+      },
+      "DataResponse_ForecastOptionsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ForecastOptionsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ForecastOptionsOut]"
+      },
+      "DataResponse_ForecastSummaryOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ForecastSummaryOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ForecastSummaryOut]"
       },
       "DataResponse_JobAcceptedOut_": {
         "properties": {
@@ -2618,6 +3905,32 @@
           "data"
         ],
         "title": "DataResponse[VersionPreviewOut]"
+      },
+      "DataResponse_ZoneDetailOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ZoneDetailOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ZoneDetailOut]"
+      },
+      "DataResponse_dict_str__Any__": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[dict[str, Any]]"
       },
       "DataResponse_dict_str__str__": {
         "properties": {
@@ -2778,6 +4091,22 @@
           "data"
         ],
         "title": "DataResponse[list[TrainingJobOut]]"
+      },
+      "DataResponse_list_ZoneOut__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneOut"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[ZoneOut]]"
       },
       "DatasetCreateIn": {
         "properties": {
@@ -3210,6 +4539,104 @@
           "dataset_id"
         ],
         "title": "ExtractionStartIn"
+      },
+      "ForecastOptionsOut": {
+        "properties": {
+          "data_until": {
+            "type": "string",
+            "title": "Data Until"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "max_months": {
+            "type": "integer",
+            "title": "Max Months"
+          },
+          "estados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Estados"
+          },
+          "departamentos": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Departamentos"
+          },
+          "agencias": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Agencias"
+          },
+          "asesores": {
+            "items": {
+              "$ref": "#/components/schemas/AdvisorOut"
+            },
+            "type": "array",
+            "title": "Asesores"
+          },
+          "rubros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rubros"
+          },
+          "tipos_credito": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tipos Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_until",
+          "generated_at",
+          "max_months",
+          "estados",
+          "departamentos",
+          "agencias",
+          "asesores",
+          "rubros",
+          "tipos_credito"
+        ],
+        "title": "ForecastOptionsOut"
+      },
+      "ForecastSummaryOut": {
+        "properties": {
+          "data_until": {
+            "type": "string",
+            "title": "Data Until"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "max_months": {
+            "type": "integer",
+            "title": "Max Months"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/WindowTotalsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_until",
+          "generated_at",
+          "max_months",
+          "totals"
+        ],
+        "title": "ForecastSummaryOut"
       },
       "JobAcceptedOut": {
         "properties": {
@@ -3963,6 +5390,247 @@
           "rows"
         ],
         "title": "VersionPreviewOut"
+      },
+      "WindowTotalsOut": {
+        "properties": {
+          "meses": {
+            "type": "integer",
+            "title": "Meses"
+          },
+          "periodo_desde": {
+            "type": "string",
+            "title": "Periodo Desde"
+          },
+          "periodo_hasta": {
+            "type": "string",
+            "title": "Periodo Hasta"
+          },
+          "zonas_por_estado": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Zonas Por Estado"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "clientes_afectados": {
+            "type": "integer",
+            "title": "Clientes Afectados"
+          },
+          "creditos": {
+            "type": "integer",
+            "title": "Creditos"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          },
+          "provision_requerida_esperada": {
+            "type": "number",
+            "title": "Provision Requerida Esperada"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          },
+          "gasto_por_estado": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Gasto Por Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meses",
+          "periodo_desde",
+          "periodo_hasta",
+          "zonas_por_estado",
+          "clientes",
+          "clientes_afectados",
+          "creditos",
+          "saldo_capital",
+          "provision_constituida",
+          "provision_requerida_esperada",
+          "gasto_provisiones_esperado",
+          "gasto_por_estado"
+        ],
+        "title": "WindowTotalsOut"
+      },
+      "ZoneDetailOut": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/ZoneOut"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneMonthOut"
+            },
+            "type": "array",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "months"
+        ],
+        "title": "ZoneDetailOut"
+      },
+      "ZoneMonthOut": {
+        "properties": {
+          "periodo": {
+            "type": "string",
+            "title": "Periodo"
+          },
+          "horizonte": {
+            "type": "integer",
+            "title": "Horizonte"
+          },
+          "probabilidad": {
+            "type": "number",
+            "title": "Probabilidad"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periodo",
+          "horizonte",
+          "probabilidad",
+          "estado"
+        ],
+        "title": "ZoneMonthOut"
+      },
+      "ZoneOut": {
+        "properties": {
+          "meses": {
+            "type": "integer",
+            "title": "Meses"
+          },
+          "data_until": {
+            "type": "string",
+            "title": "Data Until"
+          },
+          "periodo_desde": {
+            "type": "string",
+            "title": "Periodo Desde"
+          },
+          "periodo_hasta": {
+            "type": "string",
+            "title": "Periodo Hasta"
+          },
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "departamento": {
+            "type": "string",
+            "title": "Departamento"
+          },
+          "provincia": {
+            "type": "string",
+            "title": "Provincia"
+          },
+          "distrito": {
+            "type": "string",
+            "title": "Distrito"
+          },
+          "latitud": {
+            "type": "number",
+            "title": "Latitud"
+          },
+          "longitud": {
+            "type": "number",
+            "title": "Longitud"
+          },
+          "prob_max": {
+            "type": "number",
+            "title": "Prob Max"
+          },
+          "prob_alguna": {
+            "type": "number",
+            "title": "Prob Alguna"
+          },
+          "mes_pico": {
+            "type": "string",
+            "title": "Mes Pico"
+          },
+          "estado": {
+            "type": "string",
+            "title": "Estado"
+          },
+          "meses_alerta": {
+            "type": "integer",
+            "title": "Meses Alerta"
+          },
+          "clientes": {
+            "type": "integer",
+            "title": "Clientes"
+          },
+          "creditos": {
+            "type": "integer",
+            "title": "Creditos"
+          },
+          "clientes_afectados": {
+            "type": "integer",
+            "title": "Clientes Afectados"
+          },
+          "saldo_capital": {
+            "type": "number",
+            "title": "Saldo Capital"
+          },
+          "provision_constituida": {
+            "type": "number",
+            "title": "Provision Constituida"
+          },
+          "provision_requerida_esperada": {
+            "type": "number",
+            "title": "Provision Requerida Esperada"
+          },
+          "gasto_provisiones_esperado": {
+            "type": "number",
+            "title": "Gasto Provisiones Esperado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meses",
+          "data_until",
+          "periodo_desde",
+          "periodo_hasta",
+          "ubigeo",
+          "departamento",
+          "provincia",
+          "distrito",
+          "latitud",
+          "longitud",
+          "prob_max",
+          "prob_alguna",
+          "mes_pico",
+          "estado",
+          "meses_alerta",
+          "clientes",
+          "creditos",
+          "clientes_afectados",
+          "saldo_capital",
+          "provision_constituida",
+          "provision_requerida_esperada",
+          "gasto_provisiones_esperado"
+        ],
+        "title": "ZoneOut",
+        "description": "A district over the window: climate state, clients and expected provision expense."
       }
     }
   }

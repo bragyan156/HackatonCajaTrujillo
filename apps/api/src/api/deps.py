@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 from core.container import Container
 from core.modules.auth import Principal
 from core.modules.cleaning import CleaningService
+from core.modules.credit_risk import ProvisionForecastQueryService
 from core.modules.dataset import DatasetService, DatasetVersionService
 from core.modules.extraction import ExtractionService
 from core.modules.inference import InferenceService
@@ -65,3 +66,9 @@ def get_model_registry_service(
 
 def get_inference_service(container: Container = Depends(get_container)) -> InferenceService:
     return container.inference_service
+
+
+def get_credit_risk_service(
+    container: Container = Depends(get_container),
+) -> ProvisionForecastQueryService:
+    return container.credit_risk_service

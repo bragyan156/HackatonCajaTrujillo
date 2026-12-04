@@ -649,3 +649,59 @@ def default_candidates(
 
 def candidate_names() -> list[str]:
     return [c.info.name for c in default_candidates()]
+
+
+FORECAST_ML_MODELS: tuple[str, ...] = (
+    "catboost",
+    "lightgbm",
+    "xgboost",
+    "hist_gradient_boosting",
+    "logistic_regression",
+)
+
+
+def forecast_candidates(max_trials: int = 8, only: Sequence[str] | None = None) -> list[Any]:
+    """The five best nowcast families plus forecast baselines (no data of the target month).
+
+    ``only`` keeps just those ML families (the baselines always run).
+    """
+    families = [m for m in FORECAST_ML_MODELS if only is None or m in only]
+    if not families:
+        raise ValueError(f"ninguna familia válida en {only}; opciones: {FORECAST_ML_MODELS}")
+    candidates = default_candidates(max_trials=max_trials, only=families)
+    candidates += [
+        BaselineCandidate(
+            CandidateInfo(
+                "persistencia",
+                "Persistencia (¿hubo emergencia en el último mes conocido?)",
+                KIND_BASELINE,
+                "línea base",
+                "no aplica",
+            ),
+            "ult_emergencia",
+            probabilistic=True,
+        ),
+        BaselineCandidate(
+            CandidateInfo(
+                "climatologia",
+                "Climatología (tasa histórica del distrito)",
+                KIND_BASELINE,
+                "línea base",
+                "no aplica",
+            ),
+            "emerg_hist_tasa_conocida",
+            probabilistic=True,
+        ),
+        BaselineCandidate(
+            CandidateInfo(
+                "mismo_mes",
+                "Mismo mes (años con emergencia en ese mes)",
+                KIND_BASELINE,
+                "línea base",
+                "no aplica (umbral elegido en valid)",
+            ),
+            "emerg_mismo_mes_hist",
+            probabilistic=False,
+        ),
+    ]
+    return candidates

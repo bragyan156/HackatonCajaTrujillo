@@ -4,6 +4,10 @@ Compara los modelos que ganaron en los 9 papers de referencia
 ([papers-ml-riesgo.md](papers-ml-riesgo.md)), cuatro modelos propuestos y tres líneas base sin ML,
 sobre el dataset distrito × mes ([../raw-data/DATASET.md](../raw-data/DATASET.md)).
 
+> Para **pronosticar meses futuros** con probabilidad calibrada, ver
+> [pronostico-riesgo.md](pronostico-riesgo.md). Este documento describe el modelo que usa los
+> datos del propio mes.
+
 ## Cómo correrlo
 
 ```powershell
@@ -224,6 +228,62 @@ pero los valores **sobreestiman** mucho el riesgo: es el efecto esperado de
 `auto_class_weights=Balanced`. Sirve para ordenar y alertar con el umbral, no como probabilidad
 literal; si se necesita una probabilidad, hay que recalibrarla (Platt o isotónica) con datos que no
 se usaron para elegir el umbral.
+
+## Cómo se usa el modelo entrenado
+
+### Entrada: una fila con 52 números
+
+Cada consulta es **un distrito en un mes**, como una fila de una hoja de cálculo. El modelo recibe
+52 números en el orden de `features.json`; no recibe texto (ubigeo, nombres y periodo solo
+identifican la fila).
+
+| Grupo | N.º | Variables |
+|---|---|---|
+| Calendario | 3 | `mes`, `mes_sin`, `mes_cos` |
+| Lluvia (SENAMHI) | 7 | `lluvia_mm`, `lluvia_lag1_mm`, `lluvia_3m_mm`, `lluvia_clim_mm`, `lluvia_anom_mm`, `lluvia_ratio_clim`, `lluvia_anual_clim_mm` |
+| El Niño (ENFEN) | 5 | `icen`, `icen_lag1`, `icen_lag2`, `icen_3m`, `nino_costero` |
+| Historial del distrito (INDECI, meses anteriores) | 4 | `emerg_lag1`, `emerg_prev_12m`, `emerg_mismo_mes_hist`, `emerg_hist_tasa` |
+| Exposición y vulnerabilidad (CENEPRED) | 26 | población, viviendas, pobreza, desnutrición, salud, colegios, vías, agricultura, 7 de inundación y 8 de movimientos en masa |
+| Ubicación | 7 | `latitud`, `longitud`, `altitud_m`, `region_costa`, `region_sierra`, `region_selva_alta`, `region_selva_baja` |
+
+### Salida: un puntaje y una alerta
+
+- **Puntaje de riesgo** entre 0 y 1 (`model.predict_proba(x)[:, 1]`).
+- **Alerta = sí** cuando el puntaje es **0,770 o más** (`threshold` en `best_model.joblib`).
+
+```python
+import joblib
+b = joblib.load("data/experiments/2026-12-03/best_model.joblib")
+x = fila[b["features"]].to_numpy().reshape(1, -1)   # las 52 variables, en ese orden
+puntaje = b["model"].predict_proba(x)[0, 1]
+en_riesgo = puntaje >= b["threshold"]                 # 0,7695
+```
+
+Ejemplos reales de test: Chachapoyas, feb 2025 (83 mm, 4 emergencias en el año previo) → 0,914,
+alerta, y sí hubo emergencia. Balsas, jul 2025 (7 mm, estiaje) → 0,284, sin alerta, y no hubo.
+
+### Cuándo se dice que un distrito "está en riesgo"
+
+El umbral 0,770 es el que maximizó F1 en valid (2020-2022). En test (2023-2025) se comporta así:
+
+| Puntaje | Casos | Tuvieron emergencia | Parte de todas las emergencias |
+|---|---|---|---|
+| menos de 0,40 (bajo) | 35.147 | 3,1 % | 9,3 % |
+| 0,40 a 0,77 (medio) | 19.650 | 17,2 % | 29,3 % |
+| 0,77 o más (**alerta**) | 13.279 | 53,6 % | 61,5 % |
+
+Es decir, la alerta capta 6 de cada 10 emergencias, y 1 de cada 2 alertas termina en emergencia.
+Si se prefiere no perder emergencias, se baja el umbral: más avisos, más falsas alarmas. El puntaje
+no es una probabilidad literal (está inflado, ver Calibración).
+
+### Verificación independiente (2026-12-03)
+
+- `best_model.joblib` usa las mismas 52 variables, en el mismo orden que `features.json`.
+- Recalculadas con sklearn sobre todo test: ROC-AUC 0,8622, PR-AUC 0,5883, F1 0,5726, MCC 0,4795,
+  iguales a `results.csv`. Recargar el archivo da las mismas predicciones.
+- Sin fuga del objetivo: `emerg_lag1` es la emergencia del mes anterior en el 100 % de las filas, y
+  `emerg_prev_12m` es la suma de los 12 meses anteriores en el 100 %. La variable más correlacionada
+  con el objetivo llega a 0,34.
 
 ## Limitaciones
 

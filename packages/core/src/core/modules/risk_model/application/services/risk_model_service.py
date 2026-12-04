@@ -43,6 +43,13 @@ class ExperimentSettings:
     calibration_bins: int = 10
 
 
+@dataclass(frozen=True, slots=True)
+class ExperimentOutcome:
+    report: ExperimentReport
+    winner: FittedModelPort
+    data: ExperimentData
+
+
 def _quiet(_: str) -> None:
     return None
 
@@ -76,6 +83,10 @@ class RiskModelExperimentService:
         self._settings = settings or ExperimentSettings()
 
     def run(self, progress: Progress = _quiet) -> ExperimentReport:
+        return self.run_outcome(progress).report
+
+    def run_outcome(self, progress: Progress = _quiet) -> ExperimentOutcome:
+        """Like ``run`` but also returns the winning model and the data it was judged on."""
         if not self._candidates:
             raise NoCandidatesError()
         data = self._data.load(str(self._dataset_path))
@@ -138,7 +149,7 @@ class RiskModelExperimentService:
         }
         for path in self._writer.write(report, winner_model, extra):
             progress(f"Escrito: {path}")
-        return report
+        return ExperimentOutcome(report=report, winner=winner_model, data=data)
 
     @staticmethod
     def _score_valid(info: CandidateInfo, valid: DatasetSplit, outcome: FitOutcome) -> ModelResult:

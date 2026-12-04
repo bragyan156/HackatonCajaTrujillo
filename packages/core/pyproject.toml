@@ -28,6 +28,7 @@ dependencies = [
   "shap>=0.54.1",
   "elapid>=1.0.4",
   "pyarrow>=26.0.1",
+  "pandas>=2.2",
 ]
 
 [dependency-groups]

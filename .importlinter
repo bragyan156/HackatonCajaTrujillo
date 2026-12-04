@@ -57,6 +57,7 @@ containers =
     core.modules.raw_ingestion
     core.modules.risk_dataset
     core.modules.risk_model
+    core.modules.credit_risk
     core.modules.cleaning
     core.modules.model_registry
     core.modules.training

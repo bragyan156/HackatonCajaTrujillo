@@ -5,6 +5,7 @@ from core.container import Container
 from core.modules.auth.domain.entities import TokenClaims
 from core.modules.source.domain.entities import SourceType
 from core.shared.infrastructure.queue import InlineJobQueue
+from core.testing.credit_risk import InMemoryForecastReader, InMemoryModelReports
 from core.testing.flow import (
     FakeCipher,
     FakeCleaningEngine,
@@ -69,6 +70,8 @@ def build_test_container(
         model_artifacts=InMemoryModelArtifactStorage(),
         prediction_batch_repository=InMemoryPredictionBatchRepository(),
         predictor=FakePredictor(),
+        forecast_reader=InMemoryForecastReader(),
+        model_reports=InMemoryModelReports(),
     )
     parts.update(overrides)
     return Container(**parts)

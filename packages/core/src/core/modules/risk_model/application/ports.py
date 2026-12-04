@@ -10,6 +10,7 @@ from core.modules.risk_model.domain.entities import (
     ExperimentData,
     ExperimentReport,
     FeatureImportance,
+    ForecastTrainingSummary,
 )
 
 
@@ -69,3 +70,44 @@ class ExperimentWriterPort(Protocol):
     def write(
         self, report: ExperimentReport, best_model: FittedModelPort, extra: Mapping[str, object]
     ) -> list[str]: ...
+
+
+class ProbabilityMapPort(Protocol):
+    """Monotone map from a model score to a calibrated probability."""
+
+    def transform(self, scores: NDArray[np.float64]) -> NDArray[np.float64]: ...
+
+
+class CalibratorPort(Protocol):
+    def fit(self, scores: NDArray[np.float64], y: NDArray[np.int64]) -> ProbabilityMapPort: ...
+
+
+class ForecastModelPort(Protocol):
+    """A saved forecast model: calibrated probability plus its decision rule."""
+
+    horizon: int
+    name: str
+    features: tuple[str, ...]
+    alert_threshold: float
+    base_rate: float
+    data_until: str
+
+    def probability(self, x: NDArray[np.float64]) -> NDArray[np.float64]: ...
+
+
+class ForecastModelStorePort(Protocol):
+    def save(
+        self, summary: ForecastTrainingSummary, model: FittedModelPort, calibration: object
+    ) -> list[str]: ...
+
+    def load(self, horizon: int) -> ForecastModelPort: ...
+
+
+class ForecastFeaturesPort(Protocol):
+    """Feature rows of a target month, built only from data known ``horizon`` months before."""
+
+    def last_period(self) -> str: ...
+
+    def rows(
+        self, target_period: str, horizon: int, ubigeos: list[str] | None = None
+    ) -> tuple[list[dict[str, str]], NDArray[np.float64]]: ...

@@ -399,6 +399,7 @@ dependencies = [
     { name = "imbalanced-learn" },
     { name = "joblib" },
     { name = "lightgbm" },
+    { name = "pandas" },
     { name = "pandera", extra = ["polars"] },
     { name = "polars" },
     { name = "pyarrow" },
@@ -436,6 +437,7 @@ requires-dist = [
     { name = "imbalanced-learn", specifier = ">=0.14.2" },
     { name = "joblib", specifier = ">=1.6" },
     { name = "lightgbm", specifier = ">=4.7.0" },
+    { name = "pandas", specifier = ">=2.2" },
     { name = "pandera", extras = ["polars"], specifier = ">=0.36" },
     { name = "polars", specifier = ">=2.2" },
     { name = "pyarrow", specifier = ">=26.0.1" },
@@ -1734,6 +1736,7 @@ source = { editable = "apps/worker" }
 dependencies = [
     { name = "celery" },
     { name = "core" },
+    { name = "matplotlib" },
     { name = "redis" },
 ]
 
@@ -1749,6 +1752,7 @@ dev = [
 requires-dist = [
     { name = "celery", specifier = ">=5.7" },
     { name = "core", editable = "packages/core" },
+    { name = "matplotlib", specifier = ">=3.10" },
     { name = "redis", specifier = ">=8" },
 ]
 

@@ -127,3 +127,30 @@ class ExperimentReport:
     @property
     def winner(self) -> ModelResult:
         return self.result(self.selection.winner)
+
+
+@dataclass(frozen=True, slots=True)
+class ForecastTrainingSummary:
+    """How the forecast model of one horizon was chosen, calibrated and checked.
+
+    ``valid`` and ``test`` are the winner's experiment metrics (its raw score, so ranking metrics
+    are the honest ones). ``check`` evaluates the probability on the last test year, calibrated
+    only with the earlier test years; the saved model is then recalibrated on all test years.
+    """
+
+    horizon: int
+    model_name: str
+    model_label: str
+    data_until: str
+    trained_at: str
+    features: tuple[str, ...]
+    alert_threshold: float
+    base_rate: float
+    calibration_years: tuple[int, ...]
+    valid: MetricSet
+    test: MetricSet
+    check_year: int
+    check: MetricSet
+    check_calibration: tuple[CalibrationBin, ...]
+    ranking: tuple[str, ...]
+    experiment_dir: str
