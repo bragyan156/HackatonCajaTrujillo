@@ -26,7 +26,7 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | --- | --- | --- | --- | --- |
 | T1 | S3, S4, S5 | delegated (writer: parallel with T2; main tree) | done | Removed the 7 ML modules, the `/jobs` API, 4 worker processors, the web lab (9 features), happy-path e2e and the ML deps (polars, pandera, scikit-learn, joblib, zustand). Migration 0005 drops the ML tables and ran on the local DB. core unit 91, core integration 35, api 33, worker 5; web+api-client+e2e 11/11 tasks (web 34 tests). |
 | T2 | S1, S2 | delegated (writer: parallel with T1; worktree `../CajaTrujillo-worktrees/risk-model`, because both edit `container.py`, `main.py`, `deps.py`, `config.py`, web mocks and `schema.ts`) | done | 0797bf2, merged in bf7219a. RED: 3 collection errors, then 10/11 and 5/5 failures; GREEN: core risk 61, API risk 11, web monitor 6. |
-| T3 | S5, S6 | inline (parent) | in progress | merge T2 into the branch and regenerate `schema.ts`; independent verifier (Risk items 1 and 5: drop-table migration, dependency removal); remote apply after the user's OK; final checks |
+| T3 | S5, S6 | inline (parent) | blocked: remote apply of 0005 waits for the user's OK | merge T2 into the branch and regenerate `schema.ts`; independent verifier (Risk items 1 and 5: drop-table migration, dependency removal); remote apply after the user's OK; final checks |
 
 ## Log
 
@@ -58,3 +58,4 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
     - `apps/web/AGENTS.md` still listed Zustand.
   - Left as is, following the contract: every 422 from the model maps to `hazard_not_supported`.
   - Core unit tests: 155. Web tests: 42.
+- **L8** (2026-12-04, parent): a fresh run caught one API test that assumed the UTC date (`generated_at` starting with "2026-"). With the Lima reference day, the test clock's 2026-01-01T00:00Z is 2025-12-31, so the test now pins that date (380706f). Fresh checks: API 44, core unit 155, core integration 35, worker 5, web+api-client+e2e 11/11 tasks (`--force`), e2e 27/27. Pending: applying 0005 to the remote Supabase.
