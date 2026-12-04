@@ -6,10 +6,11 @@ JobHandler = Callable[[UUID, Mapping[str, Any]], Awaitable[None]]
 
 
 class InlineJobQueue:
-    """Runs jobs in-process. For tests and local dev only (``JOB_QUEUE_BACKEND=inline``).
+    """Runs jobs in-process (``JOB_QUEUE_BACKEND=inline``): no worker or Redis.
 
-    Handlers are registered per job type. Unhandled jobs are only recorded, so the job stays
-    ``queued``, which is what a worker-less environment looks like.
+    Handlers are registered per job type; ``build_container`` registers the real ones, so
+    the api runs each job inside the request that enqueues it. Unhandled jobs are only
+    recorded, so the job stays ``queued`` (what tests rely on).
     """
 
     def __init__(self) -> None:
