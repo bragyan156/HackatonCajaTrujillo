@@ -185,24 +185,53 @@ flowchart LR
 
 ## 11. Lo que el modelo predice y lo que calcula el sistema (KPIs del owner)
 
-### A. Salida del Modelo 2 (ML)
+### A. Salida del Modelo 2 (ML / Proyección de escenario)
 | Dato | Qué significa |
 |---|---|
-| `dias_atraso_proyectado` | Días de atraso que se proyecta alcanzará el crédito en el horizonte definido (ej. a 3 o 6 meses) por efecto combinado de su cartera y el choque climático. |
+| `dias_atraso_proyectado` | Días de atraso que se proyecta alcanzará el crédito en el horizonte configurable `H` (ej. 3 o 6 meses). En simulación sobre data sintética se estima como `max(0, dias_atraso_actual + 30 × H × f)`, donde `f` (`0..1`) combina la `criticidad_climatica` del distrito con la vulnerabilidad del cliente; con historial real lo predice el Modelo 2 ML. |
 | `prob_deterioro` | Probabilidad de que el crédito caiga en deterioro temprano (`> 8` o `> 30` días según horizonte). |
 
 ### B. Cálculo financiero determinístico (Tablas SBS — fuera del ML)
 Se calcula para **toda la cartera** y luego se filtra por clientes críticos o zonas críticas, siguiendo el marco normativo vigente:
-- **Resolución SBS N° 11356-2008:** tablas de clasificación por días de atraso según `tipo_credito_sbs` y las **4 tablas de tasas fijas de provisión** (Tabla 1 Sin garantía, Tabla 2 Preferida, Tabla 3 Muy rápida realización, Tabla 4 Autoliquidable), **sin provisión procíclica**.
+- **Resolución SBS N° 11356-2008:** tablas de clasificación por días de atraso según `tipo_credito_sbs` y las **4 tablas de tasas fijas de provisión**, **sin provisión procíclica**.
 - **Resolución SBS N° 02368-2023 (modificatoria):** define `Mediana Empresa` por ventas anuales `>= S/ 5 millones` (reclasificando por debajo a `Pequeña Empresa`) y habilita el uso de **información transaccional** (billeteras digitales/POS) para evaluar MYPE (respalda la evidencia digital Nivel 2).
 
-| Dato | Qué significa |
+#### Reglas exactas de clasificación por días de atraso (`clasificacion_cartera.png`)
+| Categoría | Corporativos, Gran y Mediana Empresa | Pequeña, Microempresa y Consumo | Hipotecarios para Vivienda |
+|---|---|---|---|
+| `normal` | Puntual y análisis financiero | `<= 8` días | `<= 30` días |
+| `cpp` | Hasta 60 días y análisis financiero | `9 – 30` días | `31 – 60` días |
+| `deficiente` | `61 – 120` días y análisis financiero | `31 – 60` días | `61 – 120` días |
+| `dudoso` | `121 – 365` días y análisis financiero | `61 – 120` días | `121 – 365` días |
+| `perdida` | `> 365` días y análisis financiero | `> 120` días | `> 365` días |
+
+#### Tasas fijas de provisión (`tabla_provisiones.png`, sin componente procíclico)
+- **Categoría `normal` (tasa fija sobre `saldo_capital`):** `0,70%` para Corporativos, Grandes Empresas e Hipotecarios; `1,00%` para Medianas, Pequeñas, Microempresas y Consumo (Revolvente y No Revolvente).
+- **Categoría mayor a `normal` (por tramo de garantía):**
+
+| Categoría | Tabla 1: Sin Garantías | Tabla 2: Preferidas* | Tabla 3: Muy Rápida Realización* | Tabla 4: Autoliquidables |
+|---|---|---|---|---|
+| `cpp` | `5,00%` | `2,50%` | `1,25%` | `1,00%` |
+| `deficiente` | `25,00%` | `12,50%` | `6,25%` | `1,00%` |
+| `dudoso` | `60,00%` | `30,00%` | `15,00%` | `1,00%` |
+| `perdida` | `100,00%` | `60,00%` | `30,00%` | `1,00%` |
+
+*\*Restricción normativa para Consumo:* Tabla 2 y Tabla 3 no aplican a Consumo general; en Consumo Revolvente solo aplica Tabla 2 si es **Pignoraticio**, y en Consumo No Revolvente solo aplica Tabla 3 si es **elegible por Planilla** (en otro caso pasan a Tabla 1).
+
+#### Tabla de salida esperada para Caja Trujillo (`logica_esperada_tablas.png`)
+| Columna de salida | Qué significa / Cálculo |
 |---|---|
-| `calificacion_proyectada` | Calificación interna proyectada (`normal`, `cpp`, `deficiente`, `dudoso`, `perdida`) obtenida al cruzar `dias_atraso_proyectado` con la tabla de `tipo_credito_sbs`. |
-| `provision_proyectada` | Provisión futura calculada aplicando la tabla fija SBS (sin procíclica) sobre cada tramo de garantía del `saldo_capital`. |
-| `gasto_provisiones_impacto` | **KPI financiero principal:** `provision_proyectada - provision_actual`. Es el gasto adicional que impacta los estados financieros. |
-| `nueva_mora_30d` | **KPI de morosidad:** `saldo_capital` de clientes hoy al día (`dias_atraso <= 30`) cuyo `dias_atraso_proyectado > 30`. |
-| `ranking_pareto_gasto` | Ordenamiento Pareto (80/20) de mayor a menor `gasto_provisiones_impacto` para priorizar intervenciones. |
+| `cliente_id` (o Nombre Cliente) | Identificador del cliente unificado. |
+| `calificacion_proyectada` (`Categorías de riesgo`) | Categoría futura obtenida de `dias_atraso_proyectado` + `tipo_credito_sbs`. |
+| `tipo_credito_sbs` (`Tipo de crédito`) | Tipología regulatoria SBS del crédito. |
+| `saldo_capital` (`SK`) | Saldo capital vigente al corte. |
+| `tipos_garantia_tramos` (`a, b, c, d`) | Prorrateo del `SK` entre los 4 tramos (`a + b + c + d = SK`). |
+| `dias_atraso_proyectado` (`Días de atraso`) | Días proyectados al horizonte `H`. |
+| `criticidad_climatica` (`Criticidad climática`) | Salida del Modelo 1 climático (ej. `Crítico`, `Alto`, `Moderado`, `Bajo`). |
+| `provision_proyectada` (`Provisión requerida`) | Suma de `saldo_asignado × tasa_fija_sbs` de los 4 tramos con la calificación proyectada. |
+| `provision_actual` (`Provisión`) | Provisión actual (`tasa_fija_actual × SK`). |
+| `gasto_provisiones_impacto` (`Gastos provisionales`) | **KPI financiero principal:** `provision_proyectada - provision_actual`. |
+| `nueva_mora_30d` / `ranking_pareto_gasto` | **KPIs adicionales:** `SK` de clientes hoy al día que pasan a `> 30` días proyectados, y ordenamiento Pareto (80/20) por `gasto_provisiones_impacto`. |
 
 ## 12. Lo que CAUCE genera en operación (salidas de gestión)
 
