@@ -6,7 +6,7 @@ import type { SeveridadEscenario } from '@/lib/api/types'
  * Saldo con atraso: saldo de créditos con al menos un día de atraso.
  * No equivale al importe de las cuotas vencidas ni a mora regulatoria.
  */
-export const EVOLUCION_CARTERA = [
+export let EVOLUCION_CARTERA = [
   { x: 'Jul', y: 103_200_000 },
   { x: 'Ago', y: 104_600_000 },
   { x: 'Sep', y: 104_100_000 },
@@ -15,13 +15,13 @@ export const EVOLUCION_CARTERA = [
   { x: 'Dic', y: 107_000_000 },
 ]
 
-export const SALDO_CON_ATRASO = 5_350_000
+export let SALDO_CON_ATRASO = 5_350_000
 
 /** Desgloses ficticios, consistentes con los totales de la zona.
  * La historia mensual se reparte por saldo de agencia. Es un supuesto de demo,
  * no una serie observada; la última agencia absorbe los redondeos.
  */
-const DESGLOSE: Record<string, { saldoConAtraso: number; expuestos: number }> = {
+let DESGLOSE: Record<string, { saldoConAtraso: number; expuestos: number }> = {
   'AG-004': { saldoConAtraso: 1_150_000, expuestos: 336 },
   'AG-007': { saldoConAtraso: 900_000, expuestos: 258 },
   'AG-001': { saldoConAtraso: 1_800_000, expuestos: 630 },
@@ -79,4 +79,11 @@ export function obtenerIndicadores(agenciaId: string, severidad: SeveridadEscena
     return { ...d, clientes }
   })
   return { ...base, saldoExpuesto: Math.round(base.saldoExpuesto * factor), distribucion }
+}
+
+/** Replaced by the API data after sign-in (see features/portfolio/cargar.ts). */
+export function establecerIndicadores(d: { evolucion: typeof EVOLUCION_CARTERA; saldoConAtraso: number; desglose: typeof DESGLOSE }) {
+  EVOLUCION_CARTERA = d.evolucion
+  SALDO_CON_ATRASO = d.saldoConAtraso
+  DESGLOSE = d.desglose
 }

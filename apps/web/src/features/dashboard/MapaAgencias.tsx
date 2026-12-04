@@ -38,6 +38,13 @@ export function MapaAgencias({
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return
       if (event.data?.type === 'cauce:mapa-listo') {
         listo.current = true
+        const ubicadas = agencias.filter((a) => a.latitud != null && a.longitud != null)
+        if (ubicadas.length) {
+          frame.current?.contentWindow?.postMessage(
+            { type: 'cauce:agencias', agencias: ubicadas.map((a) => ({ id: a.agenciaId, nombre: a.nombre, lat: a.latitud, lon: a.longitud, nivel: a.nivelRiesgo })) },
+            window.location.origin,
+          )
+        }
         if (valoresVisibles) frame.current?.contentWindow?.postMessage({ type: 'cauce:calor', valores: valoresVisibles }, window.location.origin)
         if (seleccionPendiente.current) {
           frame.current?.contentWindow?.postMessage({ type: 'cauce:seleccionar', id: seleccionPendiente.current }, window.location.origin)

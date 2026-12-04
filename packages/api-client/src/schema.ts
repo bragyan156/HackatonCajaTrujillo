@@ -345,16 +345,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portfolio/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workspace */
+        get: operations["getPortfolioWorkspace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolio/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Clients */
+        get: operations["listPortfolioClients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolio/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trend */
+        get: operations["getPortfolioTrend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portfolio/monitor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Monitor */
+        get: operations["getPortfolioMonitor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AdvisorOut */
-        AdvisorOut: {
-            /** Asesor Id */
-            asesor_id: string;
+        /** AgencyOut */
+        AgencyOut: {
             /** Agencia Id */
             agencia_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Departamento */
+            departamento: string;
+            /** Provincia */
+            provincia: string;
+            /** Ubigeo */
+            ubigeo: string;
+            /** Latitud */
+            latitud: number;
+            /** Longitud */
+            longitud: number;
+            /** Asesores */
+            asesores: number;
+            /** Clientes */
+            clientes: number;
+            /** Creditos */
+            creditos: number;
+            /** Saldo Capital */
+            saldo_capital: number;
+            /** Saldo Con Atraso */
+            saldo_con_atraso: number;
+            /** Clientes Por Nivel */
+            clientes_por_nivel: {
+                [key: string]: number;
+            };
+            /** Clientes Afectados */
+            clientes_afectados: number;
+            /** Provision Constituida */
+            provision_constituida: number;
+            /** Gasto Provisiones Esperado */
+            gasto_provisiones_esperado: number;
+        };
+        /** AgencyOutlookOut */
+        AgencyOutlookOut: {
+            /** Agencia Id */
+            agencia_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Ubigeo */
+            ubigeo: string;
+            /** Latitud */
+            latitud: number;
+            /** Longitud */
+            longitud: number;
+            /** Prob Max */
+            prob_max: number;
+            /** Mes Pico */
+            mes_pico: string;
+            /** Estado */
+            estado: string;
+            /** Distrito Pico */
+            distrito_pico: string;
+            /** Clientes */
+            clientes: number;
+            /** Clientes Expuestos */
+            clientes_expuestos: number;
+            /** Saldo Expuesto */
+            saldo_expuesto: number;
+            /**
+             * Confianza
+             * @enum {string}
+             */
+            confianza: "alta" | "media" | "baja";
+            /** Serie */
+            serie: components["schemas"]["MonthPointOut"][];
+        };
+        /** ClimateAlertOut */
+        ClimateAlertOut: {
+            /** Ubigeo */
+            ubigeo: string;
+            /** Distrito */
+            distrito: string;
+            /** Provincia */
+            provincia: string;
+            /** Agencia Id */
+            agencia_id: string;
+            /** Agencia */
+            agencia: string;
+            /** Estado */
+            estado: string;
+            /** Prob Max */
+            prob_max: number;
+            /** Mes Pico */
+            mes_pico: string;
+            /** Clientes */
+            clientes: number;
+            /** Saldo Capital */
+            saldo_capital: number;
         };
         /**
          * CreditOut
@@ -489,9 +644,17 @@ export interface components {
         DataResponse_MeOut_: {
             data: components["schemas"]["MeOut"];
         };
+        /** DataResponse[MonitorOut] */
+        DataResponse_MonitorOut_: {
+            data: components["schemas"]["MonitorOut"];
+        };
         /** DataResponse[UploadUrlOut] */
         DataResponse_UploadUrlOut_: {
             data: components["schemas"]["UploadUrlOut"];
+        };
+        /** DataResponse[WorkspaceOut] */
+        DataResponse_WorkspaceOut_: {
+            data: components["schemas"]["WorkspaceOut"];
         };
         /** DataResponse[ZoneDetailOut] */
         DataResponse_ZoneDetailOut_: {
@@ -515,6 +678,16 @@ export interface components {
         DataResponse_list_EvidenceOut__: {
             /** Data */
             data: components["schemas"]["EvidenceOut"][];
+        };
+        /** DataResponse[list[PortfolioClientOut]] */
+        DataResponse_list_PortfolioClientOut__: {
+            /** Data */
+            data: components["schemas"]["PortfolioClientOut"][];
+        };
+        /** DataResponse[list[TrendPointOut]] */
+        DataResponse_list_TrendPointOut__: {
+            /** Data */
+            data: components["schemas"]["TrendPointOut"][];
         };
         /** DataResponse[list[ZoneOut]] */
         DataResponse_list_ZoneOut__: {
@@ -765,7 +938,7 @@ export interface components {
             /** Agencias */
             agencias: string[];
             /** Asesores */
-            asesores: components["schemas"]["AdvisorOut"][];
+            asesores: components["schemas"]["api__modules__credit_risk__schemas__AdvisorOut"][];
             /** Rubros */
             rubros: string[];
             /** Tipos Credito */
@@ -800,6 +973,113 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "analyst" | "viewer";
+        };
+        /** MonitorOut */
+        MonitorOut: {
+            /** Meses */
+            meses: number;
+            /** Data Until */
+            data_until: string;
+            /** Periodo Desde */
+            periodo_desde: string;
+            /** Periodo Hasta */
+            periodo_hasta: string;
+            /** Agencies */
+            agencies: components["schemas"]["AgencyOutlookOut"][];
+            /** Alerts */
+            alerts: components["schemas"]["ClimateAlertOut"][];
+        };
+        /** MonthPointOut */
+        MonthPointOut: {
+            /** Periodo */
+            periodo: string;
+            /** Probabilidad */
+            probabilidad: number;
+        };
+        /**
+         * PortfolioClientOut
+         * @description A client and the arrears model's forecast for the next 3 months.
+         */
+        PortfolioClientOut: {
+            /** Cliente Id */
+            cliente_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Rubro */
+            rubro: string;
+            /** Tipo Persona */
+            tipo_persona: string;
+            /** Tipo Local */
+            tipo_local: string;
+            /** Agencia Id */
+            agencia_id: string;
+            /** Asesor Id */
+            asesor_id: string;
+            /** Ubigeo */
+            ubigeo: string;
+            /** Departamento */
+            departamento: string;
+            /** Provincia */
+            provincia: string;
+            /** Distrito */
+            distrito: string;
+            /** Latitud */
+            latitud: number;
+            /** Longitud */
+            longitud: number;
+            /** Creditos */
+            creditos: number;
+            /** Tipo Credito */
+            tipo_credito: string;
+            /** Saldo Capital */
+            saldo_capital: number;
+            /** Cuota Mensual */
+            cuota_mensual: number;
+            /** Dias Atraso */
+            dias_atraso: number;
+            /** Categoria */
+            categoria: string;
+            /** Categoria Esperada */
+            categoria_esperada: string;
+            /** Dias Atraso Esperados */
+            dias_atraso_esperados: number;
+            /** Prob Deterioro */
+            prob_deterioro: number;
+            /**
+             * Nivel Riesgo
+             * @enum {string}
+             */
+            nivel_riesgo: "critico" | "vulnerable" | "expuesto" | "bajo";
+            /** Estado Climatico */
+            estado_climatico: string;
+            /** Prob Clima */
+            prob_clima: number;
+            /** Afectado */
+            afectado: boolean;
+            /** Provision Constituida */
+            provision_constituida: number;
+            /** Provision Requerida Esperada */
+            provision_requerida_esperada: number;
+            /** Gasto Provisiones Esperado */
+            gasto_provisiones_esperado: number;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /**
+             * Perfil
+             * @enum {string}
+             */
+            perfil: "jefe" | "asesor";
+            /** Nombre */
+            nombre: string;
+            /** Cargo */
+            cargo: string;
+            /** Ambito */
+            ambito: string;
+            /** Asesor Id */
+            asesor_id: string | null;
+            /** Agencia Id */
+            agencia_id: string | null;
         };
         /** RiskForecastOut */
         RiskForecastOut: {
@@ -836,6 +1116,19 @@ export interface components {
             date: string;
             /** Probability */
             probability: number;
+        };
+        /** TrendPointOut */
+        TrendPointOut: {
+            /** Periodo */
+            periodo: string;
+            /** Creditos */
+            creditos: number;
+            /** Saldo Capital */
+            saldo_capital: number;
+            /** Saldo Con Atraso */
+            saldo_con_atraso: number;
+            /** Provision Constituida */
+            provision_constituida: number;
         };
         /** UploadUrlOut */
         UploadUrlOut: {
@@ -876,6 +1169,20 @@ export interface components {
             gasto_por_estado: {
                 [key: string]: number;
             };
+        };
+        /** WorkspaceOut */
+        WorkspaceOut: {
+            /** Data Until */
+            data_until: string;
+            /** Generated At */
+            generated_at: string;
+            /** Zone Name */
+            zone_name: string;
+            profile: components["schemas"]["ProfileOut"];
+            /** Agencies */
+            agencies: components["schemas"]["AgencyOut"][];
+            /** Advisors */
+            advisors: components["schemas"]["api__modules__portfolio__schemas__AdvisorOut"][];
         };
         /** ZoneDetailOut */
         ZoneDetailOut: {
@@ -941,6 +1248,36 @@ export interface components {
             provision_constituida: number;
             /** Provision Requerida Esperada */
             provision_requerida_esperada: number;
+            /** Gasto Provisiones Esperado */
+            gasto_provisiones_esperado: number;
+        };
+        /** AdvisorOut */
+        api__modules__credit_risk__schemas__AdvisorOut: {
+            /** Asesor Id */
+            asesor_id: string;
+            /** Agencia Id */
+            agencia_id: string;
+        };
+        /** AdvisorOut */
+        api__modules__portfolio__schemas__AdvisorOut: {
+            /** Asesor Id */
+            asesor_id: string;
+            /** Nombre */
+            nombre: string;
+            /** Agencia Id */
+            agencia_id: string;
+            /** Agencia */
+            agencia: string;
+            /** Clientes */
+            clientes: number;
+            /** Saldo Capital */
+            saldo_capital: number;
+            /** Clientes Por Nivel */
+            clientes_por_nivel: {
+                [key: string]: number;
+            };
+            /** Clientes Afectados */
+            clientes_afectados: number;
             /** Gasto Provisiones Esperado */
             gasto_provisiones_esperado: number;
         };
@@ -2216,6 +2553,271 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataResponse_dict_str__Any__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPortfolioWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_WorkspaceOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listPortfolioClients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_PortfolioClientOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPortfolioTrend: {
+        parameters: {
+            query?: {
+                agencia_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_TrendPointOut__"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getPortfolioMonitor: {
+        parameters: {
+            query?: {
+                /** @description ventana: los próximos N meses */
+                meses?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_MonitorOut_"];
                 };
             };
             /** @description Missing or invalid access token */

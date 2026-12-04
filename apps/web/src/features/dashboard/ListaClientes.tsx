@@ -60,7 +60,7 @@ export function ListaClientes({ clientes }: { clientes: ClienteCartera[] }) {
                 <span className="text-gris">
                   {c.diasAtraso > 0
                     ? `${c.diasAtraso} días de atraso`
-                    : `vence en ${c.diasAlVencimiento} días`}
+                    : c.diasAlVencimiento < 0 ? 'al día' : `vence en ${c.diasAlVencimiento} días`}
                 </span>
               </p>
             </div>

@@ -11,6 +11,7 @@ from api.error_handlers import register_exception_handlers
 from api.middleware import AuthMiddleware, RateLimitMiddleware, RequestLoggingMiddleware
 from api.modules.credit_risk.router import router as credit_risk_router
 from api.modules.evidence.router import router as evidence_router
+from api.modules.portfolio.router import router as portfolio_router
 from api.modules.risk.router import register_risk_error_handlers
 from api.modules.risk.router import router as risk_router
 from api.modules.user.router import router as user_router
@@ -66,6 +67,7 @@ def create_app(container: Container | None = None) -> FastAPI:
     v1.include_router(evidence_router)
     v1.include_router(risk_router)
     v1.include_router(credit_risk_router)
+    v1.include_router(portfolio_router)
     app.include_router(v1)
     return app
 

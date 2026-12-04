@@ -37,9 +37,11 @@ export function DetalleExpediente({ cliente, compacto = false }: { cliente: Clie
   const [params] = useSearchParams()
   const [tab, setTab] = useState(() => params.get('tab') === 'gestion' ? 'gestion' : 'negocio')
   const situacion = cliente.diasAtraso > 0 ? 'En atraso' : 'Al día'
-  const vencimiento = cliente.diasAlVencimiento === 0
-    ? 'Hoy'
-    : `En ${cliente.diasAlVencimiento} ${cliente.diasAlVencimiento === 1 ? 'día' : 'días'}`
+  const vencimiento = cliente.diasAlVencimiento < 0
+    ? `Categoría SBS ${cliente.categoria ?? ''}`.trim()
+    : cliente.diasAlVencimiento === 0
+      ? 'Hoy'
+      : `En ${cliente.diasAlVencimiento} ${cliente.diasAlVencimiento === 1 ? 'día' : 'días'}`
 
   return (
     <div>
@@ -104,13 +106,22 @@ export function DetalleExpediente({ cliente, compacto = false }: { cliente: Clie
              <p className="mt-5 text-meta text-gris">Esta muestra no incluye cronogramas ni movimientos de pago.</p>
            </Seccion>
            <ResumenEvidencia clientCode={cliente.clienteId} titulo="Evidencia confirmada" descripcion="Cifras extraídas de los documentos que confirmó el asesor." acciones={<Link to={`/cartera?cliente=${cliente.clienteId}&tab=gestion&seccion=evidencias`} className="inline-flex items-center gap-2 text-dato text-tinta-2 hover:text-white">Ver evidencias en Gestión<ArrowUpRightIcon size={16} aria-hidden /></Link>} />
-           </> : <Seccion titulo="Factores del escenario">
+           </> : <Seccion titulo={cliente.estadoClimatico ? 'Pronóstico del modelo' : 'Factores del escenario'}>
             <dl className="space-y-5">{[
-              ['Exposición directa', cliente.exposicionDirecta ? 'Sí' : 'No'],
-              ['Exposición logística', cliente.exposicionLogistica ? 'Sí' : 'No'],
-              ['Caída de ingresos estimada', formatearPorcentaje(cliente.caidaIngresosEstimada)],
-              ['Probabilidad ilustrativa de atraso', formatearPorcentaje(cliente.probAtraso30)],
-              ['Pérdida potencial proxy', formatearSoles(cliente.perdidaProxy)],
+              ...(cliente.estadoClimatico ? [
+                ['Rubro', cliente.rubro ?? ''],
+                ['Estado climático del distrito', cliente.estadoClimatico],
+                ['Probabilidad de emergencia por lluvias', formatearPorcentaje(cliente.caidaIngresosEstimada)],
+                ['Categoría SBS actual → esperada', `${cliente.categoria} → ${cliente.categoriaEsperada}`],
+                ['Probabilidad de deterioro (3 meses)', formatearPorcentaje(cliente.probAtraso30)],
+                ['Gasto esperado en provisiones', formatearSoles(cliente.perdidaProxy)],
+              ] : [
+                ['Exposición directa', cliente.exposicionDirecta ? 'Sí' : 'No'],
+                ['Exposición logística', cliente.exposicionLogistica ? 'Sí' : 'No'],
+                ['Caída de ingresos estimada', formatearPorcentaje(cliente.caidaIngresosEstimada)],
+                ['Probabilidad ilustrativa de atraso', formatearPorcentaje(cliente.probAtraso30)],
+                ['Pérdida potencial proxy', formatearSoles(cliente.perdidaProxy)],
+              ]),
             ].map(([etiqueta, valor]) => <div key={etiqueta} className="flex justify-between gap-4 border-b border-divisor pb-4 text-dato"><dt className="text-tinta-2">{etiqueta}</dt><dd className="cifra text-white">{valor}</dd></div>)}</dl>
            </Seccion>}
           </Pestanas>

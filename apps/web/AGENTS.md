@@ -24,9 +24,11 @@ src/
   components/ shared CAUCE presentational components (Boton, Seccion, Estados, ...)
   styles/     tokens.css (Tailwind 4 `@theme`, dark only)
   features/<module>/{api,hooks,components,schemas,types.ts}
-              modules: auth, evidence (photos + OCR, reference). Names mirror packages/core and apps/api.
-              The web shows only the CAUCE screens: ML models run outside the platform.
-               El monitor consulta el pronóstico de la API; la cartera y las cifras de reportes todavía usan `lib/mock`. El simulador ya no tiene pantalla propia.
+              modules: auth, evidence (photos + OCR, reference), credit_risk (provision forecast). Names mirror
+              packages/core and apps/api. The web shows only the CAUCE screens.
+               El monitor consulta `/risk/forecast`; Reportes muestra el pronóstico de provisiones de `/credit-risk`
+               (sección `PronosticoProvisiones`). La cartera y el resto de cifras de reportes todavía usan `lib/mock`.
+               El simulador ya no tiene pantalla propia.
   lib/        api-client.ts (typed client + Supabase token), supabase.ts, env.ts
   providers/  QueryClient and Auth/session providers
   mocks/      MSW handlers + in-memory db for Contract C1 (used by tests)

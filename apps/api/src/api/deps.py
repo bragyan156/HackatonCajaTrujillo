@@ -6,6 +6,7 @@ from core.container import Container
 from core.modules.auth import Principal
 from core.modules.credit_risk import ProvisionForecastQueryService
 from core.modules.evidence import EvidenceService
+from core.modules.portfolio import PortfolioQueryService
 from core.modules.risk import RiskService
 from core.shared.domain.errors import UnauthorizedError
 
@@ -34,3 +35,7 @@ def get_credit_risk_service(
     container: Container = Depends(get_container),
 ) -> ProvisionForecastQueryService:
     return container.credit_risk_service
+
+
+def get_portfolio_service(container: Container = Depends(get_container)) -> PortfolioQueryService:
+    return container.portfolio_query_service

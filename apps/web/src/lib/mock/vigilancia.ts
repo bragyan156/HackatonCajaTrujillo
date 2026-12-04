@@ -1,5 +1,5 @@
 /** Escenarios ficticios de vigilancia. No son avisos oficiales descargados. */
-export const VIGILANCIA = [
+export let VIGILANCIA = [
   { id: 'VIG-01', titulo: 'Lluvias intensas en el valle de Moche', zona: 'Laredo · Moche · Trujillo', tipo: 'clima', nivel: 'critico' as const, fecha: '2026-12-01', escenario: 'esc-2026-fuerte', detalle: 'Preparar contacto a negocios con exposición directa y baja capacidad de continuidad. Validar afectación con el cliente antes de registrar una intervención.' },
   { id: 'VIG-02', titulo: 'Desborde en el corredor de Virú', zona: 'Virú · La Libertad', tipo: 'clima', nivel: 'critico' as const, fecha: '2026-12-01', escenario: 'esc-2026-fuerte', detalle: 'Escenario de desborde para revisar negocios agrícolas y comerciales próximos al corredor. La ubicación no prueba daño individual.' },
   { id: 'VIG-03', titulo: 'Lluvias estacionales en Lambayeque', zona: 'Chiclayo Norte', tipo: 'clima', nivel: 'expuesto' as const, fecha: '2026-11-30', escenario: 'esc-2026-moderado', detalle: 'Revisar continuidad operativa, existencias y dependencia de proveedores. Reevaluar cuando exista nueva información.' },
@@ -13,3 +13,8 @@ export const FUENTES = [
   { nombre: 'SIGRID', uso: 'Capas de amenaza', url: 'https://sigrid.cenepred.gob.pe/sigridv3/' },
   { nombre: 'INDECI', uso: 'Emergencias reportadas', url: 'https://www.gob.pe/indeci' },
 ]
+
+/** Replaced by the model's alerts after sign-in (see features/portfolio/cargar.ts). */
+export function establecerVigilancia(alertas: typeof VIGILANCIA) {
+  VIGILANCIA = alertas
+}

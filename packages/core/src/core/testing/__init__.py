@@ -20,8 +20,15 @@ from core.testing.memory import (
     InMemoryUserRoleRepository,
     SequentialIds,
 )
+from core.testing.portfolio import (
+    SAMPLE_CONFIG,
+    InMemoryPortfolioReader,
+    sample_client,
+    sample_portfolio_data,
+)
 
 __all__ = [
+    "SAMPLE_CONFIG",
     "SAMPLE_DATA_UNTIL",
     "SAMPLE_EXTRACTION",
     "FakeImageDataExtractor",
@@ -32,8 +39,11 @@ __all__ = [
     "InMemoryJobRepository",
     "InMemoryModelReports",
     "InMemoryObjectStorage",
+    "InMemoryPortfolioReader",
     "InMemoryUserRoleRepository",
     "SequentialIds",
     "build_test_container",
+    "sample_client",
     "sample_forecast_run",
+    "sample_portfolio_data",
 ]

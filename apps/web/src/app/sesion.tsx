@@ -4,6 +4,8 @@ import { Boton } from '@/components/Boton'
 import { Cargando, Vacio } from '@/components/Estados'
 import { useAuth } from '@/features/auth/hooks/auth-context'
 import { useMe } from '@/features/auth/hooks/use-me'
+import { cargarPortafolio } from '@/features/portfolio/cargar'
+import { usePortfolioData } from '@/features/portfolio/hooks/use-portfolio'
 import type { Me } from '@/features/auth/api/me-api'
 import type { Escenario, Perfil } from '@/lib/api/types'
 import { ESCENARIOS } from '@/lib/mock/escenarios'
@@ -36,18 +38,22 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const me = useMe()
   const { signOut } = useAuth()
   const usuario = me.data
+  // Synthetic portfolio + model forecast from the API. If it is unavailable the screens keep
+  // the bundled sample data (tests run that way).
+  const portafolio = usePortfolioData(Boolean(usuario))
+  const perfilApi = useMemo(() => (portafolio.data ? cargarPortafolio(portafolio.data) : null), [portafolio.data])
 
   const valor = useMemo<SesionValor | null>(() => {
     if (!usuario) return null
     return {
-      perfil: perfilDe(usuario.role),
+      perfil: perfilApi ?? perfilDe(usuario.role),
       email: usuario.email ?? '',
       rol: usuario.role,
       // Fail closed: only roles known to write get write actions.
       soloLectura: usuario.role !== 'admin' && usuario.role !== 'analyst',
       escenario: ESCENARIO_INICIAL,
     }
-  }, [usuario])
+  }, [usuario, perfilApi])
 
   if (me.isError) {
     return (
@@ -67,6 +73,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     )
   }
   if (!valor) return <Cargando etiqueta="Cargando tu perfil" />
+  if (portafolio.isPending) return <Cargando etiqueta="Cargando la cartera" />
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>
 }
 

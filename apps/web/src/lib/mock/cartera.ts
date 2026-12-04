@@ -1,7 +1,7 @@
 import type { ClienteCartera } from '@/lib/api/types'
 
 /** Cartera sintetica de demostracion. Ninguna persona es real. */
-export const CARTERA: ClienteCartera[] = [
+export let CARTERA: ClienteCartera[] = [
   {
     clienteId: 'CL-004821',
     negocio: 'Bodega Santa Rosa',
@@ -173,14 +173,14 @@ export const CARTERA: ClienteCartera[] = [
 ]
 
 /** Distribucion agregada de la cartera bajo el escenario activo. */
-export const DISTRIBUCION = [
+export let DISTRIBUCION = [
   { nivel: 'critico' as const, clientes: 312, saldo: 8_940_000 },
   { nivel: 'vulnerable' as const, clientes: 768, saldo: 14_210_000 },
   { nivel: 'expuesto' as const, clientes: 1946, saldo: 22_480_000 },
   { nivel: 'bajo' as const, clientes: 6974, saldo: 61_370_000 },
 ]
 
-export const RESUMEN = {
+export let RESUMEN = {
   saldoExpuesto: 23_150_000,
   carteraTotal: 107_000_000,
   creditos: 10_000,
@@ -188,4 +188,11 @@ export const RESUMEN = {
   perdidaProxy: 2_890_000,
   capacidadSemanal: 240,
   contactadosSemana: 86,
+}
+
+/** Replaced by the API data after sign-in (see features/portfolio/cargar.ts). */
+export function establecerCartera(d: { cartera: ClienteCartera[]; distribucion: typeof DISTRIBUCION; resumen: typeof RESUMEN }) {
+  CARTERA = d.cartera
+  DISTRIBUCION = d.distribucion
+  RESUMEN = d.resumen
 }

@@ -5,7 +5,7 @@ export function Avatar({ src, nombre, tamano = 44 }: { src: string; nombre: stri
   const [fallido, setFallido] = useState<string | null>(null)
   const estilo = { width: tamano, height: tamano }
 
-  if (fallido === src) {
+  if (!src || fallido === src) {
     return (
       <span aria-hidden className="inline-flex shrink-0 items-center justify-center rounded-xl bg-papel font-titulo text-dato font-semibold text-fondo" style={estilo}>
         {nombre.trim().split(/\s+/).map((parte) => parte[0]).slice(0, 2).join('')}

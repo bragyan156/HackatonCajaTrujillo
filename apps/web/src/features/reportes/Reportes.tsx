@@ -6,6 +6,7 @@ import { Cifra } from '@/components/Cifra'
 import { Boton } from '@/components/Boton'
 import { GraficoArea } from '@/components/GraficoArea'
 import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
+import { PronosticoProvisiones } from '@/features/credit_risk/components/PronosticoProvisiones'
 import { ResumenEvidencia } from '@/features/evidence/components/ResumenEvidencia'
 import { useSesion } from '@/app/sesion'
 import { casoDe, ESTADOS } from '@/lib/gestion'
@@ -59,6 +60,7 @@ export function Reportes() {
       />
       {mensaje ? <p role="status" className="-mt-6 mb-8 text-dato text-bajo">{mensaje}</p> : null}
       <div className="mb-10 grid gap-8 rounded-superficie border border-divisor bg-superficie p-6 sm:grid-cols-2 xl:grid-cols-4"><Cifra etiqueta="Saldo de cartera" valor={formatearSoles(saldo)} /><Cifra etiqueta="Clientes con gestión registrada" valor={atendidos} /><Cifra etiqueta="Gestiones cerradas" valor={cerrados} /><Cifra etiqueta="Pérdida potencial proxy" valor={formatearSoles(perdida)} /></div>
+      <PronosticoProvisiones />
       <Seccion titulo="Atención por agencia">
         <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-dato"><caption className="sr-only">Atención por agencia</caption><thead className="border-b border-divisor text-meta text-gris"><tr>{['Agencia', 'Clientes', 'Con actividad registrada', 'Cobertura', 'Saldo'].map((h) => <th key={h} className="px-4 py-4 font-medium">{h}</th>)}</tr></thead><tbody>{agencias.map((a) => { const grupo = cartera.filter((c) => c.agencia === a); const hechos = grupo.filter((c) => casoDe(casos, c.clienteId).historial.length > 0).length; return <tr key={a} className="border-b border-divisor"><td className="px-4 py-5 text-white">{a}</td><td className="cifra px-4 py-5">{grupo.length}</td><td className="cifra px-4 py-5">{hechos}</td><td className="cifra px-4 py-5">{formatearPorcentaje(hechos / grupo.length)}</td><td className="cifra px-4 py-5">{formatearSoles(grupo.reduce((s, c) => s + c.saldoCapital, 0))}</td></tr> })}</tbody></table></div>
       </Seccion>
