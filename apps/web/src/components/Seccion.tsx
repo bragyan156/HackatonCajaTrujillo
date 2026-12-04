@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 export function Encabezado({
   etiqueta,
@@ -42,11 +42,12 @@ export function Seccion({
   acciones?: ReactNode
   children: ReactNode
 }) {
+  const idTitulo = useId()
   return (
-    <section className="border-t border-divisor pt-6 pb-10">
+    <section aria-labelledby={idTitulo} className="border-t border-divisor pt-6 pb-10">
       <div className="flex flex-wrap items-baseline justify-between gap-4 pb-6">
         <div>
-          <h2 className="text-subtitulo text-tinta">{titulo}</h2>
+          <h2 id={idTitulo} className="text-subtitulo text-tinta">{titulo}</h2>
           {descripcion ? <p className="mt-1.5 text-dato text-gris">{descripcion}</p> : null}
         </div>
         {acciones}

@@ -59,11 +59,9 @@ export function ResumenEvidencia({ clientCode, titulo, descripcion, acciones, de
 }) {
   const resumen = useEvidenceSummary(clientCode)
   return (
-    <div role="region" aria-label={titulo}>
-      <Seccion titulo={titulo} descripcion={descripcion} acciones={acciones}>
-        {resumen.isError ? <p role="alert" className="text-dato text-critico">No pudimos cargar el resumen de evidencia.</p> : null}
-        {resumen.data ? <CifrasEvidencia summary={resumen.data} detalle={detalle} /> : resumen.isError ? null : <p className="text-dato text-gris">Cargando resumen…</p>}
-      </Seccion>
-    </div>
+    <Seccion titulo={titulo} descripcion={descripcion} acciones={acciones}>
+      {resumen.isError ? <p role="alert" className="text-dato text-critico">No pudimos cargar el resumen de evidencia.</p> : null}
+      {resumen.data ? <CifrasEvidencia summary={resumen.data} detalle={detalle} /> : resumen.isError ? null : <p className="text-dato text-gris">Cargando resumen…</p>}
+    </Seccion>
   )
 }
