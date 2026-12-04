@@ -1,0 +1,7 @@
+[
+  { "id": "AG-004", "nombre": "Virú", "lat": -8.415, "lon": -78.752, "color": "#F5220F" },
+  { "id": "AG-007", "nombre": "Chepén", "lat": -7.228, "lon": -79.426, "color": "#F5220F" },
+  { "id": "AG-001", "nombre": "Trujillo Centro", "lat": -8.112, "lon": -79.029, "color": "#FF8A1F" },
+  { "id": "AG-012", "nombre": "Chiclayo Norte", "lat": -6.762, "lon": -79.838, "color": "#FF8A1F" },
+  { "id": "AG-003", "nombre": "La Esperanza", "lat": -8.077, "lon": -79.052, "color": "#F5C400" }
+]

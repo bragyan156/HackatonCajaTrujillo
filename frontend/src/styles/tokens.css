@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/manrope';
+
+/* Tokens de CAUCE.
+   Paleta extraida del CSS de cajathon.cajatrujillo.com.pe (tema oscuro).
+   Cambiar un valor aqui lo cambia en toda la aplicacion. */
+@theme {
+  /* Marca */
+  --color-rojo: #f5220f;
+  --color-rojo-hondo: #b8180b;
+
+  /* Superficies */
+  --color-fondo: #000000;
+  --color-superficie: #161616;
+  --color-superficie-alta: #1c1c1c;
+  --color-hover: #2e2e2e;
+  --color-papel: #f2f0ea;
+
+  /* Texto */
+  --color-tinta: #f2f2f2;
+  --color-tinta-2: #bdbdbd;
+  --color-gris: #b0b0b0;
+
+  /* Lineas */
+  --color-divisor: #3a3a3a;
+  --color-divisor-alto: #525252;
+
+  /* Semaforo: el rojo claro mantiene contraste en textos pequeños. */
+  --color-bajo: #2fbf71;
+  --color-expuesto: #f5c400;
+  --color-vulnerable: #ff8a1f;
+  --color-critico: #ff6254;
+
+  /* Tipografia */
+  --font-titulo: 'Manrope Variable', system-ui, sans-serif;
+  --font-interfaz: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, monospace;
+
+  --text-display: 2.25rem; /* 36 */
+  --text-display--line-height: 1.15;
+  --text-titulo: 1.75rem; /* 28 */
+  --text-titulo--line-height: 1.2;
+  --text-seccion: 1.5rem; /* 24 */
+  --text-seccion--line-height: 1.25;
+  --text-subtitulo: 1.25rem; /* 20 */
+  --text-subtitulo--line-height: 1.2;
+  --text-cuerpo: 1rem; /* 16 */
+  --text-cuerpo--line-height: 1.5;
+  --text-dato: 0.875rem; /* 14 */
+  --text-dato--line-height: 1.45;
+  --text-meta: 0.75rem; /* 12 */
+  --text-meta--line-height: 1.4;
+
+  /* Medidas de layout */
+  --spacing-sidebar: 15rem; /* 240 */
+  --spacing-header: 4.25rem; /* 68 */
+  --spacing-fila: 3.5rem; /* 56 */
+
+  --radius-control: 8px;
+  --radius-superficie: 12px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-interfaz);
+    font-size: var(--text-cuerpo);
+    line-height: var(--text-cuerpo--line-height);
+    background-color: var(--color-fondo);
+    color: var(--color-tinta);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .cifra,
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-rojo);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-rojo);
+    color: #fff;
+  }
+}
+
+/* Etiquetas de interfaz, sin estilo de la web del evento. */
+@utility etiqueta {
+  font-family: var(--font-interfaz);
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* Cifras tabulares, con la tipografia de la primera guia. */
+@utility numero {
+  font-family: var(--font-interfaz);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+@utility area-segura-inferior {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility campo {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-divisor-alto);
+  border-radius: var(--radius-control);
+  background: var(--color-superficie);
+  padding: 10px 12px;
+  color: var(--color-tinta);
+  font-family: var(--font-interfaz);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@keyframes selector-entrada {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.selector-opciones {
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: selector-entrada 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selector-opciones { animation: none; }
+}
+
+@keyframes panel-entrada {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.panel-deslizante[open] {
+  animation: panel-entrada 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.campana-alerta {
+  display: inline-flex;
+  transform-origin: 50% 12%;
+  animation: campana-aviso 2.4s ease-in-out infinite;
+}
+
+@keyframes campana-aviso {
+  0%, 72%, 100% { transform: rotate(0); }
+  76% { transform: rotate(12deg); }
+  80% { transform: rotate(-10deg); }
+  84% { transform: rotate(7deg); }
+  88% { transform: rotate(-5deg); }
+  92% { transform: rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-deslizante[open] { animation: none; }
+  .campana-alerta { animation: none; }
+}
