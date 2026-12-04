@@ -886,6 +886,241 @@
           }
         }
       }
+    },
+    "/api/v1/risk/forecast": {
+      "get": {
+        "tags": [
+          "risk"
+        ],
+        "summary": "Get Forecast",
+        "description": "Probability of the hazard per district over the next 7, 15 or 30 days.\n\n``source`` is ``model`` for the deployed model and ``simulated`` while none is configured.",
+        "operationId": "getRiskForecast",
+        "parameters": [
+          {
+            "name": "ubigeo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              "minItems": 1,
+              "maxItems": 50,
+              "description": "6-digit district codes; repeat the parameter for several.",
+              "title": "Ubigeo"
+            },
+            "description": "6-digit district codes; repeat the parameter for several."
+          },
+          {
+            "name": "hazard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "rainfall",
+                "flood",
+                "wind"
+              ],
+              "type": "string",
+              "default": "rainfall",
+              "title": "Hazard"
+            }
+          },
+          {
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Days ahead: 7, 15 or 30.",
+              "enum": [
+                7,
+                15,
+                30
+              ],
+              "default": 30,
+              "title": "Horizon Days"
+            },
+            "description": "Days ahead: 7, 15 or 30."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ForecastBatchOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The risk model answered badly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The risk model is unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/risk/hazards": {
+      "get": {
+        "tags": [
+          "risk"
+        ],
+        "summary": "List Hazards",
+        "description": "The hazards the risk model covers.",
+        "operationId": "listRiskHazards",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_HazardsOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The risk model answered badly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The risk model is unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -949,6 +1184,30 @@
           "data"
         ],
         "title": "DataResponse[EvidenceSummaryOut]"
+      },
+      "DataResponse_ForecastBatchOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ForecastBatchOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ForecastBatchOut]"
+      },
+      "DataResponse_HazardsOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HazardsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[HazardsOut]"
       },
       "DataResponse_MeOut_": {
         "properties": {
@@ -1651,6 +1910,78 @@
         ],
         "title": "ExtractedDataOut"
       },
+      "ForecastBatchOut": {
+        "properties": {
+          "hazard": {
+            "type": "string",
+            "enum": [
+              "rainfall",
+              "flood",
+              "wind"
+            ],
+            "title": "Hazard"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "model",
+              "simulated"
+            ],
+            "title": "Source"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/RiskForecastOut"
+            },
+            "type": "array",
+            "title": "Forecasts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hazard",
+          "horizon_days",
+          "generated_at",
+          "model_version",
+          "source",
+          "forecasts"
+        ],
+        "title": "ForecastBatchOut"
+      },
+      "HazardsOut": {
+        "properties": {
+          "hazards": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "rainfall",
+                "flood",
+                "wind"
+              ]
+            },
+            "type": "array",
+            "title": "Hazards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hazards"
+        ],
+        "title": "HazardsOut"
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -1686,6 +2017,81 @@
           "role"
         ],
         "title": "MeOut"
+      },
+      "RiskForecastOut": {
+        "properties": {
+          "ubigeo": {
+            "type": "string",
+            "title": "Ubigeo"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPointOut"
+            },
+            "type": "array",
+            "title": "Series"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ubigeo",
+          "probability",
+          "window_start",
+          "window_end",
+          "confidence",
+          "signals",
+          "series"
+        ],
+        "title": "RiskForecastOut"
+      },
+      "SeriesPointOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "probability"
+        ],
+        "title": "SeriesPointOut"
       },
       "UploadUrlOut": {
         "properties": {

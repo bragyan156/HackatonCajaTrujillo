@@ -6,7 +6,8 @@ Es la app web oficial (`apps/web`). Tiene login real con Supabase y roles reales
 | --- | --- |
 | Login y perfil (`/login`, menú de usuario) | Real: el rol `admin` ve el perfil jefe, `analyst` el asesor y `viewer` el asesor en solo lectura |
 | Evidencias con OCR (Gestiones, pestaña Evidencias; Economía del expediente; Reportes del jefe) | Real: API, Storage y extracción con IA |
-| Dashboard, clima, escenarios, cartera, expediente, gestiones (registros) y cifras de reportes | Demostración |
+| Monitor de riesgos (`/clima`): probabilidad, ventana, confianza, señales y serie por agencia | Real vía API (`/api/v1/risk/forecast`). Mientras `RISK_MODEL_API_URL` esté vacío, la API usa un modelo simulado y la pantalla dice "modelo simulado". Contrato: `docs/contracts/risk-model-api.md` |
+| Dashboard, escenarios, cartera, expediente, gestiones (registros), cifras de reportes y la exposición (clientes, saldo) del monitor | Demostración |
 
 ## Recorrido
 

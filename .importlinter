@@ -39,3 +39,4 @@ containers =
     core.modules.auth
     core.modules.user
     core.modules.evidence
+    core.modules.risk

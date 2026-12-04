@@ -1,19 +1,25 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRightIcon, CloudRainIcon, RoadHorizonIcon } from '@phosphor-icons/react'
+import { ArrowUpRightIcon, CloudRainIcon, CloudSlashIcon, RoadHorizonIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { Pestanas } from '@/components/Pestanas'
 import { PanelLateral } from '@/components/PanelLateral'
 import { Selector } from '@/components/Selector'
 import { Semaforo } from '@/components/Semaforo'
+import { Boton } from '@/components/Boton'
+import { Cargando, Vacio } from '@/components/Estados'
 import { VIGILANCIA, FUENTES } from '@/lib/mock/vigilancia'
 import { AGENCIAS } from '@/lib/mock/zona'
-import { HORIZONTES, PELIGROS, predecir, type Horizonte, type Peligro } from '@/lib/mock/prediccion'
+import { HORIZONTES, PELIGROS, type Horizonte, type Peligro, type Prediccion } from '@/lib/mock/prediccion'
 import { formatearEntero, formatearFechaCorta, formatearPorcentaje, formatearSoles } from '@/lib/formato'
 import { useSesion } from '@/app/sesion'
 import { useCartera } from '@/app/operaciones-contexto'
 import { MapaAgencias } from '@/features/dashboard/MapaAgencias'
 import { DetallePrediccion } from './PrediccionAgencia'
+import { aPrediccion, etiquetaFuente, PELIGRO_A_API } from './prediccion'
+import { isHazardNotSupported, useRiskForecast } from './hooks/use-risk-forecast'
+
+const UBIGEOS = AGENCIAS.map((a) => a.ubigeo)
 
 export function MonitorRiesgos() {
   const [tipo, setTipo] = useState('clima')
@@ -27,23 +33,32 @@ export function MonitorRiesgos() {
 
   const ambito = perfil.id === 'asesor' ? cartera[0]?.agencia : undefined
   const agenciasVisibles = useMemo(() => AGENCIAS.filter((a) => !ambito || a.nombre === ambito), [ambito])
-  const predicciones = useMemo(
-    () => Object.fromEntries(AGENCIAS.map((a) => [a.agenciaId, predecir(a, peligro, horizonte)])),
-    [peligro, horizonte],
-  )
+  const forecast = useRiskForecast(PELIGRO_A_API[peligro], horizonte, UBIGEOS)
+  const predicciones = useMemo(() => {
+    const lote = forecast.data
+    if (!lote || lote.hazard !== PELIGRO_A_API[peligro] || lote.horizon_days !== horizonte) return null
+    const porUbigeo = new Map(lote.forecasts.map((f) => [f.ubigeo, f]))
+    const resultado: Record<string, Prediccion> = {}
+    for (const agencia of AGENCIAS) {
+      const pronostico = porUbigeo.get(agencia.ubigeo)
+      if (pronostico) resultado[agencia.agenciaId] = aPrediccion(agencia, pronostico)
+    }
+    return resultado
+  }, [forecast.data, peligro, horizonte])
   const valores = useMemo(
-    () => Object.fromEntries(Object.entries(predicciones).map(([id, p]) => [id, p.probabilidad])),
+    () => (predicciones ? Object.fromEntries(Object.entries(predicciones).map(([id, p]) => [id, p.probabilidad])) : undefined),
     [predicciones],
   )
-  const expuestas = agenciasVisibles.filter((a) => predicciones[a.agenciaId]!.probabilidad >= 0.5)
-  const promedio = agenciasVisibles.reduce((s, a) => s + predicciones[a.agenciaId]!.probabilidad, 0) / agenciasVisibles.length
-  const saldoExpuesto = agenciasVisibles.reduce((s, a) => s + predicciones[a.agenciaId]!.saldo, 0)
-  const clientesExpuestos = agenciasVisibles.reduce((s, a) => s + predicciones[a.agenciaId]!.clientes, 0)
+  const conPrediccion = predicciones ? agenciasVisibles.filter((a) => predicciones[a.agenciaId]) : []
+  const expuestas = predicciones ? conPrediccion.filter((a) => predicciones[a.agenciaId]!.probabilidad >= 0.5) : []
+  const promedio = predicciones && conPrediccion.length ? conPrediccion.reduce((s, a) => s + predicciones[a.agenciaId]!.probabilidad, 0) / conPrediccion.length : 0
+  const saldoExpuesto = predicciones ? conPrediccion.reduce((s, a) => s + predicciones[a.agenciaId]!.saldo, 0) : 0
+  const clientesExpuestos = predicciones ? conPrediccion.reduce((s, a) => s + predicciones[a.agenciaId]!.clientes, 0) : 0
   const nombrePeligro = PELIGROS.find((p) => p.id === peligro)?.etiqueta
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Encabezado etiqueta="Zona Norte · datos de demostración" titulo="Monitor de riesgos" />
+      <Encabezado etiqueta={forecast.data ? `Zona Norte · ${etiquetaFuente(forecast.data)}` : 'Zona Norte'} titulo="Monitor de riesgos" />
       <div id="mapa-calor" className="scroll-mt-24 space-y-6">
         <div className="rounded-superficie border border-divisor bg-superficie p-5 sm:p-6">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -51,9 +66,11 @@ export function MonitorRiesgos() {
               <p className="text-meta text-gris">Ventana de predicción</p>
               <h2 className="mt-1 text-subtitulo">{nombrePeligro} en los próximos {horizonte} días</h2>
               <p className="mt-2 max-w-xl text-dato text-tinta-2">
-                {agenciasVisibles.length === 1
-                  ? `${expuestas.length ? 'La agencia supera' : 'La agencia no supera'} el 50 % de probabilidad de afectación.`
-                  : `${expuestas.length} de ${agenciasVisibles.length} agencias superan el 50 % de probabilidad de afectación.`}
+                {predicciones
+                  ? agenciasVisibles.length === 1
+                    ? `${expuestas.length ? 'La agencia supera' : 'La agencia no supera'} el 50 % de probabilidad de afectación.`
+                    : `${expuestas.length} de ${agenciasVisibles.length} agencias superan el 50 % de probabilidad de afectación.`
+                  : null}
                 {' '}Cambia el peligro o el horizonte para actualizar el mapa y el detalle.
               </p>
             </div>
@@ -62,21 +79,37 @@ export function MonitorRiesgos() {
               <Selector etiqueta="Horizonte" valor={String(horizonte)} cambiar={(v) => setHorizonte(Number(v) as Horizonte)} opciones={HORIZONTES.map((h) => ({ valor: String(h.dias), etiqueta: h.etiqueta }))} />
             </div>
           </div>
-          <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-divisor pt-5 sm:grid-cols-4">
-            <div><dt className="text-meta text-gris">Probabilidad promedio</dt><dd className="numero mt-1 text-seccion text-white">{formatearPorcentaje(promedio)}</dd></div>
-            <div><dt className="text-meta text-gris">Agencias sobre 50 %</dt><dd className="numero mt-1 text-seccion text-white">{expuestas.length}</dd></div>
-            <div><dt className="text-meta text-gris">Clientes expuestos</dt><dd className="numero mt-1 text-seccion text-white">{formatearEntero(clientesExpuestos)}</dd></div>
-            <div><dt className="text-meta text-gris">Saldo expuesto</dt><dd className="numero mt-1 text-seccion text-white">{formatearSoles(saldoExpuesto)}</dd></div>
-          </dl>
+          {predicciones ? (
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-divisor pt-5 sm:grid-cols-4">
+              <div><dt className="text-meta text-gris">Probabilidad promedio</dt><dd className="numero mt-1 text-seccion text-white">{formatearPorcentaje(promedio)}</dd></div>
+              <div><dt className="text-meta text-gris">Agencias sobre 50 %</dt><dd className="numero mt-1 text-seccion text-white">{expuestas.length}</dd></div>
+              <div><dt className="text-meta text-gris">Clientes expuestos</dt><dd className="numero mt-1 text-seccion text-white">{formatearEntero(clientesExpuestos)}</dd></div>
+              <div><dt className="text-meta text-gris">Saldo expuesto</dt><dd className="numero mt-1 text-seccion text-white">{formatearSoles(saldoExpuesto)}</dd></div>
+            </dl>
+          ) : null}
         </div>
-        <MapaAgencias
-          key={perfil.id}
-          ambito={ambito}
-          valores={valores}
-          detalle={(agencia) => (
-            <DetallePrediccion agencia={agencia} prediccion={predicciones[agencia.agenciaId]!} horizonte={horizonte} peligro={peligro} />
-          )}
-        />
+        {!predicciones && !forecast.isError ? <Cargando etiqueta="Consultando el modelo de predicción" /> : null}
+        {forecast.isError && isHazardNotSupported(forecast.error) ? (
+          <Vacio icono={CloudSlashIcon} titulo="Este peligro aún no tiene un modelo de predicción" descripcion="Por ahora el modelo cubre lluvias intensas. Elige otro peligro para ver la predicción." />
+        ) : null}
+        {forecast.isError && !isHazardNotSupported(forecast.error) ? (
+          <Vacio
+            icono={WarningCircleIcon}
+            titulo="No pudimos obtener la predicción del modelo"
+            descripcion="Revisa tu conexión e inténtalo de nuevo."
+            accion={<Boton onClick={() => void forecast.refetch()}>Reintentar</Boton>}
+          />
+        ) : null}
+        {predicciones ? (
+          <MapaAgencias
+            key={perfil.id}
+            ambito={ambito}
+            valores={valores}
+            detalle={(agencia) => predicciones[agencia.agenciaId] ? (
+              <DetallePrediccion agencia={agencia} prediccion={predicciones[agencia.agenciaId]!} horizonte={horizonte} peligro={peligro} />
+            ) : null}
+          />
+        ) : null}
       </div>
       <Seccion titulo="Escenarios de vigilancia">
         <Pestanas etiqueta="Tipo de vigilancia" items={[{ id: 'clima', titulo: 'Clima' }, { id: 'via', titulo: 'Interrupciones viales' }]} valor={tipo} cambiar={setTipo}>

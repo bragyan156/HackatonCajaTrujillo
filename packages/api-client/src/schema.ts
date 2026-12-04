@@ -201,6 +201,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/risk/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Forecast
+         * @description Probability of the hazard per district over the next 7, 15 or 30 days.
+         *
+         *     ``source`` is ``model`` for the deployed model and ``simulated`` while none is configured.
+         */
+        get: operations["getRiskForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/risk/hazards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hazards
+         * @description The hazards the risk model covers.
+         */
+        get: operations["listRiskHazards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -228,6 +270,14 @@ export interface components {
         /** DataResponse[EvidenceSummaryOut] */
         DataResponse_EvidenceSummaryOut_: {
             data: components["schemas"]["EvidenceSummaryOut"];
+        };
+        /** DataResponse[ForecastBatchOut] */
+        DataResponse_ForecastBatchOut_: {
+            data: components["schemas"]["ForecastBatchOut"];
+        };
+        /** DataResponse[HazardsOut] */
+        DataResponse_HazardsOut_: {
+            data: components["schemas"]["HazardsOut"];
         };
         /** DataResponse[MeOut] */
         DataResponse_MeOut_: {
@@ -454,6 +504,35 @@ export interface components {
             /** Expense Total */
             expense_total: number;
         };
+        /** ForecastBatchOut */
+        ForecastBatchOut: {
+            /**
+             * Hazard
+             * @enum {string}
+             */
+            hazard: "rainfall" | "flood" | "wind";
+            /** Horizon Days */
+            horizon_days: number;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Model Version */
+            model_version: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model" | "simulated";
+            /** Forecasts */
+            forecasts: components["schemas"]["RiskForecastOut"][];
+        };
+        /** HazardsOut */
+        HazardsOut: {
+            /** Hazards */
+            hazards: ("rainfall" | "flood" | "wind")[];
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -468,6 +547,42 @@ export interface components {
              * @enum {string}
              */
             role: "admin" | "analyst" | "viewer";
+        };
+        /** RiskForecastOut */
+        RiskForecastOut: {
+            /** Ubigeo */
+            ubigeo: string;
+            /** Probability */
+            probability: number;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low";
+            /** Signals */
+            signals: string[];
+            /** Series */
+            series: components["schemas"]["SeriesPointOut"][];
+        };
+        /** SeriesPointOut */
+        SeriesPointOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Probability */
+            probability: number;
         };
         /** UploadUrlOut */
         UploadUrlOut: {
@@ -1177,6 +1292,178 @@ export interface operations {
             };
             /** @description Validation error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getRiskForecast: {
+        parameters: {
+            query: {
+                /** @description 6-digit district codes; repeat the parameter for several. */
+                ubigeo: string[];
+                hazard?: "rainfall" | "flood" | "wind";
+                /** @description Days ahead: 7, 15 or 30. */
+                horizon_days?: 7 | 15 | 30;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ForecastBatchOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The risk model answered badly */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The risk model is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listRiskHazards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_HazardsOut_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Resource not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The risk model answered badly */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The risk model is unreachable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

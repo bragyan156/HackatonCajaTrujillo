@@ -2,6 +2,8 @@ import type { NivelRiesgo } from '@/lib/api/types'
 
 export interface AgenciaResumen {
   agenciaId: string
+  /** INEI district code, to ask the risk model about the agency's district. */
+  ubigeo: string
   nombre: string
   provincia: string
   jefe: string
@@ -21,6 +23,7 @@ export interface AgenciaResumen {
 export const AGENCIAS: AgenciaResumen[] = [
   {
     agenciaId: 'AG-004',
+    ubigeo: '131201',
     nombre: 'Virú',
     provincia: 'La Libertad',
     jefe: 'Elena Gutiérrez',
@@ -37,6 +40,7 @@ export const AGENCIAS: AgenciaResumen[] = [
   },
   {
     agenciaId: 'AG-007',
+    ubigeo: '130401',
     nombre: 'Chepén',
     provincia: 'La Libertad',
     jefe: 'Raúl Mendoza',
@@ -53,6 +57,7 @@ export const AGENCIAS: AgenciaResumen[] = [
   },
   {
     agenciaId: 'AG-001',
+    ubigeo: '130101',
     nombre: 'Trujillo Centro',
     provincia: 'La Libertad',
     jefe: 'Carmen Soto',
@@ -69,6 +74,7 @@ export const AGENCIAS: AgenciaResumen[] = [
   },
   {
     agenciaId: 'AG-012',
+    ubigeo: '140101',
     nombre: 'Chiclayo Norte',
     provincia: 'Lambayeque',
     jefe: 'Walter Príncipe',
@@ -85,6 +91,7 @@ export const AGENCIAS: AgenciaResumen[] = [
   },
   {
     agenciaId: 'AG-003',
+    ubigeo: '130105',
     nombre: 'La Esperanza',
     provincia: 'La Libertad',
     jefe: 'Nilda Vargas',

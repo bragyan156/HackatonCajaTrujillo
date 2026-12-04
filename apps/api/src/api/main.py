@@ -10,6 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.error_handlers import register_exception_handlers
 from api.middleware import AuthMiddleware, RateLimitMiddleware, RequestLoggingMiddleware
 from api.modules.evidence.router import router as evidence_router
+from api.modules.risk.router import register_risk_error_handlers
+from api.modules.risk.router import router as risk_router
 from api.modules.user.router import router as user_router
 from api.schemas import DataResponse
 from core.config import Settings
@@ -52,6 +54,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         expose_headers=["X-Request-ID"],
     )
     register_exception_handlers(app)
+    register_risk_error_handlers(app)
 
     @app.get("/health", tags=["health"], operation_id="getHealth")
     async def health() -> DataResponse[dict[str, str]]:
@@ -60,6 +63,7 @@ def create_app(container: Container | None = None) -> FastAPI:
     v1 = APIRouter(prefix="/api/v1")
     v1.include_router(user_router)
     v1.include_router(evidence_router)
+    v1.include_router(risk_router)
     app.include_router(v1)
     return app
 

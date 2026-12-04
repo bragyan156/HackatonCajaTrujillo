@@ -91,6 +91,7 @@ docs/            architecture, module creation guide, runbooks
 - [AGENTS.md](AGENTS.md): commands, conventions, and rules for contributors and coding agents
 - [docs/architecture.md](docs/architecture.md)
 - [docs/module-creation-guide.md](docs/module-creation-guide.md)
+- [docs/contracts/risk-model-api.md](docs/contracts/risk-model-api.md): the API the external risk model must offer (set `RISK_MODEL_API_URL` to switch it on)
 - [docs/runbooks/](docs/runbooks/)
 
 ## Docker

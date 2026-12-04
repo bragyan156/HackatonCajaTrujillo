@@ -5,6 +5,7 @@ from fastapi import Depends, Request
 from core.container import Container
 from core.modules.auth import Principal
 from core.modules.evidence import EvidenceService
+from core.modules.risk import RiskService
 from core.shared.domain.errors import UnauthorizedError
 
 
@@ -22,3 +23,7 @@ def get_principal(request: Request) -> Principal:
 
 def get_evidence_service(container: Container = Depends(get_container)) -> EvidenceService:
     return container.evidence_service
+
+
+def get_risk_service(container: Container = Depends(get_container)) -> RiskService:
+    return container.risk_service

@@ -48,8 +48,9 @@ export function DetallePrediccion({
         <div><dt className="text-meta text-gris">Saldo expuesto</dt><dd className="cifra mt-0.5 text-dato text-tinta">{formatearSoles(prediccion.saldo)}</dd></div>
       </dl>
 
-      <MiniEvolucion serie={prediccion.serie} horizonte={horizonte} />
+      {prediccion.serie.length > 1 ? <MiniEvolucion serie={prediccion.serie} horizonte={horizonte} /> : null}
 
+      {prediccion.senales.length > 0 ? (
       <details className="mt-4 border-t border-divisor pt-3">
         <summary className="cursor-pointer text-meta text-gris transition-colors hover:text-tinta">Señales consideradas</summary>
         <ul className="mt-2 space-y-1.5">
@@ -58,6 +59,7 @@ export function DetallePrediccion({
           ))}
         </ul>
       </details>
+      ) : null}
     </div>
   )
 }

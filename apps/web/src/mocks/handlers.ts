@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { env } from '@/lib/env'
 import { IDS } from './db'
 import { evidenceHandlers } from './evidence-handlers'
+import { riskHandlers } from './risk-handlers'
 
 type S = components['schemas']
 
@@ -14,4 +15,5 @@ export const handlers = [
     ok({ id: IDS.user, email: 'analyst@example.com', role: 'analyst' } satisfies S['MeOut']),
   ),
   ...evidenceHandlers,
+  ...riskHandlers,
 ]
