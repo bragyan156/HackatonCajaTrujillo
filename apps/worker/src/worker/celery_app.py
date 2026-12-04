@@ -9,10 +9,6 @@ from core.config import Settings
 from worker.schedules import BEAT_SCHEDULE
 
 PROCESSOR_MODULES = [
-    "worker.processors.extraction_processor",
-    "worker.processors.cleaning_processor",
-    "worker.processors.training_processor",
-    "worker.processors.batch_inference_processor",
     "worker.processors.image_extraction_processor",
     "worker.processors.maintenance_processor",
 ]

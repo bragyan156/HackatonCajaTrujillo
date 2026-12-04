@@ -68,11 +68,11 @@ async def test_photo_option_stores_visual_evidence(env: Env) -> None:
     assert image.status_code == 200 and image.json()["data"]["expires_in"] == 600
 
 
-async def test_document_option_returns_202_with_a_job_to_poll(env: Env) -> None:
+async def test_document_option_returns_202_with_a_queued_job(env: Env) -> None:
     doc = await create(env, "documents")
     assert doc["kind"] == "document" and doc["status"] == "queued"
-    job = await env.client.get(f"/api/v1/jobs/{doc['job_id']}", headers=VIEWER)
-    assert job.status_code == 200 and job.json()["data"]["type"] == "image_extraction"
+    job = await env.container.job_service.get(UUID(doc["job_id"]))
+    assert job.type.value == "image_extraction"
 
 
 async def test_reusing_an_upload_is_a_conflict_and_missing_uploads_are_not_found(

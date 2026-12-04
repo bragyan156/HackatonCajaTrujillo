@@ -1,0 +1,45 @@
+# Feature: external-risk-model
+
+Objective: the platform stops training or running ML models. Risk-monitoring predictions come from an externally deployed model through its API: model 1 now, model 2 later. The web keeps only the `frontend-cauce` screens.
+Branch: `feat/external-risk-model` (from `feat/frontend-integration`, c866c88). Delivery: `ask-on-risk`. Test runners: pytest (core, api, worker), Vitest + MSW (web), Playwright e2e (read-only specs).
+
+## Specs
+
+Quoted fragments are verbatim from the Log. Lines marked **Assumption** are parent decisions where the user is silent.
+
+- **S1 Models outside the platform.** "No va a funioncar en nuestra plataforma, sino que lo van a desplegar y se va mostrar los datos mediante api, van a ser dos modelos, pero primero vamos con el primero que se usara para monitoreo de riesgos".
+- **S2 Ready for the model API.** "de momento no lo tengo, pero deja listo para cuando me pasen". The backend gets a port for the risk model with an HTTP adapter, configured by env vars, plus a simulated adapter used while the API does not exist.
+  - The Monitor de riesgos reads predictions from our API instead of mock data.
+  - **Assumption**: we draft the HTTP contract ourselves and document it for the ML team in `docs/contracts/risk-model-api.md`. It is based on model 1 as described in `desafios/informe_datos_cliente.md` (line 161): `prob_emergencia_lluvias` per district (`ubigeo`).
+  - The request carries ubigeos, a hazard and a horizon in days. The response gives, per ubigeo: probability, window, confidence, optional signals and an optional daily series.
+  - Model 1 covers rainfall only. Hazards without a model show an explicit empty state.
+  - **Assumption**: no persistence for now. `clima_distrito_mensual` is monthly and does not fit a days horizon. A short in-memory TTL cache absorbs repeated calls, and model failures surface as a clear error.
+  - Exposure figures (clients, balance) keep coming from the demo data until there is a real portfolio.
+- **S3 No ML lab in the web.** "quita lo de laboratorio mlm, ya q no se va a correr en la plataforma". The web shows only the interfaces of the `frontend-cauce` branch: "revisa la rama frontend de github y usa solo las interfaces que haya". The login screen stays because real auth needs it, and the evidence feature stays inside Gestiones, Expediente and Reportes.
+- **S4 Backend cleanup.** "tambien limpia el proyecto si es que en el backend hay algo de implementar un MLM en la plataforma". ML-platform modules are removed: datasets, sources, extraction runs, cleaning, training, model registry, inference, and their API routes, worker tasks, tests and docs. Auth, evidence (including its OCR job) and the CAUCE schema are kept.
+- **S5 Database.** A new migration drops the ML tables. Applying it to the remote Supabase needs the user's OK. A read-only check on 2026-12-03 found all ML tables empty; `jobs` holds only 3 `image_extraction` rows.
+- **S6 Checks.** Every package's lint, types, tests and build pass, and the read-only e2e specs pass.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | S3, S4, S5 | delegated (writer: parallel with T2; main tree) | done | Removed the 7 ML modules, the `/jobs` API, 4 worker processors, the web lab (9 features), happy-path e2e and the ML deps (polars, pandera, scikit-learn, joblib, zustand). Migration 0005 drops the ML tables and ran on the local DB. core unit 91, core integration 35, api 33, worker 5; web+api-client+e2e 11/11 tasks (web 34 tests). |
+| T2 | S1, S2 | delegated (writer: parallel with T1; worktree `../CajaTrujillo-worktrees/risk-model`, because both edit `container.py`, `main.py`, `deps.py`, `config.py`, web mocks and `schema.ts`) | in progress | |
+| T3 | S5, S6 | inline (parent) | pending | merge T2 into the branch and regenerate `schema.ts`; independent verifier (Risk items 1 and 5: drop-table migration, dependency removal); remote apply after the user's OK; final checks |
+
+## Log
+
+- **L1** (2026-12-03, user): "Creo que no me entendiste cuando te dije que usariamos ub modelo de machhine learning. No va a funioncar en nuestra plataforma, sino que lo van a desplegar y se va mostrar los datos mediante api, van a ser dos modelos, pero primero vamos con el primero que se usara para monitoreo de riesgos"
+- **L2** (2026-12-03, user): "de momento no lo tengo, pero deja listo para cuando me pasen, y quita lo de laboratorio mlm, ya q no se va a correr en la plataforma, revisa la rama frontend de github y usa solo las interfaces que haya, tambien limpia el proyecto si es que en el backend hay algo de implementar un MLM en la plataforma"
+- **L3** (2026-12-03, parent): `origin/frontend-cauce` is unchanged (bd379f6). The remote DB's ML tables are all empty, `jobs` has 3 `image_extraction` rows, and storage holds only `evidence/` objects.
+
+- **L4** (2026-12-03, parent): explorer map received.
+  - ML modules to remove: dataset, source, extraction, cleaning, training, model_registry, inference.
+  - Keep: auth, user, evidence and job, because evidence enqueues the `image_extraction` job.
+  - Couplings: the evidence API imports `UploadUrlOut` from `api.modules.dataset.schemas`; the bucket is named `datasets` but evidence uses it; `RunStore` in `shared/infrastructure/db/store.py` is used by evidence.
+  - Remote DB: `distritos` has 11 rows; `agencias`, `clima_distrito_mensual`, `clientes` and `creditos` are empty.
+- **L5** (2026-12-03, T1 writer, checked by the parent):
+  - The parent emptied `supabase/seed.sql`, which inserted into `datasets`, and rewrote the module list in `apps/api/AGENTS.md`.
+  - The parent also dropped the `sklearn`/`joblib` mypy override and the unused `stores/ui-store.ts` together with `zustand`.
+  - Two pre-existing core unit tests built `Settings()` from the developer's real `.env`, which holds the gateway keys, so they failed on this machine. They now pass `_env_file=None`, and one had a `str` where `SecretStr` was expected.

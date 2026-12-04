@@ -1,18 +1,10 @@
 """In-memory fakes of the ports, shared by core and api tests. Never used in production wiring."""
 
-import csv
-import io
-import json
 from collections.abc import Mapping
-from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import UUID
 
 from core.modules.auth.domain.entities import TokenClaims
-from core.modules.dataset.application.ports import ParquetConversion, TablePreview
-from core.modules.dataset.domain.entities import Dataset, DatasetVersion
-from core.modules.dataset.domain.errors import DuplicateDatasetError, InvalidTabularFileError
-from core.modules.dataset.domain.value_objects import ColumnSchema, SchemaSnapshot
 from core.modules.job.domain.entities import Job, JobStatus, JobType
 from core.modules.job.domain.errors import JobNotFoundError
 from core.modules.user.domain.value_objects import Role
@@ -66,56 +58,6 @@ class InMemoryJobRepository:
         ]
 
 
-class InMemoryDatasetVersionRepository:
-    def __init__(self) -> None:
-        self.items: dict[UUID, DatasetVersion] = {}
-
-    async def add(self, version: DatasetVersion) -> DatasetVersion:
-        self.items[version.id] = version
-        return version
-
-    async def get(self, version_id: UUID) -> DatasetVersion | None:
-        return self.items.get(version_id)
-
-    async def list_for_dataset(self, dataset_id: UUID) -> list[DatasetVersion]:
-        found = [v for v in self.items.values() if v.dataset_id == dataset_id]
-        return sorted(found, key=lambda v: v.version, reverse=True)
-
-    async def next_version_number(self, dataset_id: UUID) -> int:
-        return (
-            max((v.version for v in self.items.values() if v.dataset_id == dataset_id), default=0)
-            + 1
-        )
-
-
-class InMemoryDatasetRepository:
-    def __init__(self, versions: InMemoryDatasetVersionRepository) -> None:
-        self.items: dict[UUID, Dataset] = {}
-        self._versions = versions
-
-    def _with_latest(self, dataset: Dataset) -> Dataset:
-        numbers = [v.version for v in self._versions.items.values() if v.dataset_id == dataset.id]
-        return replace(dataset, latest_version=max(numbers, default=None))
-
-    async def add(self, dataset: Dataset) -> Dataset:
-        if any(d.name == dataset.name for d in self.items.values()):
-            raise DuplicateDatasetError(dataset.name)
-        self.items[dataset.id] = dataset
-        return dataset
-
-    async def get(self, dataset_id: UUID) -> Dataset | None:
-        found = self.items.get(dataset_id)
-        return self._with_latest(found) if found else None
-
-    async def get_by_name(self, name: str) -> Dataset | None:
-        found = next((d for d in self.items.values() if d.name == name), None)
-        return self._with_latest(found) if found else None
-
-    async def list(self) -> list[Dataset]:
-        ordered = sorted(self.items.values(), key=lambda d: d.created_at, reverse=True)
-        return [self._with_latest(d) for d in ordered]
-
-
 class InMemoryUserRoleRepository:
     def __init__(self) -> None:
         self.items: dict[UUID, Role] = {}
@@ -153,26 +95,6 @@ class InMemoryObjectStorage:
 
     async def exists(self, path: str) -> bool:
         return path in self.objects
-
-
-class FakeTabularFile:
-    """CSV parsing with the stdlib. The 'parquet' payload is JSON, which is enough for tests."""
-
-    async def csv_to_parquet(self, csv_bytes: bytes) -> ParquetConversion:
-        try:
-            rows = list(csv.DictReader(io.StringIO(csv_bytes.decode("utf-8"))))
-            columns = list(rows[0].keys()) if rows else []
-        except (UnicodeDecodeError, csv.Error) as exc:
-            raise InvalidTabularFileError("Could not read the CSV file") from exc
-        if not columns:
-            raise InvalidTabularFileError("The CSV file has no columns")
-        payload = json.dumps({"columns": columns, "rows": rows}).encode()
-        schema = SchemaSnapshot(tuple(ColumnSchema(c, "String", False) for c in columns))
-        return ParquetConversion(parquet=payload, schema=schema, row_count=len(rows))
-
-    async def preview(self, parquet: bytes, limit: int) -> TablePreview:
-        data = json.loads(parquet)
-        return TablePreview(columns=tuple(data["columns"]), rows=data["rows"][:limit])
 
 
 class FakeTokenVerifier:

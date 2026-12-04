@@ -1,12 +1,11 @@
 # Módulos del frontend
 
-Es la app web oficial (`apps/web`). Tiene login real con Supabase y roles reales; las evidencias con OCR y el Laboratorio ML usan la API real. El resto de módulos sigue con datos de demostración.
+Es la app web oficial (`apps/web`). Tiene login real con Supabase y roles reales; las evidencias con OCR usan la API real. Los modelos de ML se despliegan fuera de la plataforma. El resto de módulos sigue con datos de demostración.
 
 | Módulo | Estado |
 | --- | --- |
 | Login y perfil (`/login`, menú de usuario) | Real: el rol `admin` ve el perfil jefe, `analyst` el asesor y `viewer` el asesor en solo lectura |
 | Evidencias con OCR (Gestiones, pestaña Evidencias; Economía del expediente; Reportes del jefe) | Real: API, Storage y extracción con IA |
-| Laboratorio ML (`/datasets`, `/sources`, `/extractions`, `/cleaning`, `/training`, `/models`, `/inference`, `/jobs`) | Real: usa la API existente; las escrituras respetan el rol |
 | Dashboard, clima, escenarios, cartera, expediente, gestiones (registros) y cifras de reportes | Demostración |
 
 ## Recorrido

@@ -40,9 +40,6 @@ class Settings(BaseSettings):
     supabase_storage_bucket: str = "datasets"
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
 
-    # Security
-    credentials_encryption_key: SecretStr | None = None
-
     # API
     api_host: str = "0.0.0.0"
     api_port: int = 8000

@@ -10,10 +10,6 @@ from core.shared.domain.errors import ValidationError
 
 
 class JobType(StrEnum):
-    EXTRACTION = "extraction"
-    CLEANING = "cleaning"
-    TRAINING = "training"
-    BATCH_INFERENCE = "batch_inference"
     IMAGE_EXTRACTION = "image_extraction"
 
 

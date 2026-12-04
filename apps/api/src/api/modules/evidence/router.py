@@ -4,7 +4,6 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from api.deps import get_evidence_service, get_principal
-from api.modules.dataset.schemas import UploadUrlOut
 from api.modules.evidence import controller
 from api.modules.evidence.schemas import (
     EvidenceCreateIn,
@@ -14,6 +13,7 @@ from api.modules.evidence.schemas import (
     EvidenceSummaryOut,
     EvidenceUploadUrlIn,
     ExtractedDataIn,
+    UploadUrlOut,
 )
 from api.schemas import ERROR_RESPONSES, DataResponse
 from core.modules.auth import Principal
@@ -46,7 +46,7 @@ async def create_document(
     body: EvidenceCreateIn, service: Service, actor: Actor
 ) -> DataResponse[EvidenceOut]:
     """Option 2: register a document image and queue the extraction of its data
-    (poll ``/jobs/{job_id}``)."""
+    (poll ``GET /evidence/{id}`` until its status settles)."""
     return await controller.create_document(service, actor, body)
 
 

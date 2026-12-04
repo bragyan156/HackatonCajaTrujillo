@@ -1,6 +1,5 @@
 from uuid import UUID
 
-from api.modules.dataset.schemas import UploadUrlOut
 from api.modules.evidence.schemas import (
     EvidenceCreateIn,
     EvidenceImageUrlOut,
@@ -8,6 +7,7 @@ from api.modules.evidence.schemas import (
     EvidenceSummaryOut,
     EvidenceUploadUrlIn,
     ExtractedDataIn,
+    UploadUrlOut,
 )
 from api.schemas import DataResponse
 from core.modules.auth import Principal

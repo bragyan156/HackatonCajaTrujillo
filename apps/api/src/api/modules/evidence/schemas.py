@@ -14,6 +14,7 @@ from core.modules.evidence import (
     ExtractedData,
     Movement,
 )
+from core.shared.application.ports import SignedUpload
 
 EvidenceKindName = Literal["photo", "document"]
 EvidenceStatusName = Literal[
@@ -215,3 +216,13 @@ class EvidenceSummaryOut(BaseModel):
                 for t in s.by_document_type
             ],
         )
+
+
+class UploadUrlOut(BaseModel):
+    path: str
+    signed_url: str
+    token: str
+
+    @classmethod
+    def from_domain(cls, upload: SignedUpload) -> "UploadUrlOut":
+        return cls(path=upload.path, signed_url=upload.signed_url, token=upload.token)

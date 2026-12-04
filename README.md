@@ -1,6 +1,6 @@
 # CajaTrujillo
 
-A data/ML platform monorepo: **data extraction, data cleaning, and machine learning** (training, a model registry, inference). It uses Clean/Hexagonal Architecture: all business logic lives in one shared Python `core` package, and thin apps (HTTP API, Celery worker, React web) sit on top of it.
+A risk-monitoring platform monorepo (CAUCE). Machine-learning models are trained and deployed outside the platform; it only consumes their predictions through an API. It uses Clean/Hexagonal Architecture: all business logic lives in one shared Python `core` package, and thin apps (HTTP API, Celery worker, React web) sit on top of it.
 
 ## Architecture
 
@@ -37,11 +37,9 @@ pnpm dev   # api, worker and web
 Before `pnpm dev`:
 
 1. Copy the env file: `cp .env.example .env`, then paste the keys printed by `supabase status` into `.env`: `VITE_SUPABASE_ANON_KEY` (the web login), `SUPABASE_SERVICE_ROLE_KEY` (api and worker only, never the browser) and the JWT secret if shown. Evidence OCR (photos and documents) also needs the image-extraction gateway: `IMAGE_EXTRACTION_BASE_URL`, `IMAGE_EXTRACTION_API_KEY` and `IMAGE_EXTRACTION_MODEL`; leave them empty to disable it (see `.env.example`).
-2. Generate a Fernet key for `CREDENTIALS_ENCRYPTION_KEY`:
-   `uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
-3. Apply the migrations and create the `datasets` bucket: `supabase db reset`.
-4. Run the worker and Redis (jobs need them): `docker compose -f docker-compose.dev.yml up redis worker`.
-5. Install the git hooks once: `pnpm exec lefthook install` (pnpm 12 blocks lefthook's install script, see `allowBuilds` in `pnpm-workspace.yaml`).
+2. Apply the migrations and create the `datasets` bucket: `supabase db reset`.
+3. Run the worker and Redis (evidence OCR jobs need them): `docker compose -f docker-compose.dev.yml up redis worker`.
+4. Install the git hooks once: `pnpm exec lefthook install` (pnpm 12 blocks lefthook's install script, see `allowBuilds` in `pnpm-workspace.yaml`).
 
 The web app (the CAUCE design, Spanish UI, login with a Supabase user) runs at <http://localhost:5173> and the API at <http://localhost:8000> (`/openapi.json`, `/health`). The role of the user (`admin`, `analyst`, `viewer`) selects the profile: admin sees the jefe views, analyst the asesor views, viewer is read-only. Which modules are real and which still use demo data: [docs/modulos-frontend.md](docs/modulos-frontend.md).
 
@@ -67,11 +65,10 @@ Acceptance gate: `pnpm turbo run lint check-types test build`.
 
 | Variable | Used by |
 | --- | --- |
-| `E2E_EMAIL`, `E2E_PASSWORD` | admin user (jefe views); also the user of the happy path |
+| `E2E_EMAIL`, `E2E_PASSWORD` | admin user (jefe views) |
 | `E2E_ANALYST_EMAIL`, `E2E_ANALYST_PASSWORD` | analyst user (asesor views) |
 
 - `dashboard`, `modulos` and `tiempo` only read demo data and are safe against any Supabase project the web points at.
-- `happy-path` creates datasets, jobs and models (CSV, cleaning, training, prediction). Run it only against the local stack (`supabase start`, api, worker, Redis, web pointing at local Supabase), never against a shared remote database.
 
 ## Repository layout
 

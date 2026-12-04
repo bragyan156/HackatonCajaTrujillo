@@ -147,13 +147,18 @@ async def test_network_errors_become_extraction_errors() -> None:
 
 def test_a_gateway_url_and_key_select_the_openai_compatible_adapter() -> None:
     gateway = Settings(
+        _env_file=None,
         image_extraction_base_url=BASE_URL,
         image_extraction_api_key=SecretStr("sk-gw"),
         anthropic_api_key=SecretStr("sk-ant"),
     )
     assert isinstance(build_image_extractor(gateway), OpenAICompatibleImageDataExtractor)
     # Without the gateway key, the Anthropic key still selects Claude.
-    claude = Settings(image_extraction_base_url=BASE_URL, anthropic_api_key=SecretStr("sk-ant"))
+    claude = Settings(
+        _env_file=None, image_extraction_base_url=BASE_URL, anthropic_api_key=SecretStr("sk-ant")
+    )
     assert isinstance(build_image_extractor(claude), ClaudeImageDataExtractor)
-    blank = Settings(image_extraction_base_url=BASE_URL, image_extraction_api_key=SecretStr("  "))
+    blank = Settings(
+        _env_file=None, image_extraction_base_url=BASE_URL, image_extraction_api_key=SecretStr("  ")
+    )
     assert isinstance(build_image_extractor(blank), UnconfiguredImageDataExtractor)

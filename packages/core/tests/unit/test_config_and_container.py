@@ -23,12 +23,12 @@ def test_job_queue_selector_inline() -> None:
 
 async def test_build_container_does_not_connect_and_closes_cleanly() -> None:
     container = build_container(Settings(job_queue_backend="inline"))
-    assert container.dataset_service is not None
+    assert container.evidence_service is not None
     await container.aclose()
 
 
 async def test_container_services_can_be_replaced_with_plain_attributes() -> None:
     container = build_test_container()
     sentinel = object()
-    container.dataset_service = sentinel  # type: ignore[assignment]
-    assert container.dataset_service is sentinel
+    container.evidence_service = sentinel  # type: ignore[assignment]
+    assert container.evidence_service is sentinel

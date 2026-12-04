@@ -29,12 +29,12 @@ describe('createApiClient', () => {
 
   it('throws ApiError built from the error body', async () => {
     server.use(
-      http.get(`${base}/api/v1/datasets`, () =>
+      http.get(`${base}/api/v1/evidence`, () =>
         HttpResponse.json({ error: { code: 'forbidden', message: 'nope' } }, { status: 403 }),
       ),
     )
     const client = createApiClient({ baseUrl: base, getAccessToken: () => null })
-    const error = await client.GET('/api/v1/datasets').catch((e: unknown) => e)
+    const error = await client.GET('/api/v1/evidence').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ code: 'forbidden', message: 'nope', status: 403 })
   })

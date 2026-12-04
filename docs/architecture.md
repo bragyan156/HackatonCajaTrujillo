@@ -20,15 +20,15 @@ flowchart TB
   Worker["apps/worker"] --> Container
 ```
 
-Modules: `source`, `extraction`, `dataset`, `cleaning`, `training`, `model_registry`, `inference`, `job`, `auth`/`user`. Only `dataset`, `job`, and `auth` are fully implemented as reference slices; the `extraction -> cleaning -> training` flow runs through the worker with stubs.
+Modules: `auth`, `user`, `job`, `evidence` (photos and documents with OCR extraction). ML models are trained and deployed outside the platform; the platform only consumes their predictions through an API.
 
 ## The dependency rule
 
 Dependencies point inward only: `infrastructure -> application -> domain`.
 
-- `domain/` is pure Python: no FastAPI, SQLAlchemy, Supabase, polars, or sklearn imports.
+- `domain/` is pure Python: no FastAPI, SQLAlchemy, or Supabase imports.
 - `application/` imports only `domain/` and its own `ports.py` (Protocols/ABCs). Services receive ports through `__init__`.
-- Concrete libraries (SQLAlchemy, supabase-py, polars, sklearn, Celery) appear only in `infrastructure/` or the composition root.
+- Concrete libraries (SQLAlchemy, supabase-py, Celery) appear only in `infrastructure/` or the composition root.
 - A module's public API is its `__init__.py` barrel. ORM models are never exported; mappers convert ORM <-> domain entities.
 
 This is enforced with import-linter contracts (see the rules table in [module-creation-guide.md](module-creation-guide.md)).
@@ -67,7 +67,7 @@ Controllers hold no business logic. Success bodies are `{ "data": ... }`. Domain
 
 ## Job flow
 
-Long-running work (extraction, cleaning, training, batch inference) never runs in the request.
+Long-running work (today: the evidence `image_extraction` job) never runs in the request.
 
 ```mermaid
 sequenceDiagram
@@ -77,7 +77,7 @@ sequenceDiagram
   participant K as Worker processor
   participant S as Core service
   participant DB as jobs table
-  W->>API: POST /api/v1/training/jobs
+  W->>API: POST /api/v1/evidence/documents
   API->>DB: create job (queued)
   API->>Q: enqueue(job)
   API-->>W: 202 { "data": { "job_id": ... } }
@@ -86,8 +86,8 @@ sequenceDiagram
   S->>DB: update job status
   K->>DB: succeeded / failed + result
   loop polling
-    W->>API: GET /api/v1/jobs/{id}
-    API-->>W: JobOut
+    W->>API: GET /api/v1/evidence/{id}
+    API-->>W: EvidenceOut (status)
   end
 ```
 
@@ -95,24 +95,9 @@ sequenceDiagram
 
 ## Storage layout
 
-One private Supabase Storage bucket, `datasets` (created by a SQL migration together with its storage policies):
+One private Supabase Storage bucket, `datasets` (created by a SQL migration together with its storage policies; the name is historical). It only holds evidence images:
 
-| Prefix      | Contents                         |
-| ----------- | -------------------------------- |
-| `raw/`      | Uploads and raw dataset versions |
-| `clean/`    | Cleaned dataset versions         |
-| `features/` | Feature dataset versions         |
-| `models/`   | Model artifacts                  |
-| `reports/`  | Quality reports                  |
-
-Paths in use:
-
-- Upload (signed upload URL issued by the API): `raw/{dataset_id}/uploads/{upload_id}.csv`
-- Raw dataset version (parquet): `raw/{dataset_id}/{version_id}.parquet`
-- Extraction output: `raw/{dataset_id}/{run_id}.parquet`
-- Model artifact: `models/{model_id}/{version}/model.joblib`
-
-Each dataset version records a schema snapshot, row count, sha256 checksum, and its storage path. Versions are immutable.
+- Upload (signed upload URL issued by the API): `evidence/uploads/{upload_id}.{jpg|png|webp}`
 
 ## Auth flow
 
@@ -138,4 +123,4 @@ The Supabase CLI owns the schema: SQL files in `supabase/migrations/` are the so
 
 ## Non-goals
 
-Multi-tenancy, feature store, distributed training, MLflow integration (`ModelRegistryPort` is kept so it can be added later).
+Multi-tenancy, training or serving ML models inside the platform (models live outside and are consumed through an API).

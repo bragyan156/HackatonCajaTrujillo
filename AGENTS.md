@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Monorepo for a data/ML platform: Turborepo + pnpm (JS) and a uv workspace (Python). Per-app conventions live next to the code:
+Monorepo for a risk-monitoring platform (ML models run outside it): Turborepo + pnpm (JS) and a uv workspace (Python). Per-app conventions live next to the code:
 `apps/api/AGENTS.md`, `apps/worker/AGENTS.md`, `apps/web/AGENTS.md`. New-module walkthrough: `docs/module-creation-guide.md`.
 
 ## Commands
@@ -27,18 +27,18 @@ Every Python app/package also has a `package.json` whose scripts call `uv run ..
 - `apps/web/src/features/<module>/{api,hooks,components,schemas,types.ts}`.
 - `supabase/migrations/`: the only source of schema truth.
 
-Naming mirror: the module name is identical everywhere, e.g. `core/modules/dataset` <-> `api/modules/dataset` <-> `web/src/features/dataset`.
+Naming mirror: the module name is identical everywhere, e.g. `core/modules/evidence` <-> `api/modules/evidence` <-> `web/src/features/evidence`.
 
 ## Rules (full table with enforcement: `docs/module-creation-guide.md`)
 
-- `domain/` is pure Python (no FastAPI, SQLAlchemy, Supabase, polars, sklearn).
+- `domain/` is pure Python (no FastAPI, SQLAlchemy, Supabase).
 - `application/` depends only on `domain/` and its own `ports.py`; services take ports in `__init__`.
-- Concrete libraries (SQLAlchemy, supabase-py, polars, sklearn, Celery) only in `infrastructure/` or the composition root.
+- Concrete libraries (SQLAlchemy, supabase-py, Celery) only in `infrastructure/` or the composition root.
 - Forbidden imports: `domain/` or `application/` importing infrastructure libraries, and apps importing a module's `infrastructure/` internals. import-linter enforces this; `pnpm lint` fails on violations.
 - `container.py` wires everything by hand. No DI framework.
 - ORM models never leave a module; mappers convert ORM <-> domain.
 - Controllers hold no logic: parse input, call one service, return `{ "data": ... }`. Errors are `{ "error": { "code", "message" } }`, mapped in ONE handler.
-- Long-running work never runs in a request: enqueue via `JobQueuePort`, return `202` + `job_id`, the worker runs it, the web polls `/jobs/{id}`.
+- Long-running work never runs in a request: enqueue via `JobQueuePort`, return `202` + `job_id`, the worker runs it, the web reads the result from the owning resource (for example `GET /evidence/{id}`).
 - The web never imports Python; it uses `packages/api-client` types. Supabase in the browser is for Auth only.
 - Secrets live only in `.env`; list every variable in `.env.example`. The service-role key never reaches the frontend.
 - Worker processor files are named `<job>_processor.py` (not `<job>.processor.py`, which is not an importable module name).

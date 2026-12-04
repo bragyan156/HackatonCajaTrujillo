@@ -10,6 +10,7 @@ import anthropic
 import httpx2
 import pytest
 from PIL import Image
+from pydantic import SecretStr
 
 from core.config import Settings
 from core.container import build_image_extractor
@@ -146,8 +147,12 @@ async def test_api_errors_become_extraction_errors() -> None:
 
 
 async def test_without_an_api_key_extraction_is_disabled() -> None:
-    assert isinstance(build_image_extractor(Settings()), UnconfiguredImageDataExtractor)
-    configured = build_image_extractor(Settings(anthropic_api_key="sk-test"))
+    assert isinstance(
+        build_image_extractor(Settings(_env_file=None)), UnconfiguredImageDataExtractor
+    )
+    configured = build_image_extractor(
+        Settings(_env_file=None, anthropic_api_key=SecretStr("sk-test"))
+    )
     assert isinstance(configured, ClaudeImageDataExtractor)
     with pytest.raises(ImageExtractionError, match="ANTHROPIC_API_KEY"):
         await UnconfiguredImageDataExtractor().extract(b"", "image/png")

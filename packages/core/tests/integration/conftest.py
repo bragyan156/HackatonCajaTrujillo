@@ -45,17 +45,5 @@ async def session_factory(engine: AsyncEngine) -> AsyncIterator[SessionFactory]:
     factory = create_session_factory(engine)
     yield factory
     async with factory() as session, session.begin():
-        for table in (
-            "evidence",
-            "predictions_batches",
-            "model_versions",
-            "models",
-            "training_jobs",
-            "cleaning_runs",
-            "cleaning_pipelines",
-            "extraction_runs",
-            "sources",
-        ):
-            await session.execute(text(f"delete from {table}"))
-        await session.execute(text("delete from datasets"))
+        await session.execute(text("delete from evidence"))
         await session.execute(text("delete from jobs"))

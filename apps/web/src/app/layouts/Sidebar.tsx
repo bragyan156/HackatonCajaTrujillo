@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router'
 import { useSesion } from '@/app/sesion'
-import { gruposDe } from '@/app/navegacion'
+import { modulosDe } from '@/app/navegacion'
 import type { Perfil } from '@/lib/api/types'
+import type { ModuloNav } from '@/app/navegacion'
 
 export function Sidebar() {
   const { perfil } = useSesion()
-  return <MenuEscritorio perfil={perfil} grupos={gruposDe(perfil.id)} />
+  const modulos = modulosDe(perfil.id)
+  return <MenuEscritorio perfil={perfil} modulos={modulos} />
 }
 
-function MenuEscritorio({ perfil, grupos }: { perfil: Perfil; grupos: ReturnType<typeof gruposDe> }) {
+function MenuEscritorio({ perfil, modulos }: { perfil: Perfil; modulos: ModuloNav[] }) {
   const [encima, setEncima] = useState(false)
   const [focoTeclado, setFocoTeclado] = useState(false)
   const contraido = !encima && !focoTeclado
@@ -33,36 +35,29 @@ function MenuEscritorio({ perfil, grupos }: { perfil: Perfil; grupos: ReturnType
       </div>
 
       <nav id="navegacion-escritorio" aria-label="Módulos" className="flex-1 overflow-y-auto px-3 py-5">
-        {grupos.map(({ titulo, modulos }, g) => (
-          <div key={titulo ?? 'principal'} className={g > 0 ? 'mt-5 border-t border-divisor pt-5' : ''}>
-            {titulo ? (
-              <p className={contraido ? 'sr-only' : 'etiqueta mb-2 px-3 text-gris'}>{titulo}</p>
-            ) : null}
-            <ul className="space-y-1" {...(titulo ? { 'aria-label': titulo } : {})}>
-              {modulos.map(({ ruta, etiqueta, icono: Icono }) => (
-                <li key={ruta}>
-                  <NavLink
-                    to={ruta}
-                    aria-label={etiqueta}
-                    title={contraido ? etiqueta : undefined}
-                    className={({ isActive }) =>
-                      `relative flex min-h-11 items-center gap-3 rounded-control text-dato text-white transition-colors ${
-                        contraido ? 'justify-center' : 'px-3'
-                      } ${
-                        isActive
-                          ? 'bg-hover font-medium before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-rojo'
-                          : 'hover:bg-hover'
-                      }`
-                    }
-                  >
-                    <Icono className="size-5 shrink-0" weight="duotone" aria-hidden />
-                    {!contraido ? etiqueta : null}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <ul className="space-y-1">
+          {modulos.map(({ ruta, etiqueta, icono: Icono }) => (
+            <li key={ruta}>
+              <NavLink
+                to={ruta}
+                aria-label={etiqueta}
+                title={contraido ? etiqueta : undefined}
+                className={({ isActive }) =>
+                  `relative flex min-h-11 items-center gap-3 rounded-control text-dato text-white transition-colors ${
+                    contraido ? 'justify-center' : 'px-3'
+                  } ${
+                    isActive
+                      ? 'bg-hover font-medium before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-rojo'
+                      : 'hover:bg-hover'
+                  }`
+                }
+              >
+                <Icono className="size-5 shrink-0" weight="duotone" aria-hidden />
+                {!contraido ? etiqueta : null}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <div className={`border-t border-divisor py-5 ${contraido ? 'px-3' : 'px-5'}`}>
