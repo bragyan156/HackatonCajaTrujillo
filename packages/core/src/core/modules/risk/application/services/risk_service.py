@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from core.modules.risk.application.ports import RiskModelPort
 from core.modules.risk.domain.errors import HazardNotSupportedError
@@ -11,6 +12,9 @@ from core.modules.risk.domain.value_objects import (
     validate_ubigeos,
 )
 from core.shared.application.ports import ClockPort
+
+# Forecast days are calendar days in Peru, where the agencies are.
+REFERENCE_TZ = ZoneInfo("America/Lima")
 
 _Key = tuple[Hazard, int, frozenset[str], str]
 
@@ -39,7 +43,7 @@ class RiskService:
         if hazard not in self._model.supported_hazards():
             raise HazardNotSupportedError(hazard.value)
         now = self._clock.now()
-        as_of = now.date()
+        as_of = now.astimezone(REFERENCE_TZ).date()
         key: _Key = (hazard, horizon, frozenset(codes), as_of.isoformat())
         cached = self._cache.get(key)
         if cached is not None and cached[0] > now:

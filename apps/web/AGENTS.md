@@ -1,6 +1,6 @@
 # apps/web (@repo/web)
 
-React 19 + Vite 8 + TypeScript 6, Tailwind 4, React Router (data router), TanStack Query 5, Zustand 5,
+React 19 + Vite 8 + TypeScript 6, Tailwind 4, React Router (data router), TanStack Query 5,
 react-hook-form + zod 4, Supabase JS (auth only). UI: the CAUCE design (Spanish identifiers: `src/components`, `src/styles/tokens.css`, `src/app/layouts`). API types and client: `@repo/api-client`.
 
 ## Commands (run from the repository root with `pnpm --filter @repo/web <script>`)

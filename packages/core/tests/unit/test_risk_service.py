@@ -164,3 +164,12 @@ async def test_failures_are_not_cached() -> None:
     model.failing = False
     assert (await service.forecast(["130101"], Hazard.RAINFALL, 30)).forecasts
     assert model.calls == 2
+
+
+async def test_reference_day_is_the_date_in_lima_not_utc() -> None:
+    # 02:00 UTC on Dec 4 is still 21:00 on Dec 3 in Lima (UTC-5).
+    late_evening = FixedClock(datetime(2026, 12, 4, 2, tzinfo=UTC))
+    service, _, _ = make(clock=late_evening)
+    batch = await service.forecast(["130101"], Hazard.RAINFALL, 7)
+    # The series starts the day after the reference day.
+    assert batch.forecasts[0].series[0].date == date(2026, 12, 4)

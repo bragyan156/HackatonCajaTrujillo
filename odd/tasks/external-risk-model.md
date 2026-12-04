@@ -25,8 +25,8 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
 | T1 | S3, S4, S5 | delegated (writer: parallel with T2; main tree) | done | Removed the 7 ML modules, the `/jobs` API, 4 worker processors, the web lab (9 features), happy-path e2e and the ML deps (polars, pandera, scikit-learn, joblib, zustand). Migration 0005 drops the ML tables and ran on the local DB. core unit 91, core integration 35, api 33, worker 5; web+api-client+e2e 11/11 tasks (web 34 tests). |
-| T2 | S1, S2 | delegated (writer: parallel with T1; worktree `../CajaTrujillo-worktrees/risk-model`, because both edit `container.py`, `main.py`, `deps.py`, `config.py`, web mocks and `schema.ts`) | in progress | |
-| T3 | S5, S6 | inline (parent) | pending | merge T2 into the branch and regenerate `schema.ts`; independent verifier (Risk items 1 and 5: drop-table migration, dependency removal); remote apply after the user's OK; final checks |
+| T2 | S1, S2 | delegated (writer: parallel with T1; worktree `../CajaTrujillo-worktrees/risk-model`, because both edit `container.py`, `main.py`, `deps.py`, `config.py`, web mocks and `schema.ts`) | done | 0797bf2, merged in bf7219a. RED: 3 collection errors, then 10/11 and 5/5 failures; GREEN: core risk 61, API risk 11, web monitor 6. |
+| T3 | S5, S6 | inline (parent) | in progress | merge T2 into the branch and regenerate `schema.ts`; independent verifier (Risk items 1 and 5: drop-table migration, dependency removal); remote apply after the user's OK; final checks |
 
 ## Log
 
@@ -43,3 +43,18 @@ Quoted fragments are verbatim from the Log. Lines marked **Assumption** are pare
   - The parent emptied `supabase/seed.sql`, which inserted into `datasets`, and rewrote the module list in `apps/api/AGENTS.md`.
   - The parent also dropped the `sklearn`/`joblib` mypy override and the unused `stores/ui-store.ts` together with `zustand`.
   - Two pre-existing core unit tests built `Settings()` from the developer's real `.env`, which holds the gateway keys, so they failed on this machine. They now pass `_env_file=None`, and one had a `str` where `SecretStr` was expected.
+- **L6** (2026-12-03, parent):
+  - T2 merged in bf7219a. Conflicts in `container.py`, `main.py`, `deps.py`, `testing/container.py` and `test_config_and_container.py` were resolved by keeping the removals plus the risk wiring. `schema.ts` was regenerated: the API now exposes only `/me`, `/evidence*` and `/risk/*`.
+  - The parent added `core.modules.risk` to `.importlinter` and marked `/clima` as real in `docs/modulos-frontend.md`.
+  - The dev API had hung mid-reload; the parent restarted the API and the worker.
+  - Chrome check as the gerente: `/clima` reads "Zona Norte · modelo simulado" and otherwise looks as before. The nav has only the prototype modules.
+  - e2e: 27/27 against :5173.
+- **L7** (2026-12-03, independent verifier on c866c88..bf7219a): no blockers; S1-S6 met.
+  - Migration 0005 was applied twice to a scratch DB: idempotent, FK-safe, and it drops only the 10 ML tables.
+  - `uv lock --check` and a frozen pnpm install pass. No import of a removed dependency remains.
+  - The parent fixed three advisories, with RED observed first:
+    - The forecast reference day used the UTC date; it now uses the Lima date (`test_reference_day_is_the_date_in_lima_not_utc`).
+    - A window spanning two months read "28 al 3 ene"; it now reads "28 dic al 3 ene" (`prediccion.test.ts`).
+    - `apps/web/AGENTS.md` still listed Zustand.
+  - Left as is, following the contract: every 422 from the model maps to `hazard_not_supported`.
+  - Core unit tests: 155. Web tests: 42.

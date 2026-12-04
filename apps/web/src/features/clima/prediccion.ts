@@ -18,9 +18,11 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'o
 
 /** `2026-12-21`, `2026-12-29` -> `21 al 29 dic`. */
 export function formatearVentana(inicio: string, fin: string): string {
-  const [, , diaInicio] = inicio.split('-').map(Number)
+  const [, mesInicio, diaInicio] = inicio.split('-').map(Number)
   const [, mesFin, diaFin] = fin.split('-').map(Number)
-  return `${diaInicio} al ${diaFin} ${MESES[(mesFin ?? 1) - 1]}`
+  const finTexto = `${diaFin} ${MESES[(mesFin ?? 1) - 1]}`
+  if (mesInicio === mesFin) return `${diaInicio} al ${finTexto}`
+  return `${diaInicio} ${MESES[(mesInicio ?? 1) - 1]} al ${finTexto}`
 }
 
 /** The label of the forecast source shown in the page eyebrow. */
