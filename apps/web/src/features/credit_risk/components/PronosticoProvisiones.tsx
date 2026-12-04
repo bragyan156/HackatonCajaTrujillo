@@ -162,7 +162,7 @@ export function PronosticoProvisiones() {
       {contenido}
       <div className="mt-6">
         <Desplegable titulo="Origen y criterios del pronóstico">
-          <p className="max-w-3xl text-dato leading-relaxed text-tinta-2">El modelo usa clima histórico público de SENAMHI, ENFEN, CENEPRED e INDECI sobre una cartera sintética de demostración.</p>
+          <p className="max-w-3xl text-dato leading-relaxed text-tinta-2">El modelo usa clima histórico público de SENAMHI, ENFEN, CENEPRED e INDECI sobre la cartera sintética guardada en la base de datos.</p>
           <p className="mt-3 max-w-3xl text-dato leading-relaxed text-gris">El worker actualiza las cifras al generar un nuevo pronóstico. Las barras comparan hasta diez distritos con gasto esperado positivo, no su probabilidad de lluvia.</p>
         </Desplegable>
       </div>

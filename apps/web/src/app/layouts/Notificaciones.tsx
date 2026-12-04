@@ -22,7 +22,7 @@ interface Aviso {
   tono: string
 }
 
-/** Bandeja de avisos internos. Los datos siguen siendo de demostración. */
+/** Bandeja de avisos internos: cartera y vigilancia del modelo, más las evidencias por revisar. */
 export function Notificaciones({ cerrar }: { cerrar: () => void }) {
   const { perfil, escenario } = useSesion()
   const cartera = useCartera()
@@ -109,7 +109,7 @@ export function Notificaciones({ cerrar }: { cerrar: () => void }) {
         })}
       </ul>
       <p className="mt-6 border-t border-divisor pt-4 text-meta leading-relaxed text-gris">
-        Los avisos combinan cartera y vigilancia de demostración con evidencias guardadas en el servidor. No son alertas oficiales ni mensajes enviados al cliente.
+        Los avisos combinan la cartera y la vigilancia del modelo con las evidencias guardadas en el servidor. No son alertas oficiales ni mensajes enviados al cliente.
       </p>
     </PanelLateral>
   )

@@ -20,6 +20,11 @@ import { establecerVigilancia } from '@/lib/mock/vigilancia'
 import { establecerZona, type AgenciaResumen } from '@/lib/mock/zona'
 import type { PortfolioClient, PortfolioData, PortfolioMonitor, Workspace } from './types'
 
+/** Assumption: contacts one advisor can make in a week. No capacity data is recorded yet. */
+export const CAPACIDAD_SEMANAL_POR_ASESOR = 12
+/** Assumption: share of the expected loss that remains after an intervention. */
+export const PERDIDA_RESTANTE_CON_INTERVENCION = 0.8
+
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 const MESES_LARGOS = [
   'Enero',
@@ -173,7 +178,7 @@ export function cargarPortafolio({ workspace, clients, trend, monitor }: Portfol
   const prioritarios = cartera.filter(
     (c) => c.nivelRiesgo === 'critico' || c.nivelRiesgo === 'vulnerable',
   ).length
-  const capacidad = workspace.advisors.length * 12
+  const capacidad = workspace.advisors.length * CAPACIDAD_SEMANAL_POR_ASESOR
   establecerCartera({
     cartera,
     distribucion,
@@ -205,7 +210,7 @@ export function cargarPortafolio({ workspace, clients, trend, monitor }: Portfol
       carteraTotal: a.saldo_capital,
       clientesCriticos: n.critico,
       clientesPrioritarios: n.critico + n.vulnerable,
-      capacidadSemanal: a.asesores * 12,
+      capacidadSemanal: a.asesores * CAPACIDAD_SEMANAL_POR_ASESOR,
       contactadosSemana: 0,
       perdidaProxy: Math.max(0, a.gasto_provisiones_esperado),
       latitud: prob?.latitud,
@@ -230,7 +235,7 @@ export function cargarPortafolio({ workspace, clients, trend, monitor }: Portfol
       clientesPrioritarios: prioritarios,
       clientesCriticos: distribucion[0]!.clientes,
       perdidaProxy: perdida,
-      perdidaConIntervencion: Math.round(perdida * 0.8),
+      perdidaConIntervencion: Math.round(perdida * PERDIDA_RESTANTE_CON_INTERVENCION),
       capacidadSemanal: capacidad,
       contactadosSemana: 0,
     },
@@ -242,9 +247,9 @@ export function cargarPortafolio({ workspace, clients, trend, monitor }: Portfol
     avatar: '',
     agencia: a.agencia,
     disponibilidad: 'disponible',
-    capacidadSemanal: 12,
+    capacidadSemanal: CAPACIDAD_SEMANAL_POR_ASESOR,
     contactosProgramados: Math.min(
-      12,
+      CAPACIDAD_SEMANAL_POR_ASESOR,
       conteo(a.clientes_por_nivel).critico + conteo(a.clientes_por_nivel).vulnerable,
     ),
   }))

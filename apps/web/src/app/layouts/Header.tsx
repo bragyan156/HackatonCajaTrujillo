@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { PanelLateral } from '@/components/PanelLateral'
 import { useSesion } from '@/app/sesion'
+import { CAPACIDAD_SEMANAL_POR_ASESOR } from '@/features/portfolio/cargar'
 import logo from '@/assets/marca/cauce-logo.png'
 import { Notificaciones } from './Notificaciones'
 import { MenuUsuario } from './MenuUsuario'
@@ -63,11 +64,11 @@ export function Header({ abrirMenu }: { abrirMenu: () => void }) {
       {informacion ? (
         <PanelLateral modal titulo="Información del prototipo" cerrar={cerrarInformacion}>
           <dl className="space-y-6 text-dato">
-            <div><dt className="mb-2 font-semibold text-white">Origen de la información</dt><dd className="text-tinta-2">La cartera y sus indicadores usan datos de demostración. El monitor consulta la predicción del modelo cuando está disponible; sus eventos de vigilancia no son avisos oficiales descargados.</dd></div>
-            <div><dt className="mb-2 font-semibold text-white">Alcance de las cifras</dt><dd className="text-tinta-2">Los indicadores representan 10 000 créditos. El equipo muestra 4 asesores y una muestra de 8 clientes; la disponibilidad es simulada. El mes de corte cambia cifras, distribución y gráfico hasta esa fecha. Las fotografías mensuales son ficticias y los saldos no se suman entre meses.</dd></div>
+            <div><dt className="mb-2 font-semibold text-white">Origen de la información</dt><dd className="text-tinta-2">Todos los datos son sintéticos, creados para este proyecto. La cartera, los asesores y el pronóstico del modelo se leen de la base de datos a través de la API. Los avisos de vigilancia salen del modelo de lluvias; no son avisos oficiales descargados.</dd></div>
+            <div><dt className="mb-2 font-semibold text-white">Alcance de las cifras</dt><dd className="text-tinta-2">Cada asesor ve solo sus clientes; el jefe ve toda la zona. La cobertura supone {CAPACIDAD_SEMANAL_POR_ASESOR} contactos por asesor a la semana, y la disponibilidad del equipo todavía no se registra. El mes de corte cambia cifras, distribución y gráfico hasta esa fecha; los saldos no se suman entre meses.</dd></div>
             <div><dt className="mb-2 font-semibold text-white">Atraso y riesgo</dt><dd className="text-tinta-2">El saldo con atraso suma capital de créditos con al menos un día de atraso, no cuotas vencidas ni mora regulatoria. El riesgo predictivo puede incluir créditos al día. Ninguna estimación aprueba ni modifica un crédito.</dd></div>
             <div><dt className="mb-2 font-semibold text-white">Mapa y conexiones</dt><dd className="text-tinta-2">Las ubicaciones señalan ciudades aproximadas, no oficinas verificadas. El monitor obtiene la predicción de la API; la cartografía de OpenStreetMap requiere conexión. Si el mapa no carga, usa el selector de agencias.</dd></div>
-            <div><dt className="mb-2 font-semibold text-white">Registros y evidencias</dt><dd className="text-tinta-2">Contactos, propuestas y seguimiento se guardan en este navegador. Las evidencias (fotos y documentos) se guardan en el servidor y sus datos se leen con IA; usa solo archivos de demostración. No se envían mensajes ni se ejecutan cambios contractuales. El acceso usa tu cuenta real, pero el perfil que ves (jefe o asesor) usa datos de demostración.</dd></div>
+            <div><dt className="mb-2 font-semibold text-white">Registros y evidencias</dt><dd className="text-tinta-2">Contactos, propuestas y seguimiento se guardan en este navegador. Las evidencias (fotos y documentos) se guardan en el servidor y sus datos se leen con IA; usa solo archivos de demostración. No se envían mensajes ni se ejecutan cambios contractuales. El acceso usa tu cuenta real y tu perfil (jefe o asesor) sale de tu rol.</dd></div>
           </dl>
         </PanelLateral>
       ) : null}

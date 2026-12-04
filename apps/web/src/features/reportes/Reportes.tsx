@@ -79,7 +79,7 @@ export function Reportes() {
         <div className="rounded-superficie border border-divisor bg-superficie p-4 [&_.numero]:text-subtitulo sm:p-5 sm:[&_.numero]:text-titulo"><Cifra etiqueta="Pérdida potencial proxy" valor={formatearSoles(perdida)} /></div>
       </div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-meta text-gris">
-        <span className="rounded-full border border-divisor px-3 py-1">Cartera de demostración</span>
+        <span className="rounded-full border border-divisor px-3 py-1">Cartera sintética · base de datos</span>
         <span>{escenario.nombre}</span>
       </div>
       <Pestanas
@@ -103,7 +103,7 @@ export function Reportes() {
           </>
         ) : null}
         {vista === 'evidencias' ? (
-          <ResumenEvidencia titulo="Evidencia de la zona" descripcion="Documentos confirmados por los asesores. No incluye la cartera de demostración." detalle />
+          <ResumenEvidencia titulo="Evidencia de la zona" descripcion="Documentos confirmados por los asesores." detalle />
         ) : null}
       </Pestanas>
     </div>
