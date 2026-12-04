@@ -26,6 +26,8 @@ forbidden_modules =
     httpx
     jwt
     pydantic_settings
+    anthropic
+    PIL
     core.shared.infrastructure
     core.modules.*.infrastructure
 
@@ -48,3 +50,4 @@ containers =
     core.modules.model_registry
     core.modules.training
     core.modules.inference
+    core.modules.evidence

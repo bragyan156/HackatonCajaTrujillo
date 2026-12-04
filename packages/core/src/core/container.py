@@ -6,6 +6,7 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 
 from collections.abc import Mapping
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from core.config import Settings
@@ -29,6 +30,15 @@ from core.modules.dataset import (
     SqlAlchemyDatasetRepository,
     SqlAlchemyDatasetVersionRepository,
     TabularFilePort,
+)
+from core.modules.evidence import (
+    ClaudeImageDataExtractor,
+    EvidenceRepositoryPort,
+    EvidenceService,
+    ImageDataExtractorPort,
+    OpenAICompatibleImageDataExtractor,
+    SqlAlchemyEvidenceRepository,
+    UnconfiguredImageDataExtractor,
 )
 from core.modules.extraction import (
     ExtractionRunRepositoryPort,
@@ -113,6 +123,8 @@ class Container:
         model_artifacts: ModelArtifactStoragePort,
         prediction_batch_repository: PredictionBatchRepositoryPort,
         predictor: PredictorPort,
+        evidence_repository: EvidenceRepositoryPort,
+        image_extractor: ImageDataExtractorPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -139,6 +151,8 @@ class Container:
         self.model_artifacts = model_artifacts
         self.prediction_batch_repository = prediction_batch_repository
         self.predictor = predictor
+        self.evidence_repository = evidence_repository
+        self.image_extractor = image_extractor
         self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
@@ -197,6 +211,9 @@ class Container:
             clock,
             ids,
         )
+        self.evidence_service = EvidenceService(
+            evidence_repository, storage, image_extractor, self.job_service, clock, ids
+        )
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -206,6 +223,26 @@ class Container:
             await close()
         if self.engine is not None:
             await self.engine.dispose()
+
+
+def build_image_extractor(settings: Settings) -> ImageDataExtractorPort:
+    """An OpenAI-compatible gateway when its URL and key are set, else Claude when
+    ``ANTHROPIC_API_KEY`` is set; otherwise extraction is disabled."""
+
+    def secret(value: SecretStr | None) -> str:
+        return value.get_secret_value().strip() if value else ""
+
+    gateway_key = secret(settings.image_extraction_api_key)
+    if settings.image_extraction_base_url.strip() and gateway_key:
+        return OpenAICompatibleImageDataExtractor(
+            base_url=settings.image_extraction_base_url.strip(),
+            api_key=gateway_key,
+            model=settings.image_extraction_model,
+        )
+    key = secret(settings.anthropic_api_key)
+    if not key:
+        return UnconfiguredImageDataExtractor()
+    return ClaudeImageDataExtractor(api_key=key, model=settings.image_extraction_model)
 
 
 def build_container(settings: Settings) -> Container:
@@ -261,6 +298,8 @@ def build_container(settings: Settings) -> Container:
         model_artifacts=BucketModelArtifactStorage(storage),
         prediction_batch_repository=SqlAlchemyPredictionBatchRepository(session_factory),
         predictor=JoblibModelPredictor(),
+        evidence_repository=SqlAlchemyEvidenceRepository(session_factory),
+        image_extractor=build_image_extractor(settings),
     )
     container.engine = engine
     return container

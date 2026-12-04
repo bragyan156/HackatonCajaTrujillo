@@ -9,4 +9,5 @@ TASK_NAMES: dict[str, str] = {
     "cleaning": "worker.cleaning",
     "training": "worker.training",
     "batch_inference": "worker.batch_inference",
+    "image_extraction": "worker.image_extraction",
 }

@@ -46,6 +46,7 @@ async def session_factory(engine: AsyncEngine) -> AsyncIterator[SessionFactory]:
     yield factory
     async with factory() as session, session.begin():
         for table in (
+            "evidence",
             "predictions_batches",
             "model_versions",
             "models",

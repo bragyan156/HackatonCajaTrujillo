@@ -13,6 +13,7 @@ PROCESSOR_MODULES = [
     "worker.processors.cleaning_processor",
     "worker.processors.training_processor",
     "worker.processors.batch_inference_processor",
+    "worker.processors.image_extraction_processor",
     "worker.processors.maintenance_processor",
 ]
 

@@ -14,6 +14,7 @@ class JobType(StrEnum):
     CLEANING = "cleaning"
     TRAINING = "training"
     BATCH_INFERENCE = "batch_inference"
+    IMAGE_EXTRACTION = "image_extraction"
 
 
 class JobStatus(StrEnum):
