@@ -50,7 +50,9 @@ function renderApp(path: string, current: Session | null) {
   auth.state.listeners.clear()
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
@@ -78,7 +80,9 @@ describe('acceso y perfil real', () => {
   })
 
   it('muestra el mensaje de Supabase cuando el acceso falla', async () => {
-    vi.mocked(authApi.signInWithPassword).mockRejectedValueOnce(new Error('Invalid login credentials'))
+    vi.mocked(authApi.signInWithPassword).mockRejectedValueOnce(
+      new Error('Invalid login credentials'),
+    )
     renderApp('/login', null)
     await userEvent.type(await screen.findByLabelText('Correo'), 'persona@cajatrujillo.test')
     await userEvent.type(screen.getByLabelText('Contraseña'), 'mala')
@@ -91,7 +95,9 @@ describe('acceso y perfil real', () => {
   it('admin ve el panel del jefe', async () => {
     useRole('admin')
     renderApp('/dashboard', session)
-    expect(await screen.findByRole('heading', { name: 'Estado general de la cartera' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Estado general de la cartera' }),
+    ).toBeInTheDocument()
   })
 
   it('analyst ve el panel del asesor', async () => {
@@ -118,11 +124,27 @@ describe('acceso y perfil real', () => {
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
   })
 
+  it('sin datos de ejemplo, avisa que la cartera no cargó en vez de inventarla', async () => {
+    env.datosDeEjemplo = false
+    try {
+      useRole('admin')
+      renderApp('/dashboard', session)
+      expect(await screen.findByText('No pudimos cargar la cartera')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: 'Estado general de la cartera' }),
+      ).not.toBeInTheDocument()
+    } finally {
+      env.datosDeEjemplo = true
+    }
+  })
+
   it('mantiene el escenario de referencia aunque haya una selección anterior', async () => {
     useRole('admin')
     localStorage.setItem('cauce.escenario.v1', 'esc-2026-moderado')
     renderApp('/dashboard', session)
-    expect(await screen.findByRole('heading', { name: 'Estado general de la cartera' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Estado general de la cartera' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Lluvias intensas, severidad fuerte')).toBeInTheDocument()
   })
 })

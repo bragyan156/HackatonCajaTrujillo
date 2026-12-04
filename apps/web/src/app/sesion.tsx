@@ -4,10 +4,11 @@ import { Boton } from '@/components/Boton'
 import { Cargando, Vacio } from '@/components/Estados'
 import { useAuth } from '@/features/auth/hooks/auth-context'
 import { useMe } from '@/features/auth/hooks/use-me'
-import { cargarPortafolio } from '@/features/portfolio/cargar'
+import { cargarPortafolio, escenarioDe } from '@/features/portfolio/cargar'
 import { usePortfolioData } from '@/features/portfolio/hooks/use-portfolio'
 import type { Me } from '@/features/auth/api/me-api'
 import type { Escenario, Perfil } from '@/lib/api/types'
+import { env } from '@/lib/env'
 import { ESCENARIOS } from '@/lib/mock/escenarios'
 import { PERFILES } from '@/lib/mock/perfiles'
 
@@ -38,10 +39,18 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const me = useMe()
   const { signOut } = useAuth()
   const usuario = me.data
-  // Synthetic portfolio + model forecast from the API. If it is unavailable the screens keep
-  // the bundled sample data (tests run that way).
+  // Synthetic portfolio + model forecast from the API (database). Without it the app shows an
+  // error; only tests fall back to the bundled sample data (env.datosDeEjemplo).
   const portafolio = usePortfolioData(Boolean(usuario))
-  const perfilApi = useMemo(() => (portafolio.data ? cargarPortafolio(portafolio.data) : null), [portafolio.data])
+  const perfilApi = useMemo(
+    () => (portafolio.data ? cargarPortafolio(portafolio.data) : null),
+    [portafolio.data],
+  )
+  const escenarioApi = useMemo(
+    () =>
+      portafolio.data ? escenarioDe(portafolio.data.workspace, portafolio.data.monitor) : null,
+    [portafolio.data],
+  )
 
   const valor = useMemo<SesionValor | null>(() => {
     if (!usuario) return null
@@ -51,9 +60,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       rol: usuario.role,
       // Fail closed: only roles known to write get write actions.
       soloLectura: usuario.role !== 'admin' && usuario.role !== 'analyst',
-      escenario: ESCENARIO_INICIAL,
+      escenario: escenarioApi ?? ESCENARIO_INICIAL,
     }
-  }, [usuario, perfilApi])
+  }, [usuario, perfilApi, escenarioApi])
 
   if (me.isError) {
     return (
@@ -74,6 +83,23 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   }
   if (!valor) return <Cargando etiqueta="Cargando tu perfil" />
   if (portafolio.isPending) return <Cargando etiqueta="Cargando la cartera" />
+  if (portafolio.isError && !env.datosDeEjemplo) {
+    return (
+      <Vacio
+        icono={WarningCircleIcon}
+        titulo="No pudimos cargar la cartera"
+        descripcion="La cartera y el pronóstico salen de la base de datos. Revisa que la API esté encendida e inténtalo de nuevo."
+        accion={
+          <div className="flex gap-3">
+            <Boton onClick={() => void portafolio.refetch()}>Reintentar</Boton>
+            <Boton variante="discreto" onClick={() => void signOut()}>
+              Cerrar sesión
+            </Boton>
+          </div>
+        }
+      />
+    )
+  }
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>
 }
 
