@@ -1,4 +1,5 @@
 import { WarningCircleIcon } from '@phosphor-icons/react'
+import { ApiError } from '@repo/api-client'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import { Boton } from '@/components/Boton'
 import { Cargando, Vacio } from '@/components/Estados'
@@ -56,24 +57,29 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   }, [usuario, perfilApi])
 
   if (me.isError) {
+    const sesionRechazada = me.error instanceof ApiError && me.error.status === 401
     return (
-      <Vacio
-        icono={WarningCircleIcon}
-        titulo="No pudimos cargar tu perfil"
-        descripcion="Revisa tu conexión e inténtalo de nuevo."
-        accion={
-          <div className="flex gap-3">
-            <Boton onClick={() => void me.refetch()}>Reintentar</Boton>
-            <Boton variante="discreto" onClick={() => void signOut()}>
-              Cerrar sesión
-            </Boton>
-          </div>
-        }
-      />
+      <main className="grid min-h-dvh place-items-center bg-fondo px-4 py-8">
+        <div className="w-full max-w-lg">
+          <Vacio
+            icono={WarningCircleIcon}
+            titulo={sesionRechazada ? 'Tu sesión no es válida' : 'No pudimos cargar tu perfil'}
+            descripcion={sesionRechazada ? 'Cierra sesión y vuelve a entrar con tu cuenta.' : 'Revisa tu conexión e inténtalo de nuevo.'}
+            accion={
+              <div className="flex flex-wrap justify-center gap-3">
+                <Boton onClick={() => void me.refetch()}>Reintentar</Boton>
+                <Boton variante={sesionRechazada ? 'principal' : 'discreto'} onClick={() => void signOut()}>
+                  Cerrar sesión
+                </Boton>
+              </div>
+            }
+          />
+        </div>
+      </main>
     )
   }
-  if (!valor) return <Cargando etiqueta="Cargando tu perfil" />
-  if (portafolio.isPending) return <Cargando etiqueta="Cargando la cartera" />
+  if (!valor) return <Cargando etiqueta="Cargando tu perfil" pantallaCompleta />
+  if (portafolio.isPending) return <Cargando etiqueta="Cargando la cartera" pantallaCompleta />
   return <SesionContexto.Provider value={valor}>{children}</SesionContexto.Provider>
 }
 

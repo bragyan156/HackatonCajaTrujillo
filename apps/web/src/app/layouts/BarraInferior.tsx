@@ -8,14 +8,14 @@ export function BarraInferior() {
   const modulos = modulosDe(perfil.id).filter((m) => m.enMovil)
 
   return (
-    <nav className="area-segura-inferior fixed inset-x-0 bottom-0 z-20 border-t border-divisor bg-superficie-alta lg:hidden">
+    <nav aria-label="Navegación móvil" className="area-segura-inferior fixed inset-x-0 bottom-0 z-20 border-t border-divisor bg-superficie-alta lg:hidden">
       <ul className="flex">
         {modulos.map(({ ruta, etiqueta, icono: Icono }) => (
           <li key={ruta} className="flex-1">
             <NavLink
               to={ruta}
               className={({ isActive }) =>
-                `relative flex flex-col items-center gap-1.5 py-3 transition-colors ${
+                `relative flex min-h-16 flex-col items-center justify-center gap-1.5 px-1 py-3 text-center transition-colors hover:bg-hover active:bg-hover motion-reduce:transition-none ${
                   isActive
                     ? 'text-tinta before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-rojo'
                     : 'text-gris'

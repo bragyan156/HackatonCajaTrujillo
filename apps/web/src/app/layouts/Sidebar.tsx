@@ -28,21 +28,29 @@ function MenuEscritorio({ perfil, modulos }: { perfil: Perfil; modulos: ModuloNa
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocoTeclado(false)
       }}
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-divisor bg-superficie-alta transition-[width] duration-200 motion-reduce:transition-none lg:flex ${
+      data-contraido={contraido}
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-divisor bg-superficie-alta transition-[width] duration-[240ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none lg:flex ${
         contraido ? 'w-[72px]' : 'w-sidebar'
       }`}
     >
-      <div className={`flex h-header shrink-0 items-center ${contraido ? 'justify-center' : 'px-5'}`}>
-        <Link to="/dashboard" aria-label="CAUCE, ir al resumen" className="inline-flex items-center rounded-control">
+      <div className="h-header shrink-0">
+        <Link to="/dashboard" aria-label="CAUCE, ir al resumen" className="relative flex h-full w-full items-center rounded-control">
           <img
-            src={contraido ? simbolo : logo}
-            alt="CAUCE"
-            className={contraido ? 'h-9 w-auto' : 'h-12 w-auto'}
+            src={simbolo}
+            alt={contraido ? 'CAUCE' : ''}
+            aria-hidden={!contraido}
+            className={`absolute left-[18px] h-9 w-auto max-w-none transition-[opacity,transform] duration-200 motion-reduce:transition-none ${contraido ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'}`}
+          />
+          <img
+            src={logo}
+            alt={contraido ? '' : 'CAUCE'}
+            aria-hidden={contraido}
+            className={`absolute left-5 h-12 w-auto max-w-none transition-[opacity,transform] duration-200 motion-reduce:transition-none ${contraido ? 'translate-x-2 opacity-0' : 'translate-x-0 opacity-100'}`}
           />
         </Link>
       </div>
 
-      <nav id="navegacion-escritorio" aria-label="Módulos" className="flex-1 overflow-y-auto px-3 py-5">
+      <nav id="navegacion-escritorio" aria-label="Módulos" className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-5">
         <ul className="space-y-1">
           {modulos.map(({ ruta, etiqueta, icono: Icono }) => (
             <li key={ruta}>
@@ -51,9 +59,7 @@ function MenuEscritorio({ perfil, modulos }: { perfil: Perfil; modulos: ModuloNa
                 aria-label={etiqueta}
                 title={contraido ? etiqueta : undefined}
                 className={({ isActive }) =>
-                  `relative flex min-h-11 items-center gap-3 rounded-control text-dato text-white transition-colors ${
-                    contraido ? 'justify-center' : 'px-3'
-                  } ${
+                  `relative flex min-h-11 items-center rounded-control px-3 text-dato text-white transition-colors motion-reduce:transition-none ${
                     isActive
                       ? 'bg-hover font-medium before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-rojo'
                       : 'hover:bg-hover'
@@ -61,24 +67,23 @@ function MenuEscritorio({ perfil, modulos }: { perfil: Perfil; modulos: ModuloNa
                 }
               >
                 <Icono className="size-5 shrink-0" weight="duotone" aria-hidden />
-                {!contraido ? etiqueta : null}
+                <span aria-hidden={contraido} className={`absolute left-11 whitespace-nowrap transition-[opacity,transform] duration-200 motion-reduce:transition-none ${contraido ? '-translate-x-1 opacity-0' : 'translate-x-0 opacity-100'}`}>{etiqueta}</span>
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className={`border-t border-divisor py-5 ${contraido ? 'px-3' : 'px-5'}`}>
-        {contraido ? (
-          <span title={`${perfil.nombre} · ${perfil.cargo}`} className="flex size-11 items-center justify-center rounded-full bg-hover text-dato text-white">
+      <div className="shrink-0 border-t border-divisor px-3 py-5">
+        <div className="relative h-12">
+          <span aria-hidden={!contraido} title={`${perfil.nombre} · ${perfil.cargo}`} className={`absolute left-0 flex size-11 items-center justify-center rounded-full bg-hover text-dato text-white transition-opacity duration-150 motion-reduce:transition-none ${contraido ? 'opacity-100' : 'opacity-0'}`}>
             {perfil.nombre.split(' ').map((n) => n[0]).join('')}
           </span>
-        ) : (
-          <>
+          <div aria-hidden={contraido} className={`absolute left-2 whitespace-nowrap transition-[opacity,transform] duration-200 motion-reduce:transition-none ${contraido ? '-translate-x-1 opacity-0' : 'translate-x-0 opacity-100'}`}>
             <p className="text-dato font-medium text-white">{perfil.nombre}</p>
             <p className="mt-1 text-meta text-tinta-2">{perfil.cargo}</p>
-          </>
-        )}
+          </div>
+        </div>
       </div>
     </aside>
   )

@@ -77,13 +77,15 @@ describe('acceso y perfil real', () => {
     expect(router.state.location.pathname).toBe('/dashboard')
   })
 
-  it('muestra el mensaje de Supabase cuando el acceso falla', async () => {
+  it('explica el error de acceso en español y conserva los campos', async () => {
     vi.mocked(authApi.signInWithPassword).mockRejectedValueOnce(new Error('Invalid login credentials'))
     renderApp('/login', null)
     await userEvent.type(await screen.findByLabelText('Correo'), 'persona@cajatrujillo.test')
     await userEvent.type(screen.getByLabelText('Contraseña'), 'mala')
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
-    expect(await screen.findByText('Invalid login credentials')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('El correo o la contraseña no coinciden. Revísalos e inténtalo de nuevo.')
+    expect(screen.getByLabelText('Correo')).toHaveValue('persona@cajatrujillo.test')
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('mala')
   })
 
   afterEach(() => localStorage.clear())
@@ -92,6 +94,16 @@ describe('acceso y perfil real', () => {
     useRole('admin')
     renderApp('/dashboard', session)
     expect(await screen.findByRole('heading', { name: 'Estado general de la cartera' })).toBeInTheDocument()
+  })
+
+  it('ofrece un acceso por teclado al contenido y nombra la navegación móvil', async () => {
+    useRole('admin')
+    renderApp('/dashboard', session)
+    await screen.findByRole('heading', { name: 'Estado general de la cartera' })
+    expect(screen.getByRole('link', { name: 'Ir al contenido' })).toHaveAttribute('href', '#contenido-principal')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido-principal')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('navigation', { name: 'Navegación móvil' })).toBeInTheDocument()
   })
 
   it('analyst ve el panel del asesor', async () => {

@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/hooks/auth-context'
 export function RutaProtegida() {
   const { session, loading } = useAuth()
   const { pathname, search, hash } = useLocation()
-  if (loading) return <Cargando etiqueta="Verificando sesión" />
+  if (loading) return <Cargando etiqueta="Verificando sesión" pantallaCompleta />
   if (!session) return <Navigate to="/login" replace state={{ from: `${pathname}${search}${hash}` }} />
   return <Outlet />
 }

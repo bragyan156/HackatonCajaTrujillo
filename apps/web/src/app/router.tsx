@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
-import { Cargando } from '@/components/Estados'
+import { CargaInicial } from '@/components/Estados'
 import { Dashboard } from '@/features/dashboard/Dashboard'
 import { ExpedienteCliente } from '@/features/cartera/ExpedienteCliente'
 import { Pendiente } from '@/features/Pendiente'
@@ -12,12 +12,12 @@ export const routes: RouteObject[] = [
   { path: '/login', element: <PaginaLogin /> },
   {
     element: <RutaProtegida />,
-    HydrateFallback: Cargando,
+    HydrateFallback: CargaInicial,
     children: [
       {
         path: '/',
         element: <LayoutInterno />,
-        HydrateFallback: Cargando,
+        HydrateFallback: CargaInicial,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: 'dashboard', element: <Dashboard /> },

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowUpRightIcon, CloudRainIcon, RoadHorizonIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { WarningCircleIcon } from '@phosphor-icons/react'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { Pestanas } from '@/components/Pestanas'
 import { PanelLateral } from '@/components/PanelLateral'
@@ -8,10 +8,10 @@ import { Selector } from '@/components/Selector'
 import { Semaforo } from '@/components/Semaforo'
 import { Boton } from '@/components/Boton'
 import { Cargando, Vacio } from '@/components/Estados'
-import { VIGILANCIA, FUENTES } from '@/lib/mock/vigilancia'
+import { VIGILANCIA } from '@/lib/mock/vigilancia'
 import { AGENCIAS } from '@/lib/mock/zona'
 import { PELIGROS, type Peligro, type Prediccion } from '@/lib/mock/prediccion'
-import { formatearEntero, formatearFechaCorta, formatearPorcentaje, formatearSoles } from '@/lib/formato'
+import { formatearEntero, formatearPorcentaje, formatearSoles } from '@/lib/formato'
 import { useSesion } from '@/app/sesion'
 import { useCartera } from '@/app/operaciones-contexto'
 import { MapaAgencias } from '@/features/dashboard/MapaAgencias'
@@ -19,6 +19,7 @@ import { DetallePrediccion } from './PrediccionAgencia'
 import { usePortfolioMonitor } from '@/features/portfolio/hooks/use-portfolio'
 import { etiquetaMes } from '@/features/portfolio/cargar'
 import type { AgencyOutlook } from '@/features/portfolio/types'
+import { Vigilancia } from './Vigilancia'
 
 /** The rainfall model forecasts by month, up to 6 months ahead. */
 const VENTANAS = [1, 2, 3, 6].map((m) => ({ valor: String(m), etiqueta: m === 1 ? '1 mes' : `${m} meses` }))
@@ -128,30 +129,10 @@ export function MonitorRiesgos() {
       <div id="vigilancia" className="scroll-mt-24">
         <Seccion titulo="Escenarios de vigilancia">
           <Pestanas etiqueta="Tipo de vigilancia" items={[{ id: 'clima', titulo: 'Clima' }, { id: 'via', titulo: 'Interrupciones viales' }]} valor={tipo} cambiar={setTipo}>
-          <ul className="mb-10 divide-y divide-divisor border-t border-divisor">
-            {visibles.map((v) => {
-              const Icono = tipo === 'clima' ? CloudRainIcon : RoadHorizonIcon
-              return (
-                <li key={v.id}>
-                  <button type="button" onClick={() => setSeleccionado(v)} aria-haspopup="dialog" className="flex w-full items-start gap-4 py-6 text-left hover:bg-superficie">
-                    <Icono weight="duotone" className="mt-1 size-6 shrink-0 text-tinta-2" aria-hidden />
-                    <span className="min-w-0 flex-1"><span className="block text-cuerpo font-medium text-white">{v.titulo}</span><span className="mt-2 block text-dato text-gris">{v.zona}</span></span>
-                    <span className="hidden text-meta text-gris sm:block">{formatearFechaCorta(v.fecha)}</span>
-                    <Semaforo nivel={v.nivel} />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {visibles.length === 0 ? <p className="mb-10 text-dato text-gris">Sin escenarios de este tipo en tu ámbito.</p> : null}
+            <Vigilancia alertas={visibles} seleccionar={setSeleccionado} />
           </Pestanas>
         </Seccion>
       </div>
-      <Seccion titulo="Fuentes públicas">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {FUENTES.map((f) => <a key={f.nombre} href={f.url} target="_blank" rel="noreferrer" className="rounded-superficie border border-divisor bg-superficie p-5 hover:bg-hover"><span className="flex justify-between font-medium text-white">{f.nombre}<ArrowUpRightIcon size={17} aria-hidden /></span><span className="mt-2 block text-meta text-gris">{f.uso}</span></a>)}
-        </div>
-      </Seccion>
       {seleccionado ? <PanelLateral titulo={seleccionado.titulo} subtitulo={seleccionado.zona} cerrar={cerrar}>
         <Semaforo nivel={seleccionado.nivel} />
         <p className="my-6 text-dato leading-relaxed text-tinta-2">{seleccionado.detalle}</p>

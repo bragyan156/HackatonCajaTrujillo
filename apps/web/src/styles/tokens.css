@@ -10,6 +10,7 @@
   /* Marca */
   --color-rojo: #f5220f;
   --color-rojo-hondo: #b8180b;
+  --color-rojo-presionado: #9e1509;
 
   /* Superficies */
   --color-fondo: #000000;
@@ -96,6 +97,10 @@
     outline-offset: 2px;
   }
 
+  :where(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin-block: 6rem;
+  }
+
   ::selection {
     background-color: var(--color-rojo);
     color: #fff;
@@ -132,8 +137,28 @@
   padding: 10px 12px;
   color: var(--color-tinta);
   font-family: var(--font-interfaz);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
+}
+
+.campo {
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.campo:hover:not(:disabled) {
+  border-color: var(--color-gris);
+}
+
+.campo[aria-invalid='true'] {
+  border-color: var(--color-critico);
+}
+
+@media (min-width: 1024px) {
+  .campo { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo { transition: none; }
 }
 
 @keyframes selector-entrada {
@@ -151,12 +176,57 @@
 }
 
 @keyframes panel-entrada {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from { opacity: 0.65; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .panel-deslizante[open] {
-  animation: panel-entrada 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: panel-entrada 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel-modal[open],
+.vista-suave {
+  animation: contenido-entrada 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes contenido-entrada {
+  from { opacity: 0.65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.expediente-indice {
+  position: sticky;
+  z-index: 20;
+  isolation: isolate;
+  border-bottom: 1px solid var(--color-divisor);
+  background: var(--color-fondo);
+  box-shadow: 0 6px 12px -10px rgb(0 0 0 / 50%);
+}
+
+.expediente-continuo--panel .expediente-indice {
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+  background: var(--color-superficie);
+}
+
+.expediente-bloque {
+  padding-top: 1.5rem;
+  scroll-margin-top: calc(var(--spacing-header) + 5rem);
+}
+
+.expediente-continuo--panel .expediente-bloque {
+  scroll-margin-top: 5rem;
+}
+
+.expediente-bloque--final {
+  min-height: calc(100dvh - 14rem);
+}
+
+@media (min-width: 640px) {
+  .expediente-continuo--panel .expediente-indice {
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+  }
 }
 
 .campana-alerta {
@@ -176,5 +246,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel-deslizante[open] { animation: none; }
+  .panel-modal[open], .vista-suave { animation: none; }
   .campana-alerta { animation: none; }
 }

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { PhoneIcon } from '@phosphor-icons/react'
 import { Pestanas } from '@/components/Pestanas'
@@ -18,6 +18,10 @@ export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
   const evidencias = useEvidenceList({ client_code: cliente.clienteId })
   const caso = casoDe(casos, cliente.clienteId)
   const [tab, setTab] = useState(() => params.get('seccion') === 'evidencias' ? 'evidencias' : 'actividad')
+  const seccionSolicitada = params.get('seccion')
+  useEffect(() => {
+    if (seccionSolicitada === 'evidencias') setTab('evidencias')
+  }, [seccionSolicitada])
   const [accion, setAccion] = useState('contacto')
   const [observacion, setObservacion] = useState('')
   const [alternativa, setAlternativa] = useState<string>(ALTERNATIVAS[0] ?? '')

@@ -17,11 +17,17 @@ export function LayoutInterno() {
     <ProveedorSesion>
       <ProveedorOperaciones>
       <div className="flex min-h-dvh bg-fondo">
+        <a
+          href="#contenido-principal"
+          className="sr-only z-50 rounded-control border border-divisor-alto bg-superficie px-5 py-3 text-dato text-tinta focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          Ir al contenido
+        </a>
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <Header abrirMenu={() => setMenuAbierto(true)} />
-          <main className="flex-1 px-4 pb-28 pt-8 lg:px-10 lg:pb-16">
-            <Outlet />
+          <main id="contenido-principal" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 lg:px-10 lg:pb-16">
+            <div key={pathname} className="vista-suave"><Outlet /></div>
           </main>
           <BarraInferior />
           {menuAbierto ? <MenuMovil cerrar={cerrarMenu} /> : null}
