@@ -17,7 +17,7 @@ Constraints: remote DB is shared; the loader only inserts/updates its own rows (
 - T1 [S1] inline: loader `pnpm portfolio:load-db` (domain rules, parquet source, SQL sink, worker command, tests), dry-run, then upload with `--confirmar`. Status: done (RED import error -> GREEN 26 core + 3 worker tests; gate 27/27; remote load confirmed).
 - T2 [S2] inline: SQL portfolio reader + SQL forecast reader wired in `container.py`. Status: done (RED/GREEN `test_sql_readers.py`, `test_refreshing.py`; parity DB vs parquet 0 mismatches; gate 27/27).
 - T5 [S5] inline: per-user advisor scope + `pnpm advisors:create-users`. Status: done (RED/GREEN `test_portfolio.py`, `test_portfolio_router.py`, `test_create_advisor_users_cli.py`; 35 users created remotely; e2e login OK).
-- T3 [S3] inline: web screens read the API only. Status: pending.
+- T3 [S3] inline: web screens read the API only. Status: partial (bb85918: scenario from the stored model run, load error instead of sample data; RED/GREEN `cargar.test.ts`, `RutaProtegida.test.tsx`; web 45 tests). Still invented in `features/portfolio/cargar.ts`: weekly capacity (12 per advisor), contacts this week (0), loss with intervention (80 %), advisor availability, case status by risk level, and every past cut reusing today's exposure and risk mix. They need `intervenciones` and history data (T4).
 - T4 [S4] inline: notifications/alerts and model reports from the database. Status: pending.
 
 ## Log
@@ -32,3 +32,4 @@ Constraints: remote DB is shared; the loader only inserts/updates its own rows (
 - L8 (2026-12-04, user): "okay, si bien los datos son inventados para poder usarse en este proyeto, asegurate que todo lo muestren de manera correcta, por ejemplo, [Image #12] no existenn estos asesores, hay que crear unos 5 asesores con correos simples como asesor01.com y contraseña: asesor01. y asi los demas."
 - L9 (2026-12-04, user decisions): "hay que crear los asesores que dicen y asignarele los asesores correscpondientes, pero que todos los datos esten en la base de datos." / "que sea .com y que sean para las 35 de zona norte."
 - L10 Evidence T5: zone advisors are matched by `upper(distritos.departamento)` (the team seed stores "La Libertad"). `pnpm advisors:create-users --confirmar`: 35 auth users, confirmed, role analyst, 35 distinct `asesores.user_id`. asesor02 logs in and sees Luz Castillo (AS-1301-02), 30 clients; asesor28 sees Miguel Sánchez (AS-1401-01), 46 clients. Next: T3.
+- L11 (2026-12-04, user): "si, haz de la manera mas rapida porfa". Evidence T3: the screens already read the API through `cargar.ts`; the leaks were the silent fallback to `lib/mock` sample data and the hard-coded scenario.
