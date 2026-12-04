@@ -3,6 +3,7 @@ from typing import Any
 from core.config import Settings
 from core.container import Container
 from core.modules.auth.domain.entities import TokenClaims
+from core.modules.risk import SimulatedRiskModel
 from core.modules.source.domain.entities import SourceType
 from core.shared.infrastructure.queue import InlineJobQueue
 from core.testing.evidence import FakeImageDataExtractor, InMemoryEvidenceRepository
@@ -72,6 +73,7 @@ def build_test_container(
         predictor=FakePredictor(),
         evidence_repository=InMemoryEvidenceRepository(),
         image_extractor=FakeImageDataExtractor(),
+        risk_model=SimulatedRiskModel(),
     )
     parts.update(overrides)
     return Container(**parts)

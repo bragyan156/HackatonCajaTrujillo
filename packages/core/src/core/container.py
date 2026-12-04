@@ -4,6 +4,7 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 ``build_container`` builds the real adapters from ``Settings``.
 """
 
+import logging
 from collections.abc import Mapping
 
 from pydantic import SecretStr
@@ -61,6 +62,12 @@ from core.modules.model_registry import (
     ModelRegistryService,
     SqlAlchemyModelRegistry,
 )
+from core.modules.risk import (
+    HttpRiskModel,
+    RiskModelPort,
+    RiskService,
+    SimulatedRiskModel,
+)
 from core.modules.source import (
     FernetSecretCipher,
     FileCsvConnector,
@@ -91,6 +98,8 @@ from core.shared.infrastructure.db import create_engine, create_session_factory
 from core.shared.infrastructure.queue import build_job_queue
 from core.shared.infrastructure.storage import SupabaseObjectStorage
 from core.shared.infrastructure.supabase import SupabaseApiConfig
+
+logger = logging.getLogger(__name__)
 
 
 class Container:
@@ -125,6 +134,7 @@ class Container:
         predictor: PredictorPort,
         evidence_repository: EvidenceRepositoryPort,
         image_extractor: ImageDataExtractorPort,
+        risk_model: RiskModelPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -153,6 +163,7 @@ class Container:
         self.predictor = predictor
         self.evidence_repository = evidence_repository
         self.image_extractor = image_extractor
+        self.risk_model = risk_model
         self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
@@ -214,6 +225,9 @@ class Container:
         self.evidence_service = EvidenceService(
             evidence_repository, storage, image_extractor, self.job_service, clock, ids
         )
+        self.risk_service = RiskService(
+            risk_model, clock, cache_seconds=settings.risk_forecast_cache_seconds
+        )
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -243,6 +257,23 @@ def build_image_extractor(settings: Settings) -> ImageDataExtractorPort:
     if not key:
         return UnconfiguredImageDataExtractor()
     return ClaudeImageDataExtractor(api_key=key, model=settings.image_extraction_model)
+
+
+def build_risk_model(settings: Settings) -> RiskModelPort:
+    """The deployed model when ``RISK_MODEL_API_URL`` is set, otherwise the simulated one."""
+    url = settings.risk_model_api_url.strip()
+    if not url:
+        logger.info("RISK_MODEL_API_URL is not set: risk forecasts are simulated")
+        return SimulatedRiskModel()
+    logger.info("Risk forecasts come from the model API at %s", url)
+    key = (
+        settings.risk_model_api_key.get_secret_value().strip()
+        if settings.risk_model_api_key
+        else ""
+    )
+    return HttpRiskModel(
+        base_url=url, api_key=key or None, timeout=settings.risk_model_timeout_seconds
+    )
 
 
 def build_container(settings: Settings) -> Container:
@@ -300,6 +331,7 @@ def build_container(settings: Settings) -> Container:
         predictor=JoblibModelPredictor(),
         evidence_repository=SqlAlchemyEvidenceRepository(session_factory),
         image_extractor=build_image_extractor(settings),
+        risk_model=build_risk_model(settings),
     )
     container.engine = engine
     return container

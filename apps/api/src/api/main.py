@@ -16,6 +16,8 @@ from api.modules.extraction.router import router as extraction_router
 from api.modules.inference.router import router as inference_router
 from api.modules.job.router import router as job_router
 from api.modules.model_registry.router import router as model_registry_router
+from api.modules.risk.router import register_risk_error_handlers
+from api.modules.risk.router import router as risk_router
 from api.modules.source.router import router as source_router
 from api.modules.training.router import router as training_router
 from api.modules.user.router import router as user_router
@@ -60,6 +62,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         expose_headers=["X-Request-ID"],
     )
     register_exception_handlers(app)
+    register_risk_error_handlers(app)
 
     @app.get("/health", tags=["health"], operation_id="getHealth")
     async def health() -> DataResponse[dict[str, str]]:
@@ -77,6 +80,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         model_registry_router,
         inference_router,
         evidence_router,
+        risk_router,
     ):
         v1.include_router(module_router)
     app.include_router(v1)

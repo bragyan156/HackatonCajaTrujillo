@@ -1,4 +1,5 @@
 import pytest
+from pydantic import SecretStr
 
 from core.config import Settings
 from core.container import build_container
@@ -32,3 +33,33 @@ async def test_container_services_can_be_replaced_with_plain_attributes() -> Non
     sentinel = object()
     container.dataset_service = sentinel  # type: ignore[assignment]
     assert container.dataset_service is sentinel
+
+
+def test_risk_model_is_simulated_without_a_url_and_http_with_one() -> None:
+    from core.container import build_risk_model
+    from core.modules.risk import HttpRiskModel, SimulatedRiskModel
+
+    assert isinstance(build_risk_model(Settings()), SimulatedRiskModel)
+    assert isinstance(build_risk_model(Settings(risk_model_api_url="  ")), SimulatedRiskModel)
+    http_model = build_risk_model(
+        Settings(risk_model_api_url="https://model.test", risk_model_api_key=SecretStr("k"))
+    )
+    assert isinstance(http_model, HttpRiskModel)
+
+
+def test_risk_settings_defaults_and_empty_env_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RISK_MODEL_API_URL", "")
+    monkeypatch.setenv("RISK_MODEL_API_KEY", "")
+    settings = Settings()
+    assert settings.risk_model_api_url == ""
+    assert settings.risk_model_api_key is None
+    assert settings.risk_model_timeout_seconds == 20
+    assert settings.risk_forecast_cache_seconds == 300
+
+
+async def test_container_exposes_the_risk_service_on_the_selected_model() -> None:
+    from core.modules.risk import Hazard
+
+    container = build_test_container()
+    batch = await container.risk_service.forecast(["130101"], Hazard.RAINFALL, 30)
+    assert batch.source == "simulated"

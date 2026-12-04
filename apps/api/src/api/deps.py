@@ -11,6 +11,7 @@ from core.modules.extraction import ExtractionService
 from core.modules.inference import InferenceService
 from core.modules.job import JobService
 from core.modules.model_registry import ModelRegistryService
+from core.modules.risk import RiskService
 from core.modules.source import SourceService
 from core.modules.training import TrainingService
 from core.shared.domain.errors import UnauthorizedError
@@ -70,3 +71,7 @@ def get_inference_service(container: Container = Depends(get_container)) -> Infe
 
 def get_evidence_service(container: Container = Depends(get_container)) -> EvidenceService:
     return container.evidence_service
+
+
+def get_risk_service(container: Container = Depends(get_container)) -> RiskService:
+    return container.risk_service

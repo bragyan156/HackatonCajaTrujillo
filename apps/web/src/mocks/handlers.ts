@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { env } from '@/lib/env'
 import { IDS, makeVersion, mockDb } from './db'
 import { evidenceHandlers } from './evidence-handlers'
+import { riskHandlers } from './risk-handlers'
 
 type S = components['schemas']
 
@@ -225,4 +226,5 @@ export const handlers = [
     return ok({ job_id: job.id } satisfies S['JobAcceptedOut'], 202)
   }),
   ...evidenceHandlers,
+  ...riskHandlers,
 ]

@@ -56,6 +56,13 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     image_extraction_model: str = "claude-opus-5-5"
 
+    # Risk model: the climate model is deployed outside the platform. With no URL the
+    # simulated model answers instead (see docs/contracts/risk-model-api.md).
+    risk_model_api_url: str = ""
+    risk_model_api_key: SecretStr | None = None
+    risk_model_timeout_seconds: float = 20
+    risk_forecast_cache_seconds: int = 300
+
     # Worker / job queue
     job_queue_backend: Literal["celery", "inline"] = "celery"
     celery_broker_url: str = "redis://127.0.0.1:6379/0"
