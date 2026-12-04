@@ -52,7 +52,8 @@ async def test_any_authenticated_role_gets_the_forecast_envelope(env: Env) -> No
     assert data["horizon_days"] == 15
     assert data["source"] == "simulated"
     assert data["model_version"] == "simulated"
-    assert data["generated_at"].startswith("2026-")
+    # The test clock is 2026-01-01T00:00Z, which is still Dec 31 in Lima.
+    assert data["generated_at"].startswith("2025-12-31")
     first = data["forecasts"][0]
     assert [f["ubigeo"] for f in data["forecasts"]] == ["130101", "130105"]
     assert set(first) == {
