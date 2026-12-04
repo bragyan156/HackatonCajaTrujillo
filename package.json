@@ -23,6 +23,7 @@
     "model:forecast": "uv run --package worker python -m worker.forecast_risk",
     "portfolio:generate": "uv run --package worker python -m worker.generate_portfolio",
     "portfolio:load-db": "uv run --package worker python -m worker.load_portfolio_db",
+    "advisors:create-users": "uv run --package worker python -m worker.create_advisor_users",
     "model:train-arrears": "uv run --package worker python -m worker.train_arrears",
     "model:forecast-provisions": "uv run --package worker python -m worker.forecast_provisions",
     "model:report": "uv run --package worker python -m worker.report_models"

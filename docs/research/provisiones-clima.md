@@ -19,6 +19,7 @@ pnpm model:forecast-provisions -- --meses 6 --estado critico alto --top 20
 pnpm model:report                                                           # gráficos
 pnpm portfolio:load-db                                                      # prueba de carga en la base (se revierte)
 pnpm portfolio:load-db --confirmar                                          # carga cartera + pronóstico en DATABASE_URL
+pnpm advisors:create-users --confirmar                                      # login para cada asesor de la zona
 ```
 
 Sin pnpm: `python -m uv run --package worker python -m worker.<comando>` (por ejemplo
@@ -34,6 +35,18 @@ actualiza en vez de duplicar, y nunca borra. Lo que la cartera no trae se deriva
 en `core/modules/portfolio/domain/load_rules.py`: agencia por provincia, 5 rubros nuevos con su
 sensibilidad, segmento y producto según el tipo de crédito, monto pagado según el cambio en días
 de atraso y nivel de riesgo (crítico→rojo, alto→naranja, medio→amarillo, bajo→verde).
+
+La API lee la cartera y el pronóstico de la base (`DATA_SOURCE=database`, por defecto; `files`
+vuelve a los parquet). Los lee una vez al arrancar y los refresca en segundo plano cada
+`DATA_CACHE_SECONDS` (300), así que ninguna petición espera a la base salvo justo al arrancar.
+
+`advisors:create-users` da un usuario a cada asesor de la zona del gerente
+(`PORTFOLIO_ZONE_DEPARTMENTS`), en orden de código: `asesor01@cajatrujillo.com` con contraseña
+`asesor01`, `asesor02`… (datos de demo). Cada uno queda con rol `analyst` y enlazado a su fila
+(`asesores.user_id`), y la API le muestra solo sus clientes. Sin `--confirmar` solo lista los
+usuarios. Se puede repetir: un usuario que ya existe conserva su id y recibe la contraseña de
+nuevo. Un usuario sin asesor enlazado (por ejemplo, `asesor@cajatrujillo.demo`) sigue viendo al
+asesor demo (`PORTFOLIO_DEMO_ADVISOR_ID`).
 
 ## El proceso
 

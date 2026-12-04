@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from core.modules.portfolio import (
@@ -37,6 +39,39 @@ def test_admin_is_the_zone_manager_and_everyone_else_the_demo_advisor() -> None:
     assert PortfolioQueryService.viewer_for("admin") is Viewer.MANAGER
     assert PortfolioQueryService.viewer_for("analyst") is Viewer.ADVISOR
     assert PortfolioQueryService.viewer_for("viewer") is Viewer.ADVISOR
+
+
+LUZ_USER = "00000000-0000-0000-0000-0000000000aa"
+
+
+def _linked_service() -> PortfolioQueryService:
+    """Luz Castillo (AS-1301-02) has a login; the other advisors do not."""
+    data = sample_portfolio_data()
+    advisors = tuple(
+        replace(a, user_id=LUZ_USER) if a.asesor_id == "AS-1301-02" else a for a in data.advisors
+    )
+    return PortfolioQueryService(
+        InMemoryPortfolioReader(replace(data, advisors=advisors)), SAMPLE_CONFIG
+    )
+
+
+def test_a_linked_advisor_sees_their_own_portfolio() -> None:
+    service = _linked_service()
+    ws = service.workspace("analyst", LUZ_USER)
+    assert (ws.profile.nombre, ws.profile.asesor_id) == ("Luz Castillo", "AS-1301-02")
+    assert {c.asesor_id for c in service.clients("analyst", LUZ_USER)} == {"AS-1301-02"}
+    monitor = service.monitor("analyst", 3, LUZ_USER)
+    assert sum(a.clientes for a in monitor.agencies) == len(service.clients("analyst", LUZ_USER))
+    assert service.trend("analyst", user_id=LUZ_USER) != service.trend("analyst")
+
+
+def test_a_user_without_an_advisor_sees_the_demo_advisor_and_admin_the_zone() -> None:
+    service = _linked_service()
+    other = "00000000-0000-0000-0000-0000000000bb"
+    assert service.workspace("analyst", other).profile.asesor_id == "AS-1301-01"
+    assert service.workspace("viewer").profile.asesor_id == "AS-1301-01"
+    # A manager who is also linked to an advisor still sees the zone.
+    assert service.workspace("admin", LUZ_USER).profile.perfil is Viewer.MANAGER
 
 
 def test_the_manager_sees_the_zone_only(service: PortfolioQueryService) -> None:

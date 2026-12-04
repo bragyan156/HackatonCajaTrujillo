@@ -117,3 +117,30 @@ async def test_rejects_invalid_windows_and_agencies(client: httpx.AsyncClient) -
     assert (
         await client.get(f"{BASE}/trend", params={"agencia_id": "x"}, headers=ADMIN)
     ).status_code == 422
+
+
+async def test_an_analyst_linked_to_an_advisor_gets_their_own_portfolio() -> None:
+    from dataclasses import replace
+
+    data = sample_portfolio_data()
+    advisors = tuple(
+        replace(a, user_id=str(ANALYST_ID)) if a.asesor_id == "AS-1301-02" else a
+        for a in data.advisors
+    )
+    container = build_test_container(
+        tokens={"analyst": TokenClaims(ANALYST_ID, "asesor01@cajatrujillo.com")},
+        settings=Settings(job_queue_backend="inline", api_rate_limit_per_minute=0),
+        portfolio_reader=InMemoryPortfolioReader(replace(data, advisors=advisors)),
+    )
+    await container.user_role_repository.set_role(ANALYST_ID, Role.ANALYST)
+    transport = httpx.ASGITransport(app=create_app(container))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        ws = await _data(client, "/workspace", ANALYST)
+        assert (ws["profile"]["nombre"], ws["profile"]["asesor_id"]) == (
+            "Luz Castillo",
+            "AS-1301-02",
+        )
+        clients = await _data(client, "/clients", ANALYST)
+        assert clients and {c["asesor_id"] for c in clients} == {"AS-1301-02"}
+        await _data(client, "/trend", ANALYST)  # 200 (no trend rows for her in the sample)
+        assert (await _data(client, "/monitor", ANALYST, meses=3))["meses"] == 3
