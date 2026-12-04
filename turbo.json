@@ -2,10 +2,17 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "globalDependencies": ["pyproject.toml", "uv.lock"],
-  "globalPassThroughEnv": ["UV_*", "VIRTUAL_ENV", "PYTHONPATH", "SystemRoot", "PROCESSOR_ARCHITECTURE"],
+  "globalPassThroughEnv": [
+    "UV_*",
+    "VIRTUAL_ENV",
+    "PYTHONPATH",
+    "SystemRoot",
+    "PROCESSOR_ARCHITECTURE"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["VITE_*"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.test.*", "!tests/**"],
       "outputs": ["dist/**"]
     },

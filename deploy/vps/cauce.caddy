@@ -1,0 +1,6 @@
+# /etc/caddy/cauce.caddy, importado desde /etc/caddy/Caddyfile (guía: deploy/README.md).
+# Caddy saca y renueva solo el certificado HTTPS.
+cauce-caja.duckdns.org {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8001
+}
