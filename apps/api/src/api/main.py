@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.error_handlers import register_exception_handlers
 from api.middleware import AuthMiddleware, RateLimitMiddleware, RequestLoggingMiddleware
 from api.modules.cleaning.router import router as cleaning_router
+from api.modules.credit_risk.router import router as credit_risk_router
 from api.modules.dataset.router import router as dataset_router
 from api.modules.extraction.router import router as extraction_router
 from api.modules.inference.router import router as inference_router
@@ -75,6 +76,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         training_router,
         model_registry_router,
         inference_router,
+        credit_risk_router,
     ):
         v1.include_router(module_router)
     app.include_router(v1)

@@ -17,6 +17,18 @@ dependencies = [
   "joblib>=1.6",
   "celery>=5.7",
   "redis>=8",
+  "h5py>=3.12",
+  "fastexcel>=0.14",
+  "shapely>=2.1",
+  "pyshp>=2.3",
+  "xgboost>=3.4.1",
+  "lightgbm>=4.7.0",
+  "catboost>=1.2.10",
+  "imbalanced-learn>=0.14.2",
+  "shap>=0.54.1",
+  "elapid>=1.0.4",
+  "pyarrow>=26.0.1",
+  "pandas>=2.2",
 ]
 
 [dependency-groups]

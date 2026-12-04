@@ -4,17 +4,25 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-def _find_env_file() -> Path | None:
-    """Locate the repository-root ``.env`` (the directory that holds ``pnpm-workspace.yaml``)."""
+def _repo_root() -> Path | None:
+    """The directory that holds ``pnpm-workspace.yaml``."""
     for parent in Path(__file__).resolve().parents:
         if (parent / "pnpm-workspace.yaml").is_file():
-            candidate = parent / ".env"
-            return candidate if candidate.is_file() else None
+            return parent
     return None
+
+
+def _find_env_file() -> Path | None:
+    """Locate the repository-root ``.env``."""
+    root = _repo_root()
+    if root is None:
+        return None
+    candidate = root / ".env"
+    return candidate if candidate.is_file() else None
 
 
 class Settings(BaseSettings):
@@ -53,6 +61,26 @@ class Settings(BaseSettings):
     job_queue_backend: Literal["celery", "inline"] = "celery"
     celery_broker_url: str = "redis://127.0.0.1:6379/0"
     celery_result_backend: str = "redis://127.0.0.1:6379/1"
+
+    # Credit risk: what the worker writes and the API reads (relative to the repository root)
+    credit_risk_predictions_dir: str = "data/predictions/provisiones"
+    credit_risk_models_dir: str = "data/models/arrears"
+    risk_forecast_models_dir: str = "data/models/risk_forecast"
+
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, value: str) -> str:
+        """``postgresql://...`` (how Supabase shows it) -> ``postgresql+asyncpg://...``."""
+        for prefix in ("postgresql://", "postgres://"):
+            if value.startswith(prefix):
+                return "postgresql+asyncpg://" + value[len(prefix) :]
+        return value
+
+    def path(self, value: str) -> Path:
+        """A configured path; relative ones are read from the repository root."""
+        path = Path(value)
+        root = _repo_root()
+        return path if path.is_absolute() or root is None else root / path
 
     @property
     def cors_origins(self) -> list[str]:

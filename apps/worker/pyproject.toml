@@ -7,6 +7,7 @@ dependencies = [
   "core",
   "celery>=5.7",
   "redis>=8",
+  "matplotlib>=3.10",
 ]
 
 [tool.uv.sources]

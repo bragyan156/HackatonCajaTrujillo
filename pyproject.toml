@@ -60,7 +60,7 @@ init_typed = true
 warn_required_dynamic_aliases = true
 
 [[tool.mypy.overrides]]
-module = ["asyncpg.*", "sklearn.*", "joblib.*", "celery.*", "kombu.*"]
+module = ["asyncpg.*", "sklearn.*", "joblib.*", "celery.*", "kombu.*", "h5py.*", "shapely.*", "shapefile.*", "xgboost.*", "lightgbm.*", "catboost.*", "imblearn.*", "shap.*", "elapid.*"]
 ignore_missing_imports = true
 
 # Celery ships no type information; its task decorator is untyped.

@@ -15,7 +15,16 @@
     "test:e2e": "turbo run test:e2e",
     "generate:api": "turbo run generate:api",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "raw:ingest": "uv run --package worker python -m worker.raw_ingest",
+    "dataset:build": "uv run --package worker python -m worker.build_risk_dataset",
+    "model:experiment": "uv run --package worker python -m worker.run_risk_experiments",
+    "model:train-forecast": "uv run --package worker python -m worker.train_risk_forecast",
+    "model:forecast": "uv run --package worker python -m worker.forecast_risk",
+    "portfolio:generate": "uv run --package worker python -m worker.generate_portfolio",
+    "model:train-arrears": "uv run --package worker python -m worker.train_arrears",
+    "model:forecast-provisions": "uv run --package worker python -m worker.forecast_provisions",
+    "model:report": "uv run --package worker python -m worker.report_models"
   },
   "devDependencies": {
     "lefthook": "^2.2.4",

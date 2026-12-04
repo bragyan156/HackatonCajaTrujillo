@@ -24,6 +24,16 @@ forbidden_modules =
     redis
     joblib
     httpx
+    h5py
+    shapely
+    shapefile
+    xgboost
+    lightgbm
+    catboost
+    imblearn
+    shap
+    elapid
+    fastexcel
     jwt
     pydantic_settings
     core.shared.infrastructure
@@ -44,6 +54,10 @@ containers =
     core.modules.user
     core.modules.source
     core.modules.extraction
+    core.modules.raw_ingestion
+    core.modules.risk_dataset
+    core.modules.risk_model
+    core.modules.credit_risk
     core.modules.cleaning
     core.modules.model_registry
     core.modules.training

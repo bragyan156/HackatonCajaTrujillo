@@ -4,7 +4,8 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 ``build_container`` builds the real adapters from ``Settings``.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -19,6 +20,22 @@ from core.modules.cleaning import (
     SqlAlchemyCleaningRunRepository,
     SqlAlchemyPipelineRepository,
     default_steps,
+)
+from core.modules.credit_risk import (
+    ArrearsTrainingService,
+    ClimateOutlook,
+    ForecastReaderPort,
+    JoblibArrearsModelStore,
+    JsonModelReports,
+    ModelReportPort,
+    ParquetForecastReader,
+    ParquetForecastWriter,
+    PolarsArrearsData,
+    PortfolioService,
+    ProvisionForecastQueryService,
+    ProvisionForecastService,
+    SyntheticPortfolioGenerator,
+    arrears_candidates,
 )
 from core.modules.dataset import (
     DatasetRepositoryPort,
@@ -50,6 +67,30 @@ from core.modules.model_registry import (
     ModelRegistryPort,
     ModelRegistryService,
     SqlAlchemyModelRegistry,
+)
+from core.modules.raw_ingestion import (
+    DEFAULT_CATALOG,
+    CsvManifest,
+    HttpxRawFetcher,
+    LocalInbox,
+    LocalRawStore,
+    RawIngestionService,
+)
+from core.modules.risk_dataset import PolarsRiskDatasetEngine, RiskDatasetService
+from core.modules.risk_model import (
+    ExperimentSettings,
+    FileExperimentWriter,
+    JoblibForecastModelStore,
+    ParquetExperimentData,
+    ParquetForecastData,
+    ParquetForecastFeatures,
+    PlattCalibrator,
+    RiskForecastService,
+    RiskForecastTrainingService,
+    RiskModelExperimentService,
+    ShapExplainer,
+    default_candidates,
+    forecast_candidates,
 )
 from core.modules.source import (
     FernetSecretCipher,
@@ -113,6 +154,8 @@ class Container:
         model_artifacts: ModelArtifactStoragePort,
         prediction_batch_repository: PredictionBatchRepositoryPort,
         predictor: PredictorPort,
+        forecast_reader: ForecastReaderPort,
+        model_reports: ModelReportPort,
     ) -> None:
         self.settings = settings
         # ports / adapters
@@ -139,6 +182,8 @@ class Container:
         self.model_artifacts = model_artifacts
         self.prediction_batch_repository = prediction_batch_repository
         self.predictor = predictor
+        self.forecast_reader = forecast_reader
+        self.model_reports = model_reports
         self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
@@ -197,6 +242,7 @@ class Container:
             clock,
             ids,
         )
+        self.credit_risk_service = ProvisionForecastQueryService(forecast_reader, model_reports)
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
         self.engine: AsyncEngine | None = None
 
@@ -261,6 +307,141 @@ def build_container(settings: Settings) -> Container:
         model_artifacts=BucketModelArtifactStorage(storage),
         prediction_batch_repository=SqlAlchemyPredictionBatchRepository(session_factory),
         predictor=JoblibModelPredictor(),
+        forecast_reader=ParquetForecastReader(settings.path(settings.credit_risk_predictions_dir)),
+        model_reports=JsonModelReports(
+            settings.path(settings.credit_risk_models_dir),
+            settings.path(settings.risk_forecast_models_dir),
+        ),
     )
     container.engine = engine
     return container
+
+
+def build_raw_ingestion_service(root: Path) -> RawIngestionService:
+    """Raw files on local disk under ``root`` (no database or bucket needed)."""
+    store = LocalRawStore(root)
+    return RawIngestionService(
+        catalog=DEFAULT_CATALOG,
+        fetcher=HttpxRawFetcher(store.staging_dir),
+        inbox=LocalInbox(root),
+        store=store,
+        manifest=CsvManifest(root),
+        clock=SystemClock(),
+    )
+
+
+def build_risk_dataset_service(raw_root: Path, output_root: Path) -> RiskDatasetService:
+    """Reads the raw files listed in ``raw_root/manifest.csv``; writes under ``output_root``."""
+    return RiskDatasetService(
+        manifest=CsvManifest(raw_root),
+        engine=PolarsRiskDatasetEngine(),
+        clock=SystemClock(),
+        raw_root=raw_root,
+        output_root=output_root,
+    )
+
+
+def build_risk_model_service(
+    dataset_path: Path,
+    output_root: Path,
+    *,
+    max_trials: int = 20,
+    maxent_rows: int = 50_000,
+    shap_rows: int = 2000,
+    only: Sequence[str] | None = None,
+) -> RiskModelExperimentService:
+    """Compares the candidate models on ``dataset_path``; writes under ``output_root/<date>``."""
+    return RiskModelExperimentService(
+        data=ParquetExperimentData(),
+        candidates=default_candidates(max_trials=max_trials, maxent_rows=maxent_rows, only=only),
+        explainer=ShapExplainer(),
+        writer=FileExperimentWriter(),
+        clock=SystemClock(),
+        dataset_path=dataset_path,
+        output_root=output_root,
+        settings=ExperimentSettings(seed=42, shap_rows=shap_rows),
+    )
+
+
+def build_risk_forecast_training_service(
+    dataset_path: Path,
+    experiments_root: Path,
+    models_root: Path,
+    *,
+    max_trials: int = 8,
+    only: Sequence[str] | None = None,
+) -> RiskForecastTrainingService:
+    """Forecast experiments under ``experiments_root/h<N>``; models saved in ``models_root``.
+
+    ``only`` limits the ML families compared (the baselines always run)."""
+    clock = SystemClock()
+
+    def experiment_for(horizon: int) -> RiskModelExperimentService:
+        return RiskModelExperimentService(
+            data=ParquetForecastData(horizon),
+            candidates=forecast_candidates(max_trials=max_trials, only=only),
+            explainer=ShapExplainer(),
+            writer=FileExperimentWriter(),
+            clock=clock,
+            dataset_path=dataset_path,
+            output_root=experiments_root / f"h{horizon}",
+            settings=ExperimentSettings(seed=42),
+        )
+
+    return RiskForecastTrainingService(
+        experiment_for=experiment_for,
+        features=ParquetForecastFeatures(dataset_path),
+        calibrator=PlattCalibrator(),
+        store=JoblibForecastModelStore(models_root),
+        clock=clock,
+    )
+
+
+def build_risk_forecast_service(dataset_path: Path, models_root: Path) -> RiskForecastService:
+    """District + future month -> probability, using the models saved in ``models_root``."""
+    return RiskForecastService(
+        features=ParquetForecastFeatures(dataset_path),
+        store=JoblibForecastModelStore(models_root),
+    )
+
+
+def build_portfolio_service(climate_dataset: Path, output_root: Path) -> PortfolioService:
+    """Synthetic portfolio driven by the climate history of ``climate_dataset``; written to
+    ``output_root/<YYYY-MM-DD>/``."""
+    return PortfolioService(
+        generator=SyntheticPortfolioGenerator(climate_dataset),
+        clock=SystemClock(),
+        output_root=output_root,
+    )
+
+
+def build_arrears_training_service(
+    climate_dataset: Path,
+    forecast_models: Path,
+    arrears_models: Path,
+    *,
+    only: Sequence[str] | None = None,
+) -> ArrearsTrainingService:
+    """Arrears model trained on a portfolio plus the climate forecast of ``forecast_models``.
+
+    Compares every model family (or the ones in ``only``) and keeps the best one."""
+    return ArrearsTrainingService(
+        data=PolarsArrearsData(ClimateOutlook(climate_dataset, forecast_models)),
+        trainers=arrears_candidates(only),
+        store=JoblibArrearsModelStore(arrears_models),
+        clock=SystemClock(),
+    )
+
+
+def build_provision_forecast_service(
+    climate_dataset: Path, forecast_models: Path, arrears_models: Path, output_root: Path
+) -> ProvisionForecastService:
+    """Districts, affected clients and provision expense for the next 1..6 months; written to
+    ``output_root/<last data month>/``."""
+    return ProvisionForecastService(
+        data=PolarsArrearsData(ClimateOutlook(climate_dataset, forecast_models)),
+        store=JoblibArrearsModelStore(arrears_models),
+        writer=ParquetForecastWriter(),
+        clock=SystemClock(),
+        output_root=output_root,
+    )
