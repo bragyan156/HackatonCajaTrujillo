@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# CAUCE · frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Prototipo navegable de riesgo climático y crediticio para Caja Trujillo. Usa React, TypeScript, Vite y Tailwind. No consume el backend: trabaja con datos sintéticos y guarda el estado de demostración en `localStorage`.
 
-Currently, two official plugins are available:
+## Comandos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+En PowerShell, abre la copia de `Documents` y arranca el frontend:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+cd "C:\Users\chris\Documents\HackatonCajaTrujillo\frontend"
+npm install
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Abre `http://localhost:5173`. Si ya instalaste las dependencias, omite `npm install`. La carpeta de `Desktop` contiene una copia anterior del proyecto.
+
+Para revisar los cambios:
+
+```bash
+npm run lint
+npm run build
+npm run test:e2e
+npm run marca
+```
+
+`npm run marca` regenera el logo transparente, el favicon y los iconos PWA desde `scripts/assets/logo-origen.png`. El resultado queda en `src/assets/marca` y `public/`.
+
+## Recorrido
+
+- `/dashboard`: estado de la cartera, equipo y clientes prioritarios.
+- `/clima`: mapa de calor, predicción por agencia y escenarios de vigilancia.
+- `/cartera` y `/cartera/:clienteId`: cartera, expediente y gestión preventiva con evidencias locales.
+- `/reportes`: impacto de la muestra y exportación CSV.
+
+El perfil se cambia desde el encabezado. El jefe ve la zona completa; el asesor ve sus clientes y no exporta reportes de zona. El menú ya no incluye Gestiones ni Simulador.
+
+## Límites
+
+Las cifras, ubicaciones y probabilidades son ficticias. El mapa usa OpenStreetMap y necesita conexión. No subas documentación real de clientes. La guía de estilo y el detalle de módulos viven en `../docs`.

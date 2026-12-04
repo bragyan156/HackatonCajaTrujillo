@@ -42,17 +42,13 @@ test('julio no incluye puntos futuros en el gráfico', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Indicadores de cartera' })).toContainText('S/ 103.2 M')
 })
 
-test('el mes de corte respeta el escenario activado en el simulador', async ({ page }) => {
-  await page.goto('/escenarios')
-  await page.getByRole('combobox', { name: 'Escenario a evaluar', exact: true }).click()
-  await page.getByRole('option', { name: 'Sin evento climático', exact: true }).click()
-  await page.getByRole('button', { name: 'Evaluar escenario', exact: true }).click()
-  await page.getByRole('button', { name: 'Usar este escenario' }).click()
+test('el mes de corte conserva el escenario de referencia y omite selecciones anteriores', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cauce.escenario.v1', 'esc-base'))
   await page.goto('/dashboard')
+  await expect(page.getByText('Escenario de referencia')).toContainText('Lluvias intensas, severidad fuerte')
   const indicadores = page.getByRole('region', { name: 'Indicadores de cartera' })
-  await expect(indicadores).toContainText('S/ 6.9 M')
   await page.getByRole('combobox', { name: 'Mes de corte' }).click()
   await page.getByRole('option', { name: 'Octubre 2026', exact: true }).click()
   await expect(indicadores).toContainText('S/ 105.8 M')
-  await expect(indicadores).toContainText('S/ 5.5 M')
+  await expect(page.getByText('Escenario de referencia')).toContainText('Lluvias intensas, severidad fuerte')
 })

@@ -159,6 +159,22 @@
   animation: panel-entrada 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.campana-alerta {
+  display: inline-flex;
+  transform-origin: 50% 12%;
+  animation: campana-aviso 2.4s ease-in-out infinite;
+}
+
+@keyframes campana-aviso {
+  0%, 72%, 100% { transform: rotate(0); }
+  76% { transform: rotate(12deg); }
+  80% { transform: rotate(-10deg); }
+  84% { transform: rotate(7deg); }
+  88% { transform: rotate(-5deg); }
+  92% { transform: rotate(2deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel-deslizante[open] { animation: none; }
+  .campana-alerta { animation: none; }
 }

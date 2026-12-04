@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BuildingOfficeIcon as Building2, MapPinIcon as MapPin, UsersThreeIcon as Users, WalletIcon as Wallet } from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
+import { ArrowRightIcon as ArrowRight, BuildingOfficeIcon as Building2, MapPinIcon as MapPin, UsersThreeIcon as Users, WalletIcon as Wallet } from '@phosphor-icons/react'
 import { Seccion } from '@/components/Seccion'
 import { Semaforo } from '@/components/Semaforo'
 import { Selector } from '@/components/Selector'
@@ -66,7 +67,15 @@ export function MapaAgencias({
   }
 
   return (
-    <Seccion titulo={calor ? 'Predicción territorial' : 'Agencias en el territorio'} descripcion={calor ? 'Probabilidad prevista de afectación por agencia. El degradado se recorta a La Libertad y Lambayeque y no representa un pronóstico oficial ni áreas afectadas.' : undefined}>
+    <Seccion
+      titulo={calor ? 'Predicción territorial' : 'Agencias en el territorio'}
+      descripcion={calor ? 'Probabilidad prevista de afectación por agencia. El degradado se recorta a La Libertad y Lambayeque y no representa un pronóstico oficial ni áreas afectadas.' : undefined}
+      acciones={!calor ? (
+        <Link to="/clima#mapa-calor" className="inline-flex items-center gap-1.5 text-dato text-tinta-2 hover:text-white">
+          Abrir monitor<ArrowRight size={15} aria-hidden />
+        </Link>
+      ) : undefined}
+    >
       <div className="overflow-hidden rounded-superficie border border-divisor bg-superficie">
         <div className="grid lg:h-[min(600px,calc(100svh-10rem))] lg:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] lg:overflow-hidden">
           <div className="relative min-w-0">
@@ -131,6 +140,12 @@ function DetalleAgencia({ agencia: a }: { agencia: AgenciaResumen }) {
         <div className="flex items-center justify-between text-meta"><span className="text-gris">Cobertura semanal prevista</span><span className="text-tinta">{formatearPorcentaje(cobertura)}</span></div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-divisor"><div className="h-full rounded-full bg-tinta-2" style={{ width: `${cobertura * 100}%` }} /></div>
       </div>
+      <Link
+        to={`/cartera?agencia=${encodeURIComponent(a.nombre)}`}
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-divisor-alto px-4 text-dato text-white hover:bg-hover"
+      >
+        Ver clientes de la agencia<ArrowRight size={15} aria-hidden />
+      </Link>
     </div>
   )
 }

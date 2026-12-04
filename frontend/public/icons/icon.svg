@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CAUCE">
-  <rect width="512" height="512" fill="#000000" />
-  <g fill="none" stroke="#F2F2F2" stroke-width="38">
-    <path d="M152 120v180" />
-    <path d="M360 120v180" />
-  </g>
-  <rect x="200" y="216" width="112" height="112" fill="#F5220F" />
-  <rect x="152" y="356" width="208" height="36" fill="#F2F2F2" />
-</svg>

@@ -2,11 +2,12 @@ import { NavLink } from 'react-router-dom'
 import { PanelLateral } from '@/components/PanelLateral'
 import { useSesion } from '@/app/sesion'
 import { modulosDe } from '@/app/navegacion'
+import logo from '@/assets/marca/cauce-logo.png'
 
 export function MenuMovil({ cerrar }: { cerrar: () => void }) {
   const { perfil } = useSesion()
   return (
-    <PanelLateral titulo="CAUCE" subtitulo={perfil.cargo} cerrar={cerrar}>
+    <PanelLateral titulo="Menú" subtitulo={perfil.cargo} cerrar={cerrar} marca={logo}>
       <nav aria-label="Menú móvil">
         <ul className="space-y-2">
           {modulosDe(perfil.id).map(({ ruta, etiqueta, icono: Icono }) => (

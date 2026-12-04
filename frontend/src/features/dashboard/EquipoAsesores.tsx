@@ -1,37 +1,12 @@
-import { useCallback, useId, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowUpRightIcon as ArrowUpRight, CaretRightIcon as ChevronRight } from '@phosphor-icons/react'
+import { useCallback, useState } from 'react'
+import { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react'
 import { PanelLateral } from '@/components/PanelLateral'
 import { Avatar } from '@/components/Avatar'
-import { NIVELES } from '@/components/Semaforo'
 import { Seccion } from '@/components/Seccion'
-import type { NivelRiesgo } from '@/lib/api/types'
-import { ASESORES, DISPONIBILIDAD, ORDEN_RIESGO, type AsesorResumen } from '@/lib/mock/equipo'
-import { formatearSoles } from '@/lib/formato'
+import { ASESORES, DISPONIBILIDAD, type AsesorResumen } from '@/lib/mock/equipo'
 import { useCartera } from '@/app/operaciones-contexto'
-
-const TONOS: Record<NivelRiesgo, { activo: string; reposo: string; card: string }> = {
-  critico: {
-    activo: 'border-critico/25 bg-critico/12 text-critico',
-    reposo: 'border-transparent bg-critico/4 text-tinta-2 hover:bg-critico/8',
-    card: 'border-l-critico/55 hover:border-l-critico/80',
-  },
-  vulnerable: {
-    activo: 'border-vulnerable/25 bg-vulnerable/12 text-vulnerable',
-    reposo: 'border-transparent bg-vulnerable/4 text-tinta-2 hover:bg-vulnerable/8',
-    card: 'border-l-vulnerable/55 hover:border-l-vulnerable/80',
-  },
-  expuesto: {
-    activo: 'border-expuesto/25 bg-expuesto/12 text-expuesto',
-    reposo: 'border-transparent bg-expuesto/4 text-tinta-2 hover:bg-expuesto/8',
-    card: 'border-l-expuesto/55 hover:border-l-expuesto/80',
-  },
-  bajo: {
-    activo: 'border-bajo/25 bg-bajo/12 text-bajo',
-    reposo: 'border-transparent bg-bajo/4 text-tinta-2 hover:bg-bajo/8',
-    card: 'border-l-bajo/55 hover:border-l-bajo/80',
-  },
-}
+import { ClientesPorRiesgo } from './ClientesPorRiesgo'
+import { ResumenClientesAsesor } from './ResumenClientesAsesor'
 
 export function EquipoAsesores() {
   const cartera = useCartera()
@@ -86,79 +61,12 @@ export function EquipoAsesores() {
 }
 
 function ClientesAsesor({ asesor, cerrar }: { asesor: AsesorResumen; cerrar: () => void }) {
-  const [nivel, setNivel] = useState<NivelRiesgo>('critico')
-  const id = useId()
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const clientes = useCartera().filter((c) => c.asesor === asesor.nombre)
-  const totalSaldo = clientes.reduce((s, c) => s + c.saldoCapital, 0)
-  const libres = asesor.capacidadSemanal - asesor.contactosProgramados
-  const grupo = clientes.filter((c) => c.nivelRiesgo === nivel)
 
   return (
     <PanelLateral imagen={asesor.avatar} titulo={asesor.nombre} subtitulo={asesor.agencia} cerrar={cerrar}>
-      <dl className="mb-8 grid grid-cols-3 gap-3 border-b border-divisor pb-6">
-        {[
-          ['Clientes asignados', clientes.length],
-          ['Cupos libres', libres],
-          ['Saldo asignado', formatearSoles(totalSaldo)],
-        ].map(([etiqueta, valor]) => (
-          <div key={etiqueta}>
-            <dt className="flex min-h-9 items-start text-meta text-gris">{etiqueta}</dt>
-            <dd className="numero mt-2 text-subtitulo sm:text-seccion">{valor}</dd>
-          </div>
-        ))}
-      </dl>
-      <div role="tablist" aria-label="Nivel de riesgo" className="mb-6 grid grid-cols-4 gap-1 rounded-xl bg-superficie p-1">
-        {ORDEN_RIESGO.map((n, i) => (
-          <button
-            key={n}
-            ref={(elemento) => { tabs.current[i] = elemento }}
-            role="tab"
-            type="button"
-            id={`${id}-tab-${n}`}
-            aria-selected={nivel === n}
-            aria-controls={`${id}-clientes`}
-            tabIndex={nivel === n ? 0 : -1}
-            onClick={() => setNivel(n)}
-            onKeyDown={(e) => {
-              let siguiente: number
-              if (e.key === 'ArrowRight') siguiente = (i + 1) % 4
-              else if (e.key === 'ArrowLeft') siguiente = (i + 3) % 4
-              else if (e.key === 'Home') siguiente = 0
-              else if (e.key === 'End') siguiente = 3
-              else return
-              e.preventDefault()
-              setNivel(ORDEN_RIESGO[siguiente])
-              tabs.current[siguiente]?.focus()
-            }}
-            className={`flex min-h-12 flex-wrap items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-meta transition-colors ${nivel === n ? TONOS[n].activo : TONOS[n].reposo}`}
-          >
-            {NIVELES[n].etiqueta}
-            <span className={`cifra ml-0.5 ${NIVELES[n].texto}`}>{clientes.filter((c) => c.nivelRiesgo === n).length}</span>
-          </button>
-        ))}
-      </div>
-      <div id={`${id}-clientes`} role="tabpanel" aria-labelledby={`${id}-tab-${nivel}`} tabIndex={0}>
-        {grupo.length === 0 ? (
-          <p className="rounded-superficie border border-dashed border-divisor px-5 py-10 text-center text-dato text-gris">Sin clientes en este nivel.</p>
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {grupo.map((c) => (
-              <li key={c.clienteId}>
-                <Link to={`/cartera/${c.clienteId}`} onClick={cerrar} className={`group flex h-full flex-col rounded-superficie border border-white/10 border-l-[3px] bg-[#272727] p-5 text-tinta transition-colors hover:bg-[#303030] ${TONOS[nivel].card}`}>
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="text-dato font-semibold">{c.negocio}</span>
-                    <ChevronRight size={16} className="mt-0.5 shrink-0 text-tinta-2" aria-hidden />
-                  </span>
-                  <span className="mt-2 text-meta text-tinta-2">{c.distrito}, {c.provincia}</span>
-                  <span className="mt-5 text-meta text-tinta-2">Deuda pendiente</span>
-                  <span className="cifra mt-1 text-subtitulo font-semibold">{formatearSoles(c.saldoCapital)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ResumenClientesAsesor clientes={clientes} />
+      <ClientesPorRiesgo clientes={clientes} rutaCliente={(c) => `/cartera/${c.clienteId}`} alAbrir={cerrar} />
     </PanelLateral>
   )
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useSesion } from '@/app/sesion'
 import { modulosDe } from '@/app/navegacion'
 import type { Perfil } from '@/lib/api/types'
 import type { ModuloNav } from '@/app/navegacion'
+import logo from '@/assets/marca/cauce-logo.png'
+import simbolo from '@/assets/marca/cauce-simbolo.png'
 
 export function Sidebar() {
   const { perfil } = useSesion()
@@ -31,7 +33,13 @@ function MenuEscritorio({ perfil, modulos }: { perfil: Perfil; modulos: ModuloNa
       }`}
     >
       <div className={`flex h-header shrink-0 items-center ${contraido ? 'justify-center' : 'px-5'}`}>
-        <span aria-label="CAUCE" className="font-titulo text-subtitulo font-bold text-white">{contraido ? 'C' : 'CAUCE'}</span>
+        <Link to="/dashboard" aria-label="CAUCE, ir al resumen" className="inline-flex items-center rounded-control">
+          <img
+            src={contraido ? simbolo : logo}
+            alt="CAUCE"
+            className={contraido ? 'h-9 w-auto' : 'h-12 w-auto'}
+          />
+        </Link>
       </div>
 
       <nav id="navegacion-escritorio" aria-label="Módulos" className="flex-1 overflow-y-auto px-3 py-5">

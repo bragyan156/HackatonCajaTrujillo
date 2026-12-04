@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import { BuildingOfficeIcon as Building2 } from '@phosphor-icons/react'
+import { Link } from 'react-router-dom'
+import { ArrowRightIcon as ArrowRight, BuildingOfficeIcon as Building2 } from '@phosphor-icons/react'
 import type { AgenciaResumen } from '@/lib/mock/zona'
 import type { Peligro, Prediccion } from '@/lib/mock/prediccion'
 import { PELIGROS } from '@/lib/mock/prediccion'
@@ -47,6 +48,15 @@ export function DetallePrediccion({
         <div><dt className="text-meta text-gris">Clientes expuestos</dt><dd className="cifra mt-0.5 text-dato text-tinta">{formatearEntero(prediccion.clientes)}</dd></div>
         <div><dt className="text-meta text-gris">Saldo expuesto</dt><dd className="cifra mt-0.5 text-dato text-tinta">{formatearSoles(prediccion.saldo)}</dd></div>
       </dl>
+
+      <div className="mt-4 grid gap-2 border-t border-divisor pt-4">
+        <Link
+          to={`/cartera?agencia=${encodeURIComponent(agencia.nombre)}`}
+          className="inline-flex min-h-11 items-center justify-between gap-2 rounded-control border border-divisor-alto px-4 text-dato text-white hover:bg-hover"
+        >
+          Ver cartera de la agencia<ArrowRight size={15} aria-hidden />
+        </Link>
+      </div>
 
       <MiniEvolucion serie={prediccion.serie} horizonte={horizonte} />
 

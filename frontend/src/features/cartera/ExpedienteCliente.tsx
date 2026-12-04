@@ -1,43 +1,78 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeftIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
-import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
+import { lazy, Suspense, useState } from 'react'
+import { useCartera } from '@/app/operaciones-contexto'
 import { Pestanas } from '@/components/Pestanas'
 import { EstadoGestion } from '@/components/EstadoGestion'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { Cifra } from '@/components/Cifra'
 import { Semaforo } from '@/components/Semaforo'
 import { formatearPorcentaje, formatearSoles } from '@/lib/formato'
+import type { ClienteCartera } from '@/lib/api/types'
+
+const DetalleGestion = lazy(async () => ({ default: (await import('./DetalleGestion')).DetalleGestion }))
 
 /** Resumen inicial del expediente enlazado desde el panel del asesor. */
 export function ExpedienteCliente() {
   const { clienteId } = useParams()
   const cliente = useCartera().find((c) => c.clienteId === clienteId)
-  const { casos } = useOperaciones()
-  const [tab, setTab] = useState('negocio')
-  const ingresos = cliente ? Math.round(cliente.cuota * 5.8) : 0
-  const gastos = Math.round(ingresos * 0.58)
-  const obligaciones = cliente ? Math.round(cliente.cuota * 1.25) : 0
-  const ajustado = cliente ? Math.round(ingresos * (1 - cliente.caidaIngresosEstimada)) : 0
-
   return (
     <div className="mx-auto max-w-4xl">
-      <Link to="/dashboard" className="mb-7 inline-flex min-h-11 items-center gap-2 rounded-control text-dato text-tinta-2 hover:text-white">
-        <ArrowLeftIcon size={17} aria-hidden />Volver al estado de cartera
+      <Link to="/cartera" className="mb-7 inline-flex min-h-11 items-center gap-2 rounded-control text-dato text-tinta-2 hover:text-white">
+        <ArrowLeftIcon size={17} aria-hidden />Volver a la cartera
       </Link>
       {!cliente ? <Encabezado titulo="Expediente no encontrado" /> : (
         <>
-          <Encabezado etiqueta={`Expediente · ${cliente.clienteId}`} titulo={cliente.negocio} acciones={<Link to={`/gestiones?cliente=${cliente.clienteId}`} className="inline-flex min-h-11 items-center rounded-control bg-rojo-hondo px-4 text-dato text-white">Abrir gestión</Link>} />
-          <div className="mb-8 flex items-center gap-4"><Semaforo nivel={cliente.nivelRiesgo} /><EstadoGestion estado={cliente.estadoGestion} /></div>
+          <Encabezado etiqueta={`Expediente · ${cliente.clienteId}`} titulo={cliente.negocio} />
+          <DetalleExpediente cliente={cliente} />
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Comparte el expediente entre la ruta directa y el panel de la cartera. */
+export function DetalleExpediente({ cliente, compacto = false }: { cliente: ClienteCartera; compacto?: boolean }) {
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(() => params.get('tab') === 'gestion' ? 'gestion' : 'negocio')
+  const situacion = cliente.diasAtraso > 0 ? 'En atraso' : 'Al día'
+  const vencimiento = cliente.diasAlVencimiento === 0
+    ? 'Hoy'
+    : `En ${cliente.diasAlVencimiento} ${cliente.diasAlVencimiento === 1 ? 'día' : 'días'}`
+
+  return (
+    <div>
+          <div className="mb-7 flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-4"><Semaforo nivel={cliente.nivelRiesgo} /><EstadoGestion estado={cliente.estadoGestion} /></div>
+          </div>
           <Seccion titulo="Crédito">
-            <div className="grid gap-7 sm:grid-cols-3">
-              <Cifra etiqueta="Deuda pendiente" valor={formatearSoles(cliente.saldoCapital)} />
-              <Cifra etiqueta="Cuota" valor={formatearSoles(cliente.cuota)} />
-              <Cifra etiqueta="Días de atraso" valor={cliente.diasAtraso} />
-            </div>
+            {compacto ? (
+              <dl className="grid grid-cols-3 gap-3 sm:gap-5">
+                {[
+                  ['Deuda pendiente', formatearSoles(cliente.saldoCapital)],
+                  ['Cuota', formatearSoles(cliente.cuota)],
+                  ['Días de atraso', String(cliente.diasAtraso)],
+                ].map(([etiqueta, valor]) => (
+                  <div key={etiqueta} className="min-w-0">
+                    <dt className="text-meta text-gris">{etiqueta}</dt>
+                    <dd className="cifra mt-2 break-words text-dato font-semibold text-white sm:text-subtitulo">{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <div className="grid gap-7 sm:grid-cols-3">
+                <Cifra etiqueta="Deuda pendiente" valor={formatearSoles(cliente.saldoCapital)} />
+                <Cifra etiqueta="Cuota" valor={formatearSoles(cliente.cuota)} />
+                <Cifra etiqueta="Días de atraso" valor={cliente.diasAtraso} />
+              </div>
+            )}
           </Seccion>
-          <Pestanas etiqueta="Secciones del expediente" items={[{ id: 'negocio', titulo: 'Negocio' }, { id: 'economia', titulo: 'Economía' }, { id: 'riesgo', titulo: 'Riesgo' }, { id: 'historial', titulo: 'Historial' }]} valor={tab} cambiar={setTab}>
-          {tab === 'negocio' ? <Seccion titulo="Negocio y atención">
+          <Pestanas etiqueta="Secciones del expediente" items={[{ id: 'negocio', titulo: 'Negocio' }, { id: 'deuda', titulo: 'Deuda' }, { id: 'riesgo', titulo: 'Riesgo' }, { id: 'gestion', titulo: 'Gestión' }]} valor={tab} cambiar={setTab}>
+          {tab === 'gestion' ? (
+            <Suspense fallback={<p role="status" className="py-8 text-dato text-gris">Cargando gestión</p>}>
+              <DetalleGestion cliente={cliente} />
+            </Suspense>
+          ) : tab === 'negocio' ? <Seccion titulo="Negocio y atención">
             <dl className="grid gap-x-10 gap-y-6 text-dato sm:grid-cols-2">
               {[
                 ['Lugar', `${cliente.distrito}, ${cliente.provincia}`],
@@ -48,9 +83,24 @@ export function ExpedienteCliente() {
                 <div key={etiqueta}><dt className="text-meta text-gris">{etiqueta}</dt><dd className="mt-2 text-white">{valor}</dd></div>
               ))}
             </dl>
-          </Seccion> : tab === 'economia' ? <Seccion titulo="Capacidad de pago estimada">
-            <div className="grid gap-7 sm:grid-cols-2"><Cifra etiqueta="Ingresos mensuales estimados" valor={formatearSoles(ingresos)} /><Cifra etiqueta="Ingresos ajustados al escenario" valor={formatearSoles(ajustado)} /><Cifra etiqueta="Gastos estimados" valor={formatearSoles(gastos)} /><Cifra etiqueta="Obligaciones mensuales estimadas" valor={formatearSoles(obligaciones)} /><Cifra etiqueta="Excedente normal estimado" valor={formatearSoles(ingresos - gastos - obligaciones)} /><Cifra etiqueta="Excedente ajustado" valor={formatearSoles(ajustado - gastos - obligaciones)} acento={ajustado - gastos - obligaciones < 0} /></div>
-          </Seccion> : tab === 'riesgo' ? <Seccion titulo="Factores del escenario">
+           </Seccion> : tab === 'deuda' ? <Seccion titulo="Estado de la deuda">
+             <p className="mb-6 text-dato text-tinta-2">{cliente.diasAtraso > 0 ? 'Este crédito registra días de atraso.' : 'Este crédito no registra días de atraso.'}</p>
+             <dl className="divide-y divide-divisor border-t border-divisor">
+               {[
+                 ['Situación de pago', situacion],
+                 ['Próximo vencimiento', vencimiento],
+                 ['Días de atraso', String(cliente.diasAtraso)],
+                 ['Cuota programada', formatearSoles(cliente.cuota)],
+                 ['Capital pendiente', formatearSoles(cliente.saldoCapital)],
+               ].map(([etiqueta, valor]) => (
+                 <div key={etiqueta} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4 text-dato">
+                   <dt className="text-tinta-2">{etiqueta}</dt>
+                   <dd className={`cifra font-medium ${etiqueta === 'Situación de pago' && cliente.diasAtraso > 0 ? 'text-vulnerable' : 'text-white'}`}>{valor}</dd>
+                 </div>
+               ))}
+             </dl>
+             <p className="mt-5 text-meta text-gris">Esta muestra no incluye cronogramas ni movimientos de pago.</p>
+           </Seccion> : <Seccion titulo="Factores del escenario">
             <dl className="space-y-5">{[
               ['Exposición directa', cliente.exposicionDirecta ? 'Sí' : 'No'],
               ['Exposición logística', cliente.exposicionLogistica ? 'Sí' : 'No'],
@@ -58,13 +108,8 @@ export function ExpedienteCliente() {
               ['Probabilidad ilustrativa de atraso', formatearPorcentaje(cliente.probAtraso30)],
               ['Pérdida potencial proxy', formatearSoles(cliente.perdidaProxy)],
             ].map(([etiqueta, valor]) => <div key={etiqueta} className="flex justify-between gap-4 border-b border-divisor pb-4 text-dato"><dt className="text-tinta-2">{etiqueta}</dt><dd className="cifra text-white">{valor}</dd></div>)}</dl>
-          </Seccion> : <Seccion titulo="Historial de atención">
-            <ol className="space-y-5">{[...casos[cliente.clienteId].historial].reverse().map((ev) => <li key={ev.id} className="border-l border-divisor pl-4"><p className="text-dato font-medium text-white">{ev.accion}</p><p className="mt-1 text-dato text-tinta-2">{ev.detalle}</p><p className="mt-2 text-meta text-gris">{ev.responsable} · {new Date(ev.fecha).toLocaleString('es-PE')}</p></li>)}</ol>
-            {casos[cliente.clienteId].historial.length === 0 ? <p className="text-dato text-gris">Sin actividad registrada.</p> : null}
-          </Seccion>}
+           </Seccion>}
           </Pestanas>
-        </>
-      )}
     </div>
   )
 }

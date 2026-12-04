@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test:e2e": "playwright test",
+    "marca": "node scripts/generar-marca.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

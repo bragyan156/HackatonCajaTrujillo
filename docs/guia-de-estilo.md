@@ -6,6 +6,17 @@ De la web del Cajathon tomamos **solo la paleta de colores**. La composición, l
 
 Los tokens viven en `frontend/src/styles/tokens.css`.
 
+## Marca
+
+El logo aprobado se copia a `frontend/scripts/assets/logo-origen.png`. El comando `npm run marca` recorta la marca completa y la «C» para espacios cuadrados, y genera los recursos de `frontend/src/assets/marca` y `frontend/public/icons`. La imagen de origen ya tiene transparencia. Repetir el comando cuando cambie la imagen.
+
+- Menú expandido: logo completo.
+- Menú contraído: «C» recortada del logo.
+- Encabezado móvil y menú móvil: logo completo.
+- Favicon, icono de iOS e iconos de la PWA: «C» centrada sobre `#161616`.
+
+No recolorear ni deformar el logo. El texto alternativo nombra CAUCE.
+
 ## Paleta
 
 | Uso | Color |
@@ -50,7 +61,7 @@ Estos colores semánticos son propios, no extraídos del sitio. Cada nivel lleva
 - Una superficie compartida para los indicadores, sin una card por cifra.
 - Minicards para los asesores: nombre, agencia y conteo de mayor riesgo. Sin cupos ni texto de disponibilidad; el estado aparece como punto en la esquina inferior derecha del avatar, con etiqueta accesible y tooltip.
 - Cada asesor tiene un retrato SVG Lorelei (Lisa Wischofsky / DiceBear, CC0), con un fondo pastel propio. Los avatares están en `frontend/src/assets/avatares/` y se integran como SVG inline en el paquete de la app para evitar errores de rutas y peticiones independientes. Si una imagen falla, se muestran iniciales. Los fondos identifican personas, no niveles de riesgo.
-- Panel lateral desde la derecha al seleccionar un asesor. Clientes asignados, cupos libres y saldo asignado comparten una fila.
+- Panel lateral desde la derecha al seleccionar un asesor. Clientes asignados y saldo asignado comparten una fila.
 - Cuatro pestañas de severidad con conteos: crítico, vulnerable, expuesto y bajo. Se navegan con flechas, Inicio y Fin; sin opción «Todos» ni selector.
 - Pestañas con tintes semánticos suaves: fondo al 4 % en reposo, 12 % en selección y borde al 25 %. Las minicards de clientes usan gris grafito `#272727`, texto claro y una línea lateral de 3 px del color de riesgo al 55 %. En hover, el fondo pasa a `#303030`. Sin fondos pastel, degradados ni contorno de color completo.
 - Los clientes aparecen en minicards de negocio, lugar y deuda pendiente. Cada una enlaza a su expediente específico.
@@ -69,6 +80,8 @@ Usamos **Phosphor Icons para React** (`@phosphor-icons/react`), con pesos regula
 El menú de escritorio empieza contraído a 72 px. Se expande a 240 px mientras el cursor está sobre él y se contrae al salir, sin temporizador ni botón. Con teclado se expande mientras alguno de sus enlaces tiene foco visible. Un clic con mouse no lo mantiene abierto tras retirar el cursor. El menú contraído conserva nombres accesibles y ayudas al pasar el cursor.
 
 En celular hay un menú desplegable y navegación inferior. Los diálogos contienen el foco, permiten cerrar con Escape y devuelven el foco al control de apertura.
+
+El botón de notificaciones abre un panel lateral con avisos de cartera crítica, evidencias pendientes, vigilancia y escenario activo. Cada aviso lleva a la vista relacionada. El punto rojo marca avisos sin abrir y desaparece al consultar el panel; ese estado no persiste al recargar. Los avisos combinan datos sintéticos y no son alertas oficiales.
 
 ## Gráficos y mapa
 

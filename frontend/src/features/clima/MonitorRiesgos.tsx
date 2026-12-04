@@ -43,7 +43,11 @@ export function MonitorRiesgos() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Encabezado etiqueta="Zona Norte · datos de demostración" titulo="Monitor de riesgos" />
+      <Encabezado
+        etiqueta="Zona Norte · datos de demostración"
+        titulo="Monitor de riesgos"
+        acciones={<Link to={`/cartera?riesgo=critico${ambito ? `&agencia=${encodeURIComponent(ambito)}` : ''}`} className="inline-flex min-h-11 items-center text-dato text-tinta-2 hover:text-white">Ver cartera prioritaria</Link>}
+      />
       <div id="mapa-calor" className="scroll-mt-24 space-y-6">
         <div className="rounded-superficie border border-divisor bg-superficie p-5 sm:p-6">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -78,26 +82,28 @@ export function MonitorRiesgos() {
           )}
         />
       </div>
-      <Seccion titulo="Escenarios de vigilancia">
-        <Pestanas etiqueta="Tipo de vigilancia" items={[{ id: 'clima', titulo: 'Clima' }, { id: 'via', titulo: 'Interrupciones viales' }]} valor={tipo} cambiar={setTipo}>
-        <ul className="mb-10 divide-y divide-divisor border-t border-divisor">
-          {visibles.map((v) => {
-            const Icono = tipo === 'clima' ? CloudRainIcon : RoadHorizonIcon
-            return (
-              <li key={v.id}>
-                <button type="button" onClick={() => setSeleccionado(v)} aria-haspopup="dialog" className="flex w-full items-start gap-4 py-6 text-left hover:bg-superficie">
-                  <Icono weight="duotone" className="mt-1 size-6 shrink-0 text-tinta-2" aria-hidden />
-                  <span className="min-w-0 flex-1"><span className="block text-cuerpo font-medium text-white">{v.titulo}</span><span className="mt-2 block text-dato text-gris">{v.zona}</span></span>
-                  <span className="hidden text-meta text-gris sm:block">{formatearFechaCorta(v.fecha)}</span>
-                  <Semaforo nivel={v.nivel} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-        {visibles.length === 0 ? <p className="mb-10 text-dato text-gris">Sin escenarios de este tipo en tu ámbito.</p> : null}
-        </Pestanas>
-      </Seccion>
+      <div id="vigilancia" className="scroll-mt-24">
+        <Seccion titulo="Escenarios de vigilancia">
+          <Pestanas etiqueta="Tipo de vigilancia" items={[{ id: 'clima', titulo: 'Clima' }, { id: 'via', titulo: 'Interrupciones viales' }]} valor={tipo} cambiar={setTipo}>
+          <ul className="mb-10 divide-y divide-divisor border-t border-divisor">
+            {visibles.map((v) => {
+              const Icono = tipo === 'clima' ? CloudRainIcon : RoadHorizonIcon
+              return (
+                <li key={v.id}>
+                  <button type="button" onClick={() => setSeleccionado(v)} aria-haspopup="dialog" className="flex w-full items-start gap-4 py-6 text-left hover:bg-superficie">
+                    <Icono weight="duotone" className="mt-1 size-6 shrink-0 text-tinta-2" aria-hidden />
+                    <span className="min-w-0 flex-1"><span className="block text-cuerpo font-medium text-white">{v.titulo}</span><span className="mt-2 block text-dato text-gris">{v.zona}</span></span>
+                    <span className="hidden text-meta text-gris sm:block">{formatearFechaCorta(v.fecha)}</span>
+                    <Semaforo nivel={v.nivel} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {visibles.length === 0 ? <p className="mb-10 text-dato text-gris">Sin escenarios de este tipo en tu ámbito.</p> : null}
+          </Pestanas>
+        </Seccion>
+      </div>
       <Seccion titulo="Fuentes públicas">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {FUENTES.map((f) => <a key={f.nombre} href={f.url} target="_blank" rel="noreferrer" className="rounded-superficie border border-divisor bg-superficie p-5 hover:bg-hover"><span className="flex justify-between font-medium text-white">{f.nombre}<ArrowUpRightIcon size={17} aria-hidden /></span><span className="mt-2 block text-meta text-gris">{f.uso}</span></a>)}
@@ -107,7 +113,7 @@ export function MonitorRiesgos() {
         <Semaforo nivel={seleccionado.nivel} />
         <p className="my-6 text-dato leading-relaxed text-tinta-2">{seleccionado.detalle}</p>
         <div className="flex flex-wrap gap-3">
-          <Link to={`/escenarios?escenario=${seleccionado.escenario}`} className="inline-flex min-h-11 items-center rounded-control bg-rojo-hondo px-4 text-dato text-white">{perfil.id === 'jefe' ? 'Evaluar escenario' : 'Consultar escenario'}</Link>
+          <Link to="/cartera" className="inline-flex min-h-11 items-center rounded-control bg-rojo-hondo px-4 text-dato text-white">Ver cartera</Link>
           <Link to="/clima#mapa-calor" onClick={cerrar} className="inline-flex min-h-11 items-center rounded-control border border-divisor-alto px-4 text-dato text-white">Ver predicción territorial</Link>
         </div>
       </PanelLateral> : null}

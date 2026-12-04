@@ -12,9 +12,7 @@ test('módulos navegables sin pantallas pendientes y sin desbordamiento móvil',
   for (const [ruta, titulo] of [
     ['/clima', 'Monitor de riesgos'],
     ['/mapa', 'Monitor de riesgos'],
-    ['/escenarios', 'Simulador'],
     ['/cartera', 'Cartera'],
-    ['/gestiones', 'Gestiones preventivas'],
     ['/reportes', 'Reportes e impacto'],
   ]) {
     await page.goto(ruta)
@@ -28,22 +26,60 @@ test('módulos navegables sin pantallas pendientes y sin desbordamiento móvil',
 test('cartera: búsqueda, filtros y acceso al expediente', async ({ page }) => {
   await page.goto('/cartera')
   await page.getByRole('textbox', { name: 'Buscar negocio o cliente' }).fill('Santa Rosa')
-  await expect(page.getByRole('link', { name: 'Bodega Santa Rosa', exact: true })).toBeVisible()
+  await expect(page.getByRole('table').getByText('Bodega Santa Rosa', { exact: true })).toBeVisible()
   await page.getByRole('textbox', { name: 'Buscar negocio o cliente' }).fill('sin-coincidencias')
   await expect(page.getByText('Sin clientes para estos filtros')).toBeVisible()
   await page.getByRole('button', { name: 'Restablecer filtros' }).click()
   await elegir(page, 'Riesgo de cartera', 'Crítico')
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(4)
-  await page.getByRole('link', { name: 'Bodega Santa Rosa', exact: true }).click()
-  await expect(page).toHaveURL(/\/cartera\/CL-004821$/)
-  await page.getByRole('tab', { name: 'Economía', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Capacidad de pago estimada' })).toBeVisible()
-  await page.getByRole('link', { name: 'Abrir gestión' }).click()
-  await expect(page).toHaveURL(/\/gestiones\?cliente=CL-004821$/)
+  await expect(page.getByRole('table').getByRole('columnheader').allTextContents()).resolves.toEqual([
+    'Negocio', 'Lugar', 'Asesor', 'Deuda pendiente', 'Expediente',
+  ])
+  await page.getByRole('button', { name: 'Abrir expediente de Bodega Santa Rosa' }).click()
+  await expect(page).toHaveURL(/\/cartera\?riesgo=critico&cliente=CL-004821$/)
+  const panel = page.getByRole('dialog', { name: 'Bodega Santa Rosa' })
+  await expect(panel.getByText('Expediente · CL-004821')).toBeVisible()
+  await expect(panel.getByRole('tab', { name: 'Historial' })).toHaveCount(0)
+  await panel.getByRole('tab', { name: 'Deuda', exact: true }).click()
+  await expect(panel.getByRole('tab', { name: 'Deuda', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await expect(panel.getByRole('heading', { name: 'Estado de la deuda' })).toBeVisible()
+  await expect(panel).toContainText('Al día')
+  await expect(panel).toContainText('En 4 días')
+  await expect(panel.getByText('Ingresos mensuales estimados')).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Cerrar panel' }).click()
+  await expect(panel).toHaveCount(0)
+  await expect(page).toHaveURL(/\/cartera\?riesgo=critico$/)
+  await expect(page.getByRole('combobox', { name: 'Riesgo de cartera' })).toHaveText('Crítico')
+  await page.getByRole('button', { name: 'Abrir expediente de Bodega Santa Rosa' }).click()
+  await panel.getByRole('tab', { name: 'Gestión', exact: true }).click()
+  await panel.getByRole('textbox', { name: 'Observación' }).fill('Contacto desde el expediente.')
+  await panel.getByRole('button', { name: 'Guardar registro' }).click()
+  await expect(panel.getByRole('status')).toHaveText('Contacto registrado')
+  await expect(page).toHaveURL(/\/cartera\?riesgo=critico&cliente=CL-004821$/)
+  await expect(panel.getByRole('region', { name: 'Gestión de Bodega Santa Rosa' }).getByText('Contacto desde el expediente.')).toBeVisible()
+  await panel.getByRole('button', { name: 'Cerrar panel' }).click()
+  await page.getByRole('button', { name: 'Abrir expediente de Bodega Santa Rosa' }).click()
+  await panel.getByRole('tab', { name: 'Gestión', exact: true }).click()
+  await expect(panel.getByText('Contacto desde el expediente.')).toBeVisible()
+})
+
+test('la cartera abre el expediente desde el móvil y permite cerrar con Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/cartera?agencia=Chep%C3%A9n')
+  await page.getByRole('button', { name: 'Abrir expediente de Transportes El Sol' }).click()
+  const panel = page.getByRole('dialog', { name: 'Transportes El Sol' })
+  await expect(panel).toBeVisible()
+  await expect(panel).toHaveCSS('width', '390px')
+  await expect(panel.getByRole('tab', { name: 'Deuda' })).toBeVisible()
+  await expect(panel.getByRole('tab', { name: 'Gestión', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(page).toHaveURL(/\/cartera\?agencia=Chep/)
+  await expect(page.getByRole('button', { name: 'Abrir expediente de Transportes El Sol' })).toBeFocused()
 })
 
 test('gestión completa: contacto, evidencia, alternativa, cierre y persistencia', async ({ page }) => {
-  await page.goto('/gestiones?cliente=CL-004821')
+  await page.goto('/cartera?cliente=CL-004821&tab=gestion')
   const detalle = page.getByRole('region', { name: 'Gestión de Bodega Santa Rosa' })
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Contacto preventivo realizado. Cliente confirma continuidad del negocio.')
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
@@ -76,46 +112,67 @@ test('gestión completa: contacto, evidencia, alternativa, cierre y persistencia
   await detalle.getByRole('textbox', { name: 'Observación', exact: true }).fill('Nueva señal de tensión. Retomar evaluación.')
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
   await expect(detalle.getByRole('status')).toHaveText('Gestión reabierta')
-  await detalle.getByRole('link', { name: 'Expediente', exact: true }).click()
-  await page.getByRole('tab', { name: 'Historial', exact: true }).click()
-  await expect(page.getByText('Gestión reabierta', { exact: true })).toBeVisible()
+  await expect(detalle.getByRole('listitem').filter({ hasText: 'Gestión reabierta' })).toBeVisible()
+})
+
+test('la deuda muestra el atraso registrado sin inventar pagos', async ({ page }) => {
+  await page.goto('/cartera')
+  await page.getByRole('button', { name: 'Abrir expediente de Granja Avícola Santa Ana' }).click()
+  const panel = page.getByRole('dialog', { name: 'Granja Avícola Santa Ana' })
+  await panel.getByRole('tab', { name: 'Deuda', exact: true }).click()
+  await expect(panel).toContainText('En atraso')
+  await expect(panel).toContainText('En 9 días')
+  await expect(panel).toContainText('Esta muestra no incluye cronogramas ni movimientos de pago.')
+  await expect(panel.getByRole('tab', { name: 'Historial' })).toHaveCount(0)
 })
 
 test('evidencias: rechaza formatos no admitidos sin guardar un archivo', async ({ page }) => {
-  await page.goto('/gestiones?cliente=CL-004821')
+  await page.goto('/cartera?cliente=CL-004821&tab=gestion')
   await page.getByRole('tab', { name: /^Evidencias/ }).click()
   await page.getByLabel('Adjuntar evidencia', { exact: true }).setInputFiles({ name: 'programa.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('no válido') })
   await expect(page.getByRole('alert')).toHaveText('Usa una imagen JPG, PNG o un PDF.')
   await expect(page.getByText('programa.exe')).toHaveCount(0)
 })
 
-test('simulador activa un escenario y mantiene la selección al recargar', async ({ page }) => {
-  await page.goto('/escenarios')
-  await elegir(page, 'Escenario a evaluar', 'Sin evento climático')
-  await page.getByRole('button', { name: 'Evaluar escenario', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Resultado de la simulación' })).toBeVisible()
-  await page.getByRole('button', { name: 'Usar este escenario' }).click()
-  await expect(page.getByRole('button', { name: 'Escenario activo', exact: true })).toBeDisabled()
-  await page.goto('/cartera?buscar=Bodega%20Santa%20Rosa')
-  await expect(page.getByRole('table').getByText('Expuesto', { exact: true })).toBeVisible()
-  await page.reload()
-  await expect(page.getByRole('table').getByText('Expuesto', { exact: true })).toBeVisible()
+test('un aviso de evidencia abre el archivo pendiente en el expediente', async ({ page }) => {
+  await page.goto('/cartera?cliente=CL-004821&tab=gestion')
+  await page.getByRole('tab', { name: /^Evidencias/ }).click()
+  await page.getByLabel('Adjuntar evidencia', { exact: true }).setInputFiles({
+    name: 'ventas-demo.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\nArchivo de prueba'),
+  })
+  await expect(page.getByText('ventas-demo.pdf', { exact: true })).toBeVisible()
+  await page.goto('/dashboard')
+  await page.getByRole('button', { name: /Notificaciones/ }).click()
+  await page.getByRole('dialog', { name: 'Notificaciones' }).getByRole('link', { name: /evidencia por revisar/ }).click()
+  await expect(page).toHaveURL(/\/cartera\?cliente=CL-004821&tab=gestion&seccion=evidencias$/)
+  await expect(page.getByRole('tab', { name: /^Evidencias/ })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('button', { name: 'Validar evidencia' })).toBeVisible()
 })
 
-test('el asesor consulta su cartera y no activa escenarios ni exporta reportes de zona', async ({ page }) => {
+test('las rutas retiradas llevan al monitor y al expediente sin mostrar módulos antiguos', async ({ page }) => {
+  await page.goto('/escenarios')
+  await expect(page).toHaveURL(/\/clima#vigilancia$/)
+  const menu = page.getByRole('complementary', { name: 'Menú lateral' })
+  await expect(menu.getByRole('link', { name: 'Simulador' })).toHaveCount(0)
+  await expect(menu.getByRole('link', { name: 'Gestiones' })).toHaveCount(0)
+  await page.goto('/gestiones?cliente=CL-004821&tab=evidencias')
+  await expect(page).toHaveURL(/\/cartera\?cliente=CL-004821&tab=gestion&seccion=evidencias$/)
+  await expect(page.getByRole('dialog', { name: 'Bodega Santa Rosa' }).getByRole('tab', { name: /^Evidencias/ })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('el asesor consulta su cartera y no exporta reportes de zona', async ({ page }) => {
   await page.goto('/cartera')
   await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
-  await expect(page.getByRole('link', { name: 'Bodega Santa Rosa', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Transportes El Sol', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('table').getByText('Bodega Santa Rosa', { exact: true })).toBeVisible()
+  await expect(page.getByRole('table').getByText('Transportes El Sol', { exact: true })).toHaveCount(0)
   await page.goto('/cartera/CL-007340')
   await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
   await expect(page.getByRole('heading', { name: 'Expediente no encontrado' })).toBeVisible()
-  await page.goto('/escenarios')
-  await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
-  await page.getByRole('button', { name: 'Evaluar escenario', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Usar este escenario' })).toHaveCount(0)
   await page.goto('/reportes')
   await page.getByRole('combobox', { name: 'Perfil', exact: true }).selectOption('asesor')
+  await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByRole('button', { name: 'Exportar CSV' })).toHaveCount(0)
 })
 
@@ -134,13 +191,27 @@ test('reportes genera un archivo CSV descargable', async ({ page }) => {
   expect(csv.split('\r\n')).toHaveLength(9)
 })
 
-test('monitor enlaza el escenario seleccionado con el simulador', async ({ page }) => {
+test('el monitor ofrece la cartera desde un escenario de vigilancia', async ({ page }) => {
   await page.goto('/clima')
   await page.getByRole('button', { name: /Lluvias estacionales en Lambayeque/ }).click()
   const panel = page.getByRole('dialog', { name: 'Lluvias estacionales en Lambayeque' })
-  await panel.getByRole('link', { name: 'Evaluar escenario' }).click()
-  await expect(page).toHaveURL(/\/escenarios\?escenario=esc-2026-moderado$/)
-  await expect(page.getByRole('combobox', { name: 'Escenario a evaluar' })).toHaveText('Lluvias estacionales, severidad moderada')
+  await panel.getByRole('link', { name: 'Ver cartera', exact: true }).click()
+  await expect(page).toHaveURL(/\/cartera$/)
+  await expect(page.getByRole('heading', { name: 'Cartera', exact: true })).toBeVisible()
+})
+
+test('la predicción enlaza la cartera de la agencia', async ({ page }) => {
+  await page.goto('/clima')
+  await elegir(page, 'Consultar agencia', 'Chepén')
+  await page.getByRole('link', { name: 'Ver cartera de la agencia' }).click()
+  await expect(page).toHaveURL(/\/cartera\?agencia=Chep/)
+  await expect(page.getByRole('combobox', { name: 'Agencia de cartera' })).toHaveText('Chepén')
+  await expect(page.getByRole('table').getByText('Transportes El Sol', { exact: true })).toBeVisible()
+  await expect(page.getByRole('table').getByText('Bodega Santa Rosa', { exact: true })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Abrir expediente de Transportes El Sol' }).click()
+  await page.getByRole('dialog', { name: 'Transportes El Sol' }).getByRole('tab', { name: 'Gestión', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Gestión de Transportes El Sol' })).toBeVisible()
 })
 
 test('monitor reúne mapa territorial y predicción ilustrativa', async ({ page }) => {
@@ -228,7 +299,7 @@ test('el asesor ve solo su agencia en el mapa de calor', async ({ page }) => {
 })
 
 test('un fallo de almacenamiento no confirma ni cambia una gestión', async ({ page }) => {
-  await page.goto('/gestiones?cliente=CL-004821')
+  await page.goto('/cartera?cliente=CL-004821&tab=gestion')
   await page.evaluate(() => {
     Storage.prototype.setItem = () => { throw new DOMException('Cuota de prueba agotada', 'QuotaExceededError') }
   })
@@ -237,6 +308,6 @@ test('un fallo de almacenamiento no confirma ni cambia una gestión', async ({ p
   await detalle.getByRole('button', { name: 'Guardar registro' }).click()
   await expect(detalle.getByRole('alert')).toContainText('No hay espacio para guardar.')
   await expect(detalle.getByRole('status')).toHaveCount(0)
-  await expect(detalle.getByText('Pendiente', { exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Bodega Santa Rosa' }).getByText('Pendiente', { exact: true })).toBeVisible()
   await expect(detalle.getByText('Contacto registrado', { exact: true })).toHaveCount(0)
 })

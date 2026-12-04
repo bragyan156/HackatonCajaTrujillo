@@ -1,48 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRightIcon, FileTextIcon, PhoneIcon, UploadSimpleIcon } from '@phosphor-icons/react'
-import { Encabezado } from '@/components/Seccion'
+import { useSearchParams } from 'react-router-dom'
+import { FileTextIcon, PhoneIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import { Pestanas } from '@/components/Pestanas'
 import { Selector } from '@/components/Selector'
 import { Boton } from '@/components/Boton'
-import { Semaforo } from '@/components/Semaforo'
-import { EstadoGestion } from '@/components/EstadoGestion'
-import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
-import { ESTADOS, ALTERNATIVAS } from '@/lib/gestion'
+import { useOperaciones } from '@/app/operaciones-contexto'
+import { ALTERNATIVAS } from '@/lib/gestion'
 import type { ClienteCartera, EstadoGestion as Estado } from '@/lib/api/types'
-import { formatearSoles } from '@/lib/formato'
-
-export function Gestiones() {
-  const cartera = useCartera()
-  const [estado, setEstado] = useState('todos')
-  const [params, setParams] = useSearchParams()
-  const clientes = cartera.filter((c) => estado === 'todos' || c.estadoGestion === estado).sort((a, b) => b.perdidaProxy - a.perdidaProxy)
-  const seleccionado = clientes.find((c) => c.clienteId === params.get('cliente')) ?? clientes[0]
-
-  return (
-    <div className="mx-auto max-w-6xl">
-      <Encabezado titulo="Gestiones preventivas" etiqueta={`${cartera.filter((c) => c.estadoGestion !== 'cerrado').length} casos abiertos`} />
-      <div className="mb-6 max-w-xs"><Selector etiqueta="Estado de gestión" valor={estado} cambiar={setEstado} opciones={[{ valor: 'todos', etiqueta: 'Todos los estados' }, ...Object.entries(ESTADOS).map(([valor, etiqueta]) => ({ valor, etiqueta }))]} /></div>
-      <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <nav aria-label="Casos de gestión" className="max-h-[260px] overflow-y-auto rounded-superficie border border-divisor bg-superficie lg:sticky lg:top-24 lg:max-h-[70dvh]">
-          {clientes.length === 0 ? <p className="p-6 text-dato text-gris">Sin casos en este estado.</p> : clientes.map((c) => (
-            <button key={c.clienteId} type="button" onClick={() => setParams({ cliente: c.clienteId }, { replace: true })} aria-current={seleccionado?.clienteId === c.clienteId ? 'true' : undefined} className={`block w-full border-b border-divisor p-4 text-left last:border-b-0 hover:bg-hover ${seleccionado?.clienteId === c.clienteId ? 'bg-hover' : ''}`}>
-              <span className="block text-dato font-medium text-white">{c.negocio}</span>
-              <span className="mt-1 block text-meta text-gris">{c.distrito} · {c.asesor}</span>
-              <span className="mt-3 flex flex-wrap items-center justify-between gap-2"><Semaforo nivel={c.nivelRiesgo} /><EstadoGestion estado={c.estadoGestion} /></span>
-            </button>
-          ))}
-        </nav>
-        {seleccionado ? <DetalleGestion key={seleccionado.clienteId} cliente={seleccionado} /> : <div />}
-      </div>
-    </div>
-  )
-}
 
 export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
   const { casos, registrar, adjuntar, revisar } = useOperaciones()
   const caso = casos[cliente.clienteId]
-  const [tab, setTab] = useState('actividad')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(() => params.get('seccion') === 'evidencias' ? 'evidencias' : 'actividad')
   const [accion, setAccion] = useState('contacto')
   const [observacion, setObservacion] = useState('')
   const [alternativa, setAlternativa] = useState(ALTERNATIVAS[0])
@@ -94,11 +64,7 @@ export function DetalleGestion({ cliente }: { cliente: ClienteCartera }) {
 
   return (
     <section aria-label={`Gestión de ${cliente.negocio}`} className="min-w-0">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div><h2 className="text-seccion">{cliente.negocio}</h2><p className="mt-2 text-dato text-gris">{cliente.distrito} · {formatearSoles(cliente.saldoCapital)}</p></div>
-        <Link to={`/cartera/${cliente.clienteId}`} className="inline-flex items-center gap-2 text-dato text-tinta-2 hover:text-white">Expediente<ArrowUpRightIcon size={16} aria-hidden /></Link>
-      </div>
-      <div className="mb-6 flex flex-wrap items-center gap-3"><EstadoGestion estado={caso.estado} />{caso.proximaRevision ? <span className="text-meta text-tinta-2">Próxima revisión: {caso.proximaRevision}</span> : null}</div>
+      {caso.proximaRevision ? <p className="mb-6 text-meta text-tinta-2">Próxima revisión: {caso.proximaRevision}</p> : null}
       <Pestanas etiqueta="Detalle de gestión" items={[{ id: 'actividad', titulo: 'Actividad' }, { id: 'evidencias', titulo: `Evidencias ${caso.evidencias.length}` }, { id: 'decision', titulo: 'Alternativas' }]} valor={tab} cambiar={(id) => { setTab(id); if (id === 'decision' && !cerrado) setAccion('propuesta') }}>
         {tab === 'evidencias' ? (
           <div>

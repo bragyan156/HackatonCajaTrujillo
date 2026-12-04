@@ -10,6 +10,7 @@ export function PanelLateral({
   children,
   modal = false,
   imagen,
+  marca,
 }: {
   titulo: string
   subtitulo?: string
@@ -17,6 +18,7 @@ export function PanelLateral({
   children: ReactNode
   modal?: boolean
   imagen?: string
+  marca?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const tituloId = useId()
@@ -49,6 +51,7 @@ export function PanelLateral({
     >
       <div className="flex flex-col">
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-divisor bg-superficie-alta px-5 py-6 sm:px-8">
+          {marca ? <img src={marca} alt="" className="h-10 w-auto shrink-0" /> : null}
           {imagen ? <Avatar src={imagen} nombre={titulo} tamano={48} /> : null}
           <div className="min-w-0 flex-1">
             <h2 id={tituloId} className="text-subtitulo">{titulo}</h2>
