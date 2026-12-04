@@ -24,25 +24,27 @@ Su principio es simple: **proteger la continuidad del negocio de los clientes pa
 
 Recibe información de la cartera de Caja Trujillo, como ubicación del cliente, actividad económica, segmento, saldo del crédito, historial de pagos, comportamiento de endeudamiento y calificación crediticia. Esta información se complementa con fuentes externas como SENAMHI, ENFEN, CENEPRED e INDECI, que proporcionan datos sobre condiciones climáticas, alertas, zonas de riesgo y eventos de emergencia. También considera información sobre interrupciones de conectividad, como bloqueos de carreteras y deslizamientos, cuando estos puedan afectar las actividades económicas.
 
-**2. Anticipa los eventos y determina las zonas potencialmente afectadas.**
+**2. Anticipa los eventos y determina las zonas potencialmente afectadas (Modelo 1 — Climático).**
 
-Un proceso de monitoreo identifica los comunicados y pronósticos climáticos, así como los avisos de emergencia y eventos que puedan interrumpir las actividades económicas. Con esta información, CAUCE identifica las zonas expuestas, los sectores económicos involucrados y los clientes que podrían experimentar afectaciones en sus negocios.
+Un modelo de monitoreo geográfico y climático identifica los comunicados, pronósticos de lluvias (SENAMHI), índice de El Niño (ENFEN), susceptibilidad estructural (CENEPRED) e historial de emergencias (INDECI) por distrito (`ubigeo`) y mes (`periodo`). Con esta información, CAUCE determina la **criticidad climática** de cada distrito y los sectores económicos expuestos.
 
-**3. Evalúa la vulnerabilidad económica y financiera de cada cliente.**
+**3. Evalúa la vulnerabilidad económica y proyecta el atraso de cada cliente (Modelo 2 — Riesgo del Cliente).**
 
-Un modelo predictivo georreferenciado combina la exposición al evento con las características particulares de cada cliente para estimar la probabilidad de afectación de su negocio y el posible deterioro de su capacidad de pago.
+La plataforma cruza la criticidad climática del distrito donde opera el negocio (`ubigeo_negocio`) con el perfil particular del cliente (persona o empresa): su rubro específico y sensibilidad climática (lluvias/inundación, bloqueo de vías, sequía), tipo de local, modalidad de pago (cuotas mensuales o `cuota_unica` agrícola), historial de atrasos, pagos parciales, endeudamiento en el sistema financiero y apoyos previos.
 
-La evaluación considera factores como la actividad económica, dependencia de las condiciones climáticas, comportamiento histórico de pagos, endeudamiento y capacidad de recuperación. También diferencia entre clientes expuestos y clientes vulnerables, evitando asumir que todos los que se encuentran en una zona afectada necesariamente tendrán dificultades financieras.
+A partir de este cruce y para un horizonte configurable (por ejemplo, 3 o 6 meses), CAUCE proyecta la probabilidad de deterioro y los **`dias_atraso_proyectado`** de cada crédito, diferenciando entre clientes simplemente expuestos y clientes realmente vulnerables.
 
-**4. Detecta señales tempranas de deterioro crediticio.**
+**4. Detecta señales tempranas y traduce el riesgo a impacto financiero SBS.**
 
-CAUCE complementa la evaluación climática con señales de comportamiento financiero que pueden anticipar dificultades de pago, como reducción de ingresos, pagos parciales, retrasos recurrentes y nuevos endeudamientos. A partir de estas variables, genera alertas de posible atraso a 30 y 60 días, permitiendo que el asesor contacte al cliente antes de que su situación se deteriore.
+CAUCE complementa la evaluación climática con señales tempranas de comportamiento financiero (pagos parciales, retrasos recurrentes, incremento de deuda externa en otras entidades) y aplica de forma determinística las tablas vigentes de la **Resolución SBS N° 11356-2008** (y su modificatoria **Res. SBS N° 02368-2023**):
 
-Asimismo, identifica los casos en los que el deterioro podría extenderse en el tiempo, especialmente entre clientes que ya recibieron algún mecanismo de apoyo.
+- Convierte los `dias_atraso_proyectado` en la **calificación interna proyectada** (`Normal`, `CPP`, `Deficiente`, `Dudoso` o `Pérdida`) según la tipología de crédito SBS (`Microempresa`, `Pequeña Empresa`, `Mediana Empresa` por ventas anuales ≥ S/ 5 millones, `Consumo` o `Hipotecario`).
+- Calcula la **provisión requerida** prorrateando el saldo capital entre los **4 tramos de garantía** (`sin garantía`, `preferida`, `muy rápida realización` y `autoliquidable`), usando únicamente las **tasas fijas** (sin provisión procíclica y respetando las restricciones aplicables a Consumo).
+- Determina el **gasto en provisiones** (`Provisión requerida − Provisión actual`) y la **nueva mora (> 30 días)** que impactarían los estados financieros de Caja Trujillo.
 
-**5. Prioriza a los clientes y recomienda acciones de intervención.**
+**5. Prioriza con criterio Pareto y recomienda acciones de intervención.**
 
-La plataforma organiza los casos según su posible impacto financiero, considerando la probabilidad de deterioro, el monto de la exposición crediticia, la posibilidad de evitar la pérdida y los recursos disponibles para atenderlos.
+La plataforma ordena los casos bajo un enfoque **Pareto (80/20)** según su impacto en el **gasto de provisiones** y probabilidad de deterioro, permitiendo concentrar los esfuerzos donde se evita la mayor pérdida financiera.
 
 Para cada cliente propone una acción de atención según su nivel de afectación y situación financiera:
 
@@ -58,14 +60,14 @@ Las recomendaciones consideran los lineamientos y tratamientos establecidos dent
 CAUCE no reemplaza las visitas de los asesores, ya que estas siguen siendo fundamentales para verificar que el negocio exista y opere, así como para evaluar la capacidad y voluntad de pago del cliente. Su objetivo es hacerlas más eficientes mediante tres niveles de verificación:
 
 - **Nivel 1. Verificación remota:** cruza la ubicación del cliente con información oficial sobre zonas afectadas, declaratorias de emergencia y reportes de organismos competentes.
-- **Nivel 2. Evidencia digital asistida:** permite complementar la evaluación con evidencias disponibles del negocio, como cuadernos de ventas, registros de billeteras digitales, listas de ingresos, fotografías, videos y otros documentos incorporados al expediente digital. El asesor revisa y valida la información.
+- **Nivel 2. Evidencia digital asistida (OCR):** permite complementar la evaluación con evidencias disponibles del negocio, como cuadernos de ventas, boletas, facturas, registros de billeteras digitales (en línea con la Res. SBS N° 02368-2023) y fotografías incorporadas al expediente digital. La plataforma extrae los montos y movimientos mediante **OCR** y el asesor revisa y confirma la información.
 - **Nivel 3. Visita presencial focalizada:** prioriza las visitas para clientes con afectaciones críticas, exposiciones crediticias elevadas o situaciones que requieren una evaluación cualitativa. El asesor recibe una ficha digital con información previa sobre el cliente, su exposición y sus señales de deterioro.
 
 De esta manera, el asesor puede concentrar sus esfuerzos en los casos donde su intervención resulta más necesaria, reduciendo desplazamientos innecesarios y mejorando la preparación de cada visita.
 
 **7. Acompaña al cliente durante la recuperación de su negocio.**
 
-Antes del evento, el cliente puede recibir avisos preventivos mediante WhatsApp o SMS con recomendaciones para proteger su actividad económica, evitar nuevos endeudamientos innecesarios y conocer las alternativas de apoyo disponibles.
+Antes del evento, el asesor cuenta con los canales de contacto registrados (WhatsApp, SMS o llamada) para enviar avisos preventivos con recomendaciones que ayuden a proteger la actividad económica del cliente, evitar nuevos endeudamientos innecesarios y orientarlo sobre las alternativas de apoyo disponibles. La comunicación hacia el cliente siempre es gestionada por el asesor.
 
 Después del evento, CAUCE facilita la identificación de los clientes afectados y el seguimiento de las acciones aprobadas por el asesor. En los casos donde exista capacidad de recuperación, también permite identificar oportunidades de apoyo para la reconstrucción o reactivación del negocio, siempre considerando su capacidad de pago.
 
@@ -77,7 +79,7 @@ La plataforma identifica señales de recaída, nuevos atrasos y posibles cambios
 
 Además, proporciona a la Unidad de Riesgos y a los jefes de agencia indicadores sobre cartera expuesta, clientes vulnerables, deterioro potencial, provisiones estimadas y pérdidas que podrían evitarse mediante intervenciones oportunas.
 
-Cada intervención y su resultado quedan registrados para evaluar la efectividad de las acciones y mejorar progresivamente los criterios de priorización.
+Cada intervención y su resultado quedan registrados para evaluar la efectividad de las acciones y mejorar progresivamente los criterios de priorización. Asimismo, el sistema mantiene trazabilidad de versiones de datos, modelos, supuestos y seguimiento (*backtesting*) de las proyecciones frente a los atrasos reales observados, en alineamiento con el **Reglamento de Gestión de Riesgos de Modelo (Resolución SBS N° 00053-2023)**.
 
 ## 4. ¿Cómo evita el sobreendeudamiento y reduce el deterioro de la cartera?
 
