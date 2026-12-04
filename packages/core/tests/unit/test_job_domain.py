@@ -12,7 +12,11 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 def make_job() -> Job:
     return Job.queued(
-        job_id=UUID(int=1), job_type=JobType.TRAINING, payload={"a": 1}, created_by=None, now=NOW
+        job_id=UUID(int=1),
+        job_type=JobType.IMAGE_EXTRACTION,
+        payload={"a": 1},
+        created_by=None,
+        now=NOW,
     )
 
 

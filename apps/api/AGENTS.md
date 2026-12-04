@@ -27,10 +27,10 @@ Python import package `api` (src layout), npm name `@repo/api`. All business log
 
 ## Modules
 
-`dataset` (reference slice), `job`, `user` (`/me`), `source`, `extraction`, `cleaning`, `training`,
-`model_registry` (served under `/models`) and `inference`. Endpoints that start background work
-(`POST /extractions`, `/cleaning/runs`, `/training/jobs`, `/inference/batch`) return `202` with
-`{ "data": { "job_id": ... } }`; clients poll `GET /jobs/{id}`.
+`user` (`/me`) and `evidence` (reference slice: photo/document upload, OCR review, summary).
+Document uploads start background work through `JobService.create_and_enqueue` and the client
+follows the evidence's own `status`. ML models are not trained or run here: they are deployed
+outside the platform and consumed through their API.
 
 ## Conventions
 

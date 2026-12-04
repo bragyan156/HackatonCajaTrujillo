@@ -97,441 +97,22 @@
         }
       }
     },
-    "/api/v1/datasets": {
-      "get": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "List Datasets",
-        "operationId": "listDatasets",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_DatasetOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/evidence/uploads": {
       "post": {
         "tags": [
-          "datasets"
+          "evidence"
         ],
-        "summary": "Create Dataset",
-        "operationId": "createDataset",
+        "summary": "Request Upload Url",
+        "operationId": "requestEvidenceUploadUrl",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DatasetCreateIn"
+                "$ref": "#/components/schemas/EvidenceUploadUrlIn"
               }
             }
           },
           "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_DatasetOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}": {
-      "get": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "Get Dataset",
-        "operationId": "getDataset",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_DatasetDetailOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/versions": {
-      "get": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "List Versions",
-        "operationId": "listDatasetVersions",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_DatasetVersionOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "Create Version",
-        "operationId": "createDatasetVersion",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VersionCreateIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_DatasetVersionOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/uploads": {
-      "post": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "Request Upload Url",
-        "operationId": "requestDatasetUploadUrl",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UploadUrlIn"
-              }
-            }
-          }
         },
         "responses": {
           "201": {
@@ -597,495 +178,19 @@
         }
       }
     },
-    "/api/v1/datasets/{dataset_id}/versions/diff": {
-      "get": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "Diff Versions",
-        "operationId": "diffDatasetVersions",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          },
-          {
-            "name": "from_version_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "From Version Id"
-            }
-          },
-          {
-            "name": "to_version_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "To Version Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_VersionDiffOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/datasets/{dataset_id}/versions/{version_id}/preview": {
-      "get": {
-        "tags": [
-          "datasets"
-        ],
-        "summary": "Preview Version",
-        "operationId": "previewDatasetVersion",
-        "parameters": [
-          {
-            "name": "dataset_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Dataset Id"
-            }
-          },
-          {
-            "name": "version_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Version Id"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 500,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_VersionPreviewOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/jobs": {
-      "get": {
-        "tags": [
-          "jobs"
-        ],
-        "summary": "List Jobs",
-        "operationId": "listJobs",
-        "parameters": [
-          {
-            "name": "type",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "extraction",
-                    "cleaning",
-                    "training",
-                    "batch_inference"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Type"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "queued",
-                    "running",
-                    "succeeded",
-                    "failed"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Status"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_JobOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/jobs/{job_id}": {
-      "get": {
-        "tags": [
-          "jobs"
-        ],
-        "summary": "Get Job",
-        "operationId": "getJob",
-        "parameters": [
-          {
-            "name": "job_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Job Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_JobOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/sources": {
-      "get": {
-        "tags": [
-          "sources"
-        ],
-        "summary": "List Sources",
-        "operationId": "listSources",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_SourceOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/evidence/photos": {
       "post": {
         "tags": [
-          "sources"
+          "evidence"
         ],
-        "summary": "Create Source",
-        "operationId": "createSource",
+        "summary": "Create Photo",
+        "description": "Option 1: store an uploaded image as visual evidence.",
+        "operationId": "createPhotoEvidence",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SourceCreateIn"
+                "$ref": "#/components/schemas/EvidenceCreateIn"
               }
             }
           },
@@ -1097,7 +202,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_SourceOut_"
+                  "$ref": "#/components/schemas/DataResponse_EvidenceOut_"
                 }
               }
             }
@@ -1155,87 +260,19 @@
         }
       }
     },
-    "/api/v1/extractions": {
-      "get": {
-        "tags": [
-          "extractions"
-        ],
-        "summary": "List Extractions",
-        "operationId": "listExtractions",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_ExtractionRunOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/evidence/documents": {
       "post": {
         "tags": [
-          "extractions"
+          "evidence"
         ],
-        "summary": "Start Extraction",
-        "operationId": "startExtraction",
+        "summary": "Create Document",
+        "description": "Option 2: register a document image and queue the extraction of its data\n(poll ``GET /evidence/{id}`` until its status settles).",
+        "operationId": "createDocumentEvidence",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExtractionStartIn"
+                "$ref": "#/components/schemas/EvidenceCreateIn"
               }
             }
           },
@@ -1247,7 +284,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_JobAcceptedOut_"
+                  "$ref": "#/components/schemas/DataResponse_EvidenceOut_"
                 }
               }
             }
@@ -1305,29 +342,50 @@
         }
       }
     },
-    "/api/v1/cleaning/pipelines": {
+    "/api/v1/evidence": {
       "get": {
         "tags": [
-          "cleaning"
+          "evidence"
         ],
-        "summary": "List Pipelines",
-        "operationId": "listCleaningPipelines",
+        "summary": "List Evidence",
+        "operationId": "listEvidence",
         "parameters": [
           {
-            "name": "dataset_id",
+            "name": "client_code",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
                   "type": "string",
-                  "format": "uuid"
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Dataset Id"
+              "title": "Client Code"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "photo",
+                    "document"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
             }
           }
         ],
@@ -1337,7 +395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_CleaningPipelineOut__"
+                  "$ref": "#/components/schemas/DataResponse_list_EvidenceOut__"
                 }
               }
             }
@@ -1393,180 +451,302 @@
             }
           }
         }
-      },
-      "post": {
+      }
+    },
+    "/api/v1/evidence/summary": {
+      "get": {
         "tags": [
-          "cleaning"
+          "evidence"
         ],
-        "summary": "Create Pipeline",
-        "operationId": "createCleaningPipeline",
+        "summary": "Get Summary",
+        "description": "Totals of the confirmed documents, for the manager.",
+        "operationId": "getEvidenceSummary",
+        "parameters": [
+          {
+            "name": "client_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_EvidenceSummaryOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{evidence_id}": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Get Evidence",
+        "operationId": "getEvidence",
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Evidence Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_EvidenceOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{evidence_id}/image-url": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Get Image Url",
+        "operationId": "getEvidenceImageUrl",
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Evidence Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_EvidenceImageUrlOut_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{evidence_id}/extraction": {
+      "put": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Correct Extraction",
+        "operationId": "correctEvidenceExtraction",
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Evidence Id"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PipelineCreateIn"
+                "$ref": "#/components/schemas/ExtractedDataIn"
               }
             }
           }
         },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_CleaningPipelineOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/cleaning/runs": {
-      "get": {
-        "tags": [
-          "cleaning"
-        ],
-        "summary": "List Runs",
-        "operationId": "listCleaningRuns",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_CleaningRunOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "cleaning"
-        ],
-        "summary": "Start Run",
-        "operationId": "startCleaningRun",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CleaningRunStartIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_JobAcceptedOut_"
+                  "$ref": "#/components/schemas/DataResponse_EvidenceOut_"
                 }
               }
             }
@@ -1624,252 +804,22 @@
         }
       }
     },
-    "/api/v1/training/jobs": {
-      "get": {
-        "tags": [
-          "training"
-        ],
-        "summary": "List Training Jobs",
-        "operationId": "listTrainingJobs",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_TrainingJobOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/api/v1/evidence/{evidence_id}/confirm": {
       "post": {
         "tags": [
-          "training"
+          "evidence"
         ],
-        "summary": "Start Training",
-        "operationId": "startTrainingJob",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TrainingStartIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_JobAcceptedOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/models": {
-      "get": {
-        "tags": [
-          "models"
-        ],
-        "summary": "List Models",
-        "operationId": "listModels",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_list_ModelOut__"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/models/{model_id}/versions/{version}/promote": {
-      "post": {
-        "tags": [
-          "models"
-        ],
-        "summary": "Promote Version",
-        "operationId": "promoteModelVersion",
+        "summary": "Confirm",
+        "operationId": "confirmEvidence",
         "parameters": [
           {
-            "name": "model_id",
+            "name": "evidence_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid",
-              "title": "Model Id"
-            }
-          },
-          {
-            "name": "version",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Version"
+              "title": "Evidence Id"
             }
           }
         ],
@@ -1879,7 +829,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_ModelVersionOut_"
+                  "$ref": "#/components/schemas/DataResponse_EvidenceOut_"
                 }
               }
             }
@@ -1937,32 +887,63 @@
         }
       }
     },
-    "/api/v1/models/{model_id}/versions/{version}/archive": {
-      "post": {
+    "/api/v1/risk/forecast": {
+      "get": {
         "tags": [
-          "models"
+          "risk"
         ],
-        "summary": "Archive Version",
-        "operationId": "archiveModelVersion",
+        "summary": "Get Forecast",
+        "description": "Probability of the hazard per district over the next 7, 15 or 30 days.\n\n``source`` is ``model`` for the deployed model and ``simulated`` while none is configured.",
+        "operationId": "getRiskForecast",
         "parameters": [
           {
-            "name": "model_id",
-            "in": "path",
+            "name": "ubigeo",
+            "in": "query",
             "required": true,
             "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^\\d{6}$"
+              },
+              "minItems": 1,
+              "maxItems": 50,
+              "description": "6-digit district codes; repeat the parameter for several.",
+              "title": "Ubigeo"
+            },
+            "description": "6-digit district codes; repeat the parameter for several."
+          },
+          {
+            "name": "hazard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "rainfall",
+                "flood",
+                "wind"
+              ],
               "type": "string",
-              "format": "uuid",
-              "title": "Model Id"
+              "default": "rainfall",
+              "title": "Hazard"
             }
           },
           {
-            "name": "version",
-            "in": "path",
-            "required": true,
+            "name": "horizon_days",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "integer",
-              "title": "Version"
-            }
+              "description": "Days ahead: 7, 15 or 30.",
+              "enum": [
+                7,
+                15,
+                30
+              ],
+              "default": 30,
+              "title": "Horizon Days"
+            },
+            "description": "Days ahead: 7, 15 or 30."
           }
         ],
         "responses": {
@@ -1971,7 +952,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_ModelVersionOut_"
+                  "$ref": "#/components/schemas/DataResponse_ForecastBatchOut_"
                 }
               }
             }
@@ -2018,6 +999,26 @@
           },
           "422": {
             "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The risk model answered badly",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The risk model is unreachable",
             "content": {
               "application/json": {
                 "schema": {
@@ -2029,30 +1030,21 @@
         }
       }
     },
-    "/api/v1/inference/predict": {
-      "post": {
+    "/api/v1/risk/hazards": {
+      "get": {
         "tags": [
-          "inference"
+          "risk"
         ],
-        "summary": "Predict",
-        "operationId": "predict",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PredictIn"
-              }
-            }
-          },
-          "required": true
-        },
+        "summary": "List Hazards",
+        "description": "The hazards the risk model covers.",
+        "operationId": "listRiskHazards",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DataResponse_PredictOut_"
+                  "$ref": "#/components/schemas/DataResponse_HazardsOut_"
                 }
               }
             }
@@ -2106,40 +1098,9 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/inference/batch": {
-      "post": {
-        "tags": [
-          "inference"
-        ],
-        "summary": "Start Batch",
-        "operationId": "startBatchInference",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BatchStartIn"
-              }
-            }
           },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DataResponse_JobAcceptedOut_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid access token",
+          "502": {
+            "description": "The risk model answered badly",
             "content": {
               "application/json": {
                 "schema": {
@@ -2148,38 +1109,8 @@
               }
             }
           },
-          "403": {
-            "description": "Role not allowed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error",
+          "503": {
+            "description": "The risk model is unreachable",
             "content": {
               "application/json": {
                 "schema": {
@@ -3237,275 +2168,6 @@
         ],
         "title": "AdvisorOut"
       },
-      "BatchStartIn": {
-        "properties": {
-          "model_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Model Id"
-          },
-          "dataset_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Version Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "model_id",
-          "dataset_version_id"
-        ],
-        "title": "BatchStartIn"
-      },
-      "CleaningPipelineOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "dataset_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Id"
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/CleaningStepDto"
-            },
-            "type": "array",
-            "title": "Steps"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "dataset_id",
-          "steps",
-          "created_by",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "CleaningPipelineOut"
-      },
-      "CleaningRunOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "pipeline_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pipeline Id"
-          },
-          "input_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Input Version Id"
-          },
-          "output_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Output Version Id"
-          },
-          "job_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "running",
-              "succeeded",
-              "failed"
-            ],
-            "title": "Status"
-          },
-          "quality_report": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quality Report"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "pipeline_id",
-          "input_version_id",
-          "output_version_id",
-          "job_id",
-          "status",
-          "quality_report",
-          "error",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "CleaningRunOut"
-      },
-      "CleaningRunStartIn": {
-        "properties": {
-          "pipeline_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Pipeline Id"
-          },
-          "dataset_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Version Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "pipeline_id",
-          "dataset_version_id"
-        ],
-        "title": "CleaningRunStartIn"
-      },
-      "CleaningStepDto": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "dedupe",
-              "null_strategy",
-              "cast",
-              "outlier",
-              "normalize"
-            ],
-            "title": "Type"
-          },
-          "params": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Params"
-          }
-        },
-        "type": "object",
-        "required": [
-          "type"
-        ],
-        "title": "CleaningStepDto"
-      },
-      "ColumnChange": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "from_dtype": {
-            "type": "string",
-            "title": "From Dtype"
-          },
-          "to_dtype": {
-            "type": "string",
-            "title": "To Dtype"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "from_dtype",
-          "to_dtype"
-        ],
-        "title": "ColumnChange"
-      },
-      "ColumnSchema": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "dtype": {
-            "type": "string",
-            "title": "Dtype"
-          },
-          "nullable": {
-            "type": "boolean",
-            "title": "Nullable"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "dtype",
-          "nullable"
-        ],
-        "title": "ColumnSchema"
-      },
       "CreditOut": {
         "properties": {
           "meses": {
@@ -3714,17 +2376,29 @@
         ],
         "title": "CreditPageOut"
       },
-      "DataResponse_CleaningPipelineOut_": {
+      "DailyAmountsOut": {
         "properties": {
-          "data": {
-            "$ref": "#/components/schemas/CleaningPipelineOut"
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "income": {
+            "type": "number",
+            "title": "Income"
+          },
+          "expense": {
+            "type": "number",
+            "title": "Expense"
           }
         },
         "type": "object",
         "required": [
-          "data"
+          "day",
+          "income",
+          "expense"
         ],
-        "title": "DataResponse[CleaningPipelineOut]"
+        "title": "DailyAmountsOut"
       },
       "DataResponse_CreditPageOut_": {
         "properties": {
@@ -3738,41 +2412,53 @@
         ],
         "title": "DataResponse[CreditPageOut]"
       },
-      "DataResponse_DatasetDetailOut_": {
+      "DataResponse_EvidenceImageUrlOut_": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/DatasetDetailOut"
+            "$ref": "#/components/schemas/EvidenceImageUrlOut"
           }
         },
         "type": "object",
         "required": [
           "data"
         ],
-        "title": "DataResponse[DatasetDetailOut]"
+        "title": "DataResponse[EvidenceImageUrlOut]"
       },
-      "DataResponse_DatasetOut_": {
+      "DataResponse_EvidenceOut_": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/DatasetOut"
+            "$ref": "#/components/schemas/EvidenceOut"
           }
         },
         "type": "object",
         "required": [
           "data"
         ],
-        "title": "DataResponse[DatasetOut]"
+        "title": "DataResponse[EvidenceOut]"
       },
-      "DataResponse_DatasetVersionOut_": {
+      "DataResponse_EvidenceSummaryOut_": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/DatasetVersionOut"
+            "$ref": "#/components/schemas/EvidenceSummaryOut"
           }
         },
         "type": "object",
         "required": [
           "data"
         ],
-        "title": "DataResponse[DatasetVersionOut]"
+        "title": "DataResponse[EvidenceSummaryOut]"
+      },
+      "DataResponse_ForecastBatchOut_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ForecastBatchOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ForecastBatchOut]"
       },
       "DataResponse_ForecastOptionsOut_": {
         "properties": {
@@ -3798,29 +2484,17 @@
         ],
         "title": "DataResponse[ForecastSummaryOut]"
       },
-      "DataResponse_JobAcceptedOut_": {
+      "DataResponse_HazardsOut_": {
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/JobAcceptedOut"
+            "$ref": "#/components/schemas/HazardsOut"
           }
         },
         "type": "object",
         "required": [
           "data"
         ],
-        "title": "DataResponse[JobAcceptedOut]"
-      },
-      "DataResponse_JobOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/JobOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[JobOut]"
+        "title": "DataResponse[HazardsOut]"
       },
       "DataResponse_MeOut_": {
         "properties": {
@@ -3834,42 +2508,6 @@
         ],
         "title": "DataResponse[MeOut]"
       },
-      "DataResponse_ModelVersionOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/ModelVersionOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[ModelVersionOut]"
-      },
-      "DataResponse_PredictOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/PredictOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[PredictOut]"
-      },
-      "DataResponse_SourceOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/SourceOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[SourceOut]"
-      },
       "DataResponse_UploadUrlOut_": {
         "properties": {
           "data": {
@@ -3881,30 +2519,6 @@
           "data"
         ],
         "title": "DataResponse[UploadUrlOut]"
-      },
-      "DataResponse_VersionDiffOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/VersionDiffOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[VersionDiffOut]"
-      },
-      "DataResponse_VersionPreviewOut_": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/VersionPreviewOut"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[VersionPreviewOut]"
       },
       "DataResponse_ZoneDetailOut_": {
         "properties": {
@@ -3948,11 +2562,11 @@
         ],
         "title": "DataResponse[dict[str, str]]"
       },
-      "DataResponse_list_CleaningPipelineOut__": {
+      "DataResponse_list_EvidenceOut__": {
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/CleaningPipelineOut"
+              "$ref": "#/components/schemas/EvidenceOut"
             },
             "type": "array",
             "title": "Data"
@@ -3962,135 +2576,7 @@
         "required": [
           "data"
         ],
-        "title": "DataResponse[list[CleaningPipelineOut]]"
-      },
-      "DataResponse_list_CleaningRunOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/CleaningRunOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[CleaningRunOut]]"
-      },
-      "DataResponse_list_DatasetOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/DatasetOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[DatasetOut]]"
-      },
-      "DataResponse_list_DatasetVersionOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/DatasetVersionOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[DatasetVersionOut]]"
-      },
-      "DataResponse_list_ExtractionRunOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/ExtractionRunOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[ExtractionRunOut]]"
-      },
-      "DataResponse_list_JobOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/JobOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[JobOut]]"
-      },
-      "DataResponse_list_ModelOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/ModelOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[ModelOut]]"
-      },
-      "DataResponse_list_SourceOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/SourceOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[SourceOut]]"
-      },
-      "DataResponse_list_TrainingJobOut__": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/TrainingJobOut"
-            },
-            "type": "array",
-            "title": "Data"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "DataResponse[list[TrainingJobOut]]"
+        "title": "DataResponse[list[EvidenceOut]]"
       },
       "DataResponse_list_ZoneOut__": {
         "properties": {
@@ -4108,262 +2594,181 @@
         ],
         "title": "DataResponse[list[ZoneOut]]"
       },
-      "DatasetCreateIn": {
+      "DocumentTypeAmountsOut": {
         "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "DatasetCreateIn"
-      },
-      "DatasetDetailOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "latest_version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Version"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "versions": {
-            "items": {
-              "$ref": "#/components/schemas/DatasetVersionOut"
-            },
-            "type": "array",
-            "title": "Versions"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "description",
-          "created_by",
-          "latest_version",
-          "created_at",
-          "updated_at",
-          "versions"
-        ],
-        "title": "DatasetDetailOut"
-      },
-      "DatasetOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "latest_version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latest Version"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "description",
-          "created_by",
-          "latest_version",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "DatasetOut"
-      },
-      "DatasetVersionOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "dataset_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Id"
-          },
-          "version": {
-            "type": "integer",
-            "title": "Version"
-          },
-          "stage": {
+          "document_type": {
             "type": "string",
             "enum": [
-              "raw",
-              "cleaned",
-              "features"
+              "receipt",
+              "invoice",
+              "sales_notebook",
+              "other"
             ],
-            "title": "Stage"
+            "title": "Document Type"
           },
-          "parent_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Parent Version Id"
-          },
-          "schema_snapshot": {
-            "$ref": "#/components/schemas/SchemaSnapshot"
-          },
-          "row_count": {
+          "document_count": {
             "type": "integer",
-            "title": "Row Count"
+            "title": "Document Count"
           },
-          "checksum": {
-            "type": "string",
-            "title": "Checksum"
+          "income": {
+            "type": "number",
+            "title": "Income"
           },
-          "storage_path": {
-            "type": "string",
-            "title": "Storage Path"
-          },
-          "quality_report": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quality Report"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          "expense": {
+            "type": "number",
+            "title": "Expense"
           }
         },
         "type": "object",
         "required": [
-          "id",
-          "dataset_id",
-          "version",
-          "stage",
-          "parent_version_id",
-          "schema_snapshot",
-          "row_count",
-          "checksum",
-          "storage_path",
-          "quality_report",
-          "created_at"
+          "document_type",
+          "document_count",
+          "income",
+          "expense"
         ],
-        "title": "DatasetVersionOut"
+        "title": "DocumentTypeAmountsOut"
+      },
+      "EntryLineIn": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Description"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "movement": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "title": "Movement"
+          },
+          "entry_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Date"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "amount",
+          "movement"
+        ],
+        "title": "EntryLineIn"
+      },
+      "EntryLineOut": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          },
+          "movement": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ],
+            "title": "Movement"
+          },
+          "entry_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Date"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "amount",
+          "movement",
+          "entry_date",
+          "quantity",
+          "unit_price"
+        ],
+        "title": "EntryLineOut"
       },
       "ErrorBody": {
         "properties": {
@@ -4395,22 +2800,103 @@
         ],
         "title": "ErrorResponse"
       },
-      "ExtractionRunOut": {
+      "EvidenceCreateIn": {
+        "properties": {
+          "storage_path": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Storage Path"
+          },
+          "client_code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Client Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "storage_path",
+          "client_code"
+        ],
+        "title": "EvidenceCreateIn"
+      },
+      "EvidenceImageUrlOut": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "expires_in"
+        ],
+        "title": "EvidenceImageUrlOut"
+      },
+      "EvidenceOut": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "source_id": {
+          "kind": {
             "type": "string",
-            "format": "uuid",
-            "title": "Source Id"
+            "enum": [
+              "photo",
+              "document"
+            ],
+            "title": "Kind"
           },
-          "dataset_id": {
+          "status": {
             "type": "string",
-            "format": "uuid",
-            "title": "Dataset Id"
+            "enum": [
+              "stored",
+              "queued",
+              "extracting",
+              "needs_review",
+              "failed",
+              "confirmed"
+            ],
+            "title": "Status"
+          },
+          "client_code": {
+            "type": "string",
+            "title": "Client Code"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
           },
           "job_id": {
             "anyOf": [
@@ -4424,38 +2910,15 @@
             ],
             "title": "Job Id"
           },
-          "dataset_version_id": {
+          "extraction": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/ExtractedDataOut"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Dataset Version Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "running",
-              "succeeded",
-              "failed"
-            ],
-            "title": "Status"
-          },
-          "row_count": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Row Count"
+            ]
           },
           "error": {
             "anyOf": [
@@ -4468,19 +2931,31 @@
             ],
             "title": "Error"
           },
-          "started_at": {
+          "created_by": {
             "anyOf": [
               {
                 "type": "string",
-                "format": "date-time"
+                "format": "uuid"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Started At"
+            "title": "Created By"
           },
-          "finished_at": {
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "confirmed_at": {
             "anyOf": [
               {
                 "type": "string",
@@ -4490,7 +2965,7 @@
                 "type": "null"
               }
             ],
-            "title": "Finished At"
+            "title": "Confirmed At"
           },
           "created_at": {
             "type": "string",
@@ -4506,39 +2981,314 @@
         "type": "object",
         "required": [
           "id",
-          "source_id",
-          "dataset_id",
-          "job_id",
-          "dataset_version_id",
+          "kind",
           "status",
-          "row_count",
+          "client_code",
+          "description",
+          "content_type",
+          "job_id",
+          "extraction",
           "error",
-          "started_at",
-          "finished_at",
+          "created_by",
+          "reviewed_by",
+          "confirmed_at",
           "created_at",
           "updated_at"
         ],
-        "title": "ExtractionRunOut"
+        "title": "EvidenceOut"
       },
-      "ExtractionStartIn": {
+      "EvidenceSummaryOut": {
         "properties": {
-          "source_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Source Id"
+          "confirmed_documents": {
+            "type": "integer",
+            "title": "Confirmed Documents"
           },
-          "dataset_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Id"
+          "pending_review": {
+            "type": "integer",
+            "title": "Pending Review"
+          },
+          "photos": {
+            "type": "integer",
+            "title": "Photos"
+          },
+          "income_total": {
+            "type": "number",
+            "title": "Income Total"
+          },
+          "expense_total": {
+            "type": "number",
+            "title": "Expense Total"
+          },
+          "net": {
+            "type": "number",
+            "title": "Net"
+          },
+          "currencies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Currencies"
+          },
+          "by_date": {
+            "items": {
+              "$ref": "#/components/schemas/DailyAmountsOut"
+            },
+            "type": "array",
+            "title": "By Date"
+          },
+          "by_document_type": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentTypeAmountsOut"
+            },
+            "type": "array",
+            "title": "By Document Type"
           }
         },
         "type": "object",
         "required": [
-          "source_id",
-          "dataset_id"
+          "confirmed_documents",
+          "pending_review",
+          "photos",
+          "income_total",
+          "expense_total",
+          "net",
+          "currencies",
+          "by_date",
+          "by_document_type"
         ],
-        "title": "ExtractionStartIn"
+        "title": "EvidenceSummaryOut"
+      },
+      "EvidenceUploadUrlIn": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename"
+        ],
+        "title": "EvidenceUploadUrlIn"
+      },
+      "ExtractedDataIn": {
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "sales_notebook",
+              "other"
+            ],
+            "title": "Document Type"
+          },
+          "document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Date"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "PEN"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence",
+            "default": "high"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Warnings"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryLineIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_type",
+          "entries"
+        ],
+        "title": "ExtractedDataIn",
+        "description": "The advisor's reviewed version of a document's data."
+      },
+      "ExtractedDataOut": {
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "sales_notebook",
+              "other"
+            ],
+            "title": "Document Type"
+          },
+          "document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Date"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Confidence"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryLineOut"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "income_total": {
+            "type": "number",
+            "title": "Income Total"
+          },
+          "expense_total": {
+            "type": "number",
+            "title": "Expense Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_type",
+          "document_date",
+          "currency",
+          "total",
+          "confidence",
+          "warnings",
+          "entries",
+          "income_total",
+          "expense_total"
+        ],
+        "title": "ExtractedDataOut"
+      },
+      "ForecastBatchOut": {
+        "properties": {
+          "hazard": {
+            "type": "string",
+            "enum": [
+              "rainfall",
+              "flood",
+              "wind"
+            ],
+            "title": "Hazard"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "title": "Horizon Days"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "model",
+              "simulated"
+            ],
+            "title": "Source"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/RiskForecastOut"
+            },
+            "type": "array",
+            "title": "Forecasts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hazard",
+          "horizon_days",
+          "generated_at",
+          "model_version",
+          "source",
+          "forecasts"
+        ],
+        "title": "ForecastBatchOut"
       },
       "ForecastOptionsOut": {
         "properties": {
@@ -4638,125 +3388,26 @@
         ],
         "title": "ForecastSummaryOut"
       },
-      "JobAcceptedOut": {
+      "HazardsOut": {
         "properties": {
-          "job_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Job Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "job_id"
-        ],
-        "title": "JobAcceptedOut",
-        "description": "Body of ``202`` responses that enqueue background work."
-      },
-      "JobOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "extraction",
-              "cleaning",
-              "training",
-              "batch_inference"
-            ],
-            "title": "Type"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "running",
-              "succeeded",
-              "failed"
-            ],
-            "title": "Status"
-          },
-          "progress": {
-            "type": "integer",
-            "title": "Progress"
-          },
-          "logs": {
+          "hazards": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "rainfall",
+                "flood",
+                "wind"
+              ]
             },
             "type": "array",
-            "title": "Logs"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "payload": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Payload"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Result"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
+            "title": "Hazards"
           }
         },
         "type": "object",
         "required": [
-          "id",
-          "type",
-          "status",
-          "progress",
-          "logs",
-          "error",
-          "payload",
-          "result",
-          "created_by",
-          "created_at",
-          "updated_at"
+          "hazards"
         ],
-        "title": "JobOut"
+        "title": "HazardsOut"
       },
       "MeOut": {
         "properties": {
@@ -4794,490 +3445,80 @@
         ],
         "title": "MeOut"
       },
-      "ModelOut": {
+      "RiskForecastOut": {
         "properties": {
-          "id": {
+          "ubigeo": {
             "type": "string",
-            "format": "uuid",
-            "title": "Id"
+            "title": "Ubigeo"
           },
-          "name": {
+          "probability": {
+            "type": "number",
+            "title": "Probability"
+          },
+          "window_start": {
             "type": "string",
-            "title": "Name"
+            "format": "date",
+            "title": "Window Start"
           },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
             ],
-            "title": "Description"
+            "title": "Confidence"
           },
-          "versions": {
+          "signals": {
             "items": {
-              "$ref": "#/components/schemas/ModelVersionOut"
+              "type": "string"
             },
             "type": "array",
-            "title": "Versions"
+            "title": "Signals"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "description",
-          "versions",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "ModelOut"
-      },
-      "ModelVersionOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "model_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Model Id"
-          },
-          "version": {
-            "type": "integer",
-            "title": "Version"
-          },
-          "stage": {
-            "type": "string",
-            "enum": [
-              "staging",
-              "production",
-              "archived"
-            ],
-            "title": "Stage"
-          },
-          "algorithm": {
-            "type": "string",
-            "title": "Algorithm"
-          },
-          "training_job_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Training Job Id"
-          },
-          "dataset_version_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dataset Version Id"
-          },
-          "metrics": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Metrics"
-          },
-          "artifact_path": {
-            "type": "string",
-            "title": "Artifact Path"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "model_id",
-          "version",
-          "stage",
-          "algorithm",
-          "training_job_id",
-          "dataset_version_id",
-          "metrics",
-          "artifact_path",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "ModelVersionOut"
-      },
-      "PipelineCreateIn": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "dataset_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Id"
-          },
-          "steps": {
+          "series": {
             "items": {
-              "$ref": "#/components/schemas/CleaningStepDto"
+              "$ref": "#/components/schemas/SeriesPointOut"
             },
             "type": "array",
-            "title": "Steps"
+            "title": "Series"
           }
         },
         "type": "object",
         "required": [
-          "name",
-          "dataset_id",
-          "steps"
+          "ubigeo",
+          "probability",
+          "window_start",
+          "window_end",
+          "confidence",
+          "signals",
+          "series"
         ],
-        "title": "PipelineCreateIn"
+        "title": "RiskForecastOut"
       },
-      "PredictIn": {
+      "SeriesPointOut": {
         "properties": {
-          "model_id": {
+          "date": {
             "type": "string",
-            "format": "uuid",
-            "title": "Model Id"
+            "format": "date",
+            "title": "Date"
           },
-          "rows": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "minItems": 1,
-            "title": "Rows"
+          "probability": {
+            "type": "number",
+            "title": "Probability"
           }
         },
         "type": "object",
         "required": [
-          "model_id",
-          "rows"
+          "date",
+          "probability"
         ],
-        "title": "PredictIn"
-      },
-      "PredictOut": {
-        "properties": {
-          "predictions": {
-            "items": {},
-            "type": "array",
-            "title": "Predictions"
-          },
-          "model_version": {
-            "type": "integer",
-            "title": "Model Version"
-          }
-        },
-        "type": "object",
-        "required": [
-          "predictions",
-          "model_version"
-        ],
-        "title": "PredictOut"
-      },
-      "SchemaSnapshot": {
-        "properties": {
-          "columns": {
-            "items": {
-              "$ref": "#/components/schemas/ColumnSchema"
-            },
-            "type": "array",
-            "title": "Columns"
-          }
-        },
-        "type": "object",
-        "required": [
-          "columns"
-        ],
-        "title": "SchemaSnapshot"
-      },
-      "SourceCreateIn": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "api",
-              "file",
-              "database",
-              "scraping"
-            ],
-            "title": "Type"
-          },
-          "config": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Config"
-          },
-          "credentials": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Credentials"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "type"
-        ],
-        "title": "SourceCreateIn"
-      },
-      "SourceOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "api",
-              "file",
-              "database",
-              "scraping"
-            ],
-            "title": "Type"
-          },
-          "config": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Config"
-          },
-          "has_credentials": {
-            "type": "boolean",
-            "title": "Has Credentials"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "type",
-          "config",
-          "has_credentials",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "SourceOut",
-        "description": "Credentials are write-only: only ``has_credentials`` is ever returned."
-      },
-      "TrainingJobOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "dataset_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Version Id"
-          },
-          "target_column": {
-            "type": "string",
-            "title": "Target Column"
-          },
-          "algorithm": {
-            "type": "string",
-            "enum": [
-              "random_forest",
-              "logistic_regression",
-              "linear_regression"
-            ],
-            "title": "Algorithm"
-          },
-          "hyperparameters": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Hyperparameters"
-          },
-          "job_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "running",
-              "succeeded",
-              "failed"
-            ],
-            "title": "Status"
-          },
-          "metrics": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Metrics"
-          },
-          "error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "dataset_version_id",
-          "target_column",
-          "algorithm",
-          "hyperparameters",
-          "job_id",
-          "status",
-          "metrics",
-          "error",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "TrainingJobOut"
-      },
-      "TrainingStartIn": {
-        "properties": {
-          "dataset_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Dataset Version Id"
-          },
-          "target_column": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Target Column"
-          },
-          "algorithm": {
-            "type": "string",
-            "enum": [
-              "random_forest",
-              "logistic_regression",
-              "linear_regression"
-            ],
-            "title": "Algorithm"
-          },
-          "hyperparameters": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Hyperparameters"
-          }
-        },
-        "type": "object",
-        "required": [
-          "dataset_version_id",
-          "target_column",
-          "algorithm"
-        ],
-        "title": "TrainingStartIn"
-      },
-      "UploadUrlIn": {
-        "properties": {
-          "filename": {
-            "type": "string",
-            "maxLength": 255,
-            "minLength": 1,
-            "title": "Filename"
-          },
-          "content_type": {
-            "type": "string",
-            "maxLength": 255,
-            "minLength": 1,
-            "title": "Content Type"
-          }
-        },
-        "type": "object",
-        "required": [
-          "filename",
-          "content_type"
-        ],
-        "title": "UploadUrlIn"
+        "title": "SeriesPointOut"
       },
       "UploadUrlOut": {
         "properties": {
@@ -5301,95 +3542,6 @@
           "token"
         ],
         "title": "UploadUrlOut"
-      },
-      "VersionCreateIn": {
-        "properties": {
-          "storage_path": {
-            "type": "string",
-            "maxLength": 1024,
-            "minLength": 1,
-            "title": "Storage Path"
-          }
-        },
-        "type": "object",
-        "required": [
-          "storage_path"
-        ],
-        "title": "VersionCreateIn"
-      },
-      "VersionDiffOut": {
-        "properties": {
-          "from_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "From Version Id"
-          },
-          "to_version_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "To Version Id"
-          },
-          "added_columns": {
-            "items": {
-              "$ref": "#/components/schemas/ColumnSchema"
-            },
-            "type": "array",
-            "title": "Added Columns"
-          },
-          "removed_columns": {
-            "items": {
-              "$ref": "#/components/schemas/ColumnSchema"
-            },
-            "type": "array",
-            "title": "Removed Columns"
-          },
-          "changed_columns": {
-            "items": {
-              "$ref": "#/components/schemas/ColumnChange"
-            },
-            "type": "array",
-            "title": "Changed Columns"
-          },
-          "row_count_delta": {
-            "type": "integer",
-            "title": "Row Count Delta"
-          }
-        },
-        "type": "object",
-        "required": [
-          "from_version_id",
-          "to_version_id",
-          "added_columns",
-          "removed_columns",
-          "changed_columns",
-          "row_count_delta"
-        ],
-        "title": "VersionDiffOut"
-      },
-      "VersionPreviewOut": {
-        "properties": {
-          "columns": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Columns"
-          },
-          "rows": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array",
-            "title": "Rows"
-          }
-        },
-        "type": "object",
-        "required": [
-          "columns",
-          "rows"
-        ],
-        "title": "VersionPreviewOut"
       },
       "WindowTotalsOut": {
         "properties": {

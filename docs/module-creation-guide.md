@@ -1,42 +1,42 @@
 # Module creation guide
 
-This guide follows the `dataset` module, the reference slice implemented in every layer, and ends with a checklist for adding a new module and the non-negotiable rules table. File names below are the canonical locations; open the `dataset` module to see the exact files (some layers split a file into several).
+This guide follows the `evidence` module, the reference slice implemented in every layer, and ends with a checklist for adding a new module and the non-negotiable rules table. File names below are the canonical locations; open the `evidence` module to see the exact files (some layers split a file into several).
 
-The module name is identical in every layer: `dataset` (or your `<module>`).
+The module name is identical in every layer: `evidence` (or your `<module>`).
 
 ```
-packages/core/src/core/modules/dataset/    business logic
-apps/api/src/api/modules/dataset/          HTTP
+packages/core/src/core/modules/evidence/    business logic
+apps/api/src/api/modules/evidence/          HTTP
 packages/api-client/                       generated TS types
-apps/web/src/features/dataset/             UI
+apps/web/src/features/evidence/             UI
 supabase/migrations/                       schema
 ```
 
 ## 1. Core domain
 
-`packages/core/src/core/modules/dataset/domain/`
+`packages/core/src/core/modules/evidence/domain/`
 
-- `entities.py`: `Dataset` and the immutable `DatasetVersion` (stage `raw` -> `cleaned` -> `features`, schema snapshot, row count, checksum, storage path).
-- `value_objects.py`: `ColumnSchema`, `SchemaSnapshot`, stage enum.
+- `entities.py`: `Evidence` (kind, status, storage path, extracted data, review state).
+- `value_objects.py`: `EvidencePath`, `ImageFile`, `ExtractedData`, kind and status enums.
 - `errors.py`: module errors that subclass the shared domain errors from `core/shared/domain/errors.py` (`NotFoundError`, `ConflictError`, `ValidationError`, `ForbiddenError`, `UnauthorizedError`).
-- Pure functions such as the version diff (added, removed, and changed columns, row count delta) live here too.
+- Pure functions such as the summary of confirmed documents (`services.py`) live here too.
 
-Pure Python only: no FastAPI, SQLAlchemy, Supabase, polars, or sklearn.
+Pure Python only: no FastAPI, SQLAlchemy, or Supabase.
 
 ## 2. Application: ports and services
 
-`packages/core/src/core/modules/dataset/application/`
+`packages/core/src/core/modules/evidence/application/`
 
-- `ports.py`: Protocols the services need, for example a dataset repository, a dataset version repository, a storage port (signed upload URL, read, write), and a tabular port (CSV -> parquet, schema, row count, preview).
-- `services/`: one class per use case (create dataset, list, get detail, create upload URL, ingest version, preview, diff). Services receive ports in `__init__` and import only `domain/` and `ports.py`.
+- `ports.py`: Protocols the services need, for example an evidence repository, an image data extractor, and the shared storage and job-queue ports.
+- `services/`: one class per use case (request upload URL, register photo or document, extract, correct, confirm, list, summary). Services receive ports in `__init__` and import only `domain/` and `ports.py`.
 
 ## 3. Infrastructure
 
-`packages/core/src/core/modules/dataset/infrastructure/`
+`packages/core/src/core/modules/evidence/infrastructure/`
 
 - `persistence/sqlalchemy/`: ORM models and repository implementations (async SQLAlchemy). ORM models stay private to the module.
 - `mappers.py`: ORM <-> domain entity conversion.
-- `adapters/`: the polars tabular adapter and the Supabase Storage adapter (shared storage code lives in `core/shared/infrastructure/{db,storage,supabase}`).
+- `adapters/`: the image data extractors (Claude, OpenAI-compatible) and, in the shared code, the Supabase Storage adapter (shared storage code lives in `core/shared/infrastructure/{db,storage,supabase}`).
 
 ## 4. Container wiring
 
@@ -44,11 +44,11 @@ Pure Python only: no FastAPI, SQLAlchemy, Supabase, polars, or sklearn.
 
 ## 5. API layer
 
-`apps/api/src/api/modules/dataset/`
+`apps/api/src/api/modules/evidence/`
 
 - `schemas.py`: Pydantic request/response models (the DTOs of the HTTP contract).
 - `controller.py`: parse input, call one service, return `{ "data": ... }`. No business logic.
-- `router.py`: routes under `/api/v1/datasets`, using `Depends(...)` functions from `apps/api/src/api/deps.py` that read services from the container.
+- `router.py`: routes under `/api/v1/evidence`, using `Depends(...)` functions from `apps/api/src/api/deps.py` that read services from the container.
 - Register the router in `apps/api/src/api/main.py`. Domain errors need no code here: the single exception handler maps them to status codes.
 
 ## 6. Regenerate the API client
@@ -61,7 +61,7 @@ This exports the OpenAPI schema without running a server and regenerates `packag
 
 ## 7. Web feature
 
-`apps/web/src/features/dataset/`
+`apps/web/src/features/evidence/`
 
 - `api/`: fetchers that use the typed client from `@repo/api-client`.
 - `hooks/`: TanStack Query hooks with query-key factories.
@@ -74,25 +74,25 @@ This exports the OpenAPI schema without running a server and regenerates `packag
 
 | Layer          | Test                                                                                                       |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| Domain         | Plain unit tests (entities, diff function)                                                                 |
+| Domain         | Plain unit tests (entities, pure functions)                                                                 |
 | Application    | Service unit tests with in-memory fakes of the ports                                                       |
 | Infrastructure | Repository integration tests against local Supabase (marker `integration`; skipped without `DATABASE_URL`) |
 | API            | httpx `AsyncClient` per router, services replaced through the container                                    |
 | Worker         | Processor tests with Celery in eager mode (for job-based modules)                                          |
 | Web            | Vitest + Testing Library + MSW                                                                             |
-| E2E            | Playwright happy path (upload CSV -> clean -> train -> predict)                                            |
+| E2E            | Playwright specs against the web app                                            |
 
 ## 9. SQL migration
 
 ```bash
-supabase migration new create_datasets
+supabase migration new create_evidence
 ```
 
 Write the tables (UUID PKs, `created_at`/`updated_at`), enable RLS, add policies, then run `supabase db reset` to verify. Never use ORM auto-create. See [runbooks/migrations.md](runbooks/migrations.md).
 
 ## Long-running work
 
-If the module needs a job (extraction, cleaning, training, batch inference): the controller enqueues through `JobQueuePort` and returns `202` + `job_id`; add a processor `apps/worker/src/worker/processors/<job>_processor.py` that calls the core service; the web polls `/api/v1/jobs/{id}`.
+If the module needs a job (for example the evidence `image_extraction`): the service enqueues through `JobQueuePort` and the controller returns `202`; add a processor `apps/worker/src/worker/processors/<job>_processor.py` that calls the core service; the web reads the status from the module's own resource.
 
 ## Checklist: adding a new module
 
@@ -115,14 +115,14 @@ If the module needs a job (extraction, cleaning, training, batch inference): the
 
 | Rule                                                                                                                                                                                | Why                                                                                | How it is enforced                                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `domain/` is pure Python: no FastAPI, SQLAlchemy, Supabase, polars, or sklearn imports.                                                                                             | Business rules stay testable and independent of frameworks.                        | import-linter contracts (`pnpm lint`), code review.                                                 |
+| `domain/` is pure Python: no FastAPI, SQLAlchemy, or Supabase imports.                                                                                             | Business rules stay testable and independent of frameworks.                        | import-linter contracts (`pnpm lint`), code review.                                                 |
 | `application/` depends only on `domain/` and its own `ports.py`; services receive ports through `__init__`.                                                                         | Use cases depend on abstractions, so adapters are swappable and fakes are trivial. | import-linter layer contract, code review, service unit tests built from in-memory fakes.           |
-| Concrete libraries (SQLAlchemy, supabase-py, polars, sklearn, Celery) appear only in `infrastructure/` or the composition root.                                                     | Library choices stay replaceable and contained.                                    | import-linter forbidden-import contracts, code review.                                              |
+| Concrete libraries (SQLAlchemy, supabase-py, Celery) appear only in `infrastructure/` or the composition root.                                                     | Library choices stay replaceable and contained.                                    | import-linter forbidden-import contracts, code review.                                              |
 | `container.py` builds every repository, adapter, and service by hand; no DI framework.                                                                                              | Every wire can be traced by reading one file.                                      | Code review; no DI dependency in `pyproject.toml`; container used in API and worker tests.          |
 | ORM models are never exported from a module; mappers convert ORM <-> domain entities.                                                                                               | Persistence shape does not leak into the domain or other modules.                  | Barrel `__init__.py` review, import-linter (apps cannot import `infrastructure`), repository tests. |
 | Controllers in `apps/api` hold no business logic: parse input, call one service, return `{ "data": ... }`.                                                                          | Logic stays reusable by the worker and testable without HTTP.                      | Code review; router tests with services replaced through the container.                             |
 | Domain errors are mapped to HTTP status codes in ONE exception handler. Error body: `{ "error": { "code": "...", "message": "..." } }`.                                             | A uniform, predictable error contract.                                             | API tests asserting status and body for each error type.                                            |
-| Long-running work NEVER runs in the request: enqueue through `JobQueuePort`, return `202` + `job_id`; the worker processor calls the core service; the frontend polls `/jobs/{id}`. | Requests stay fast and work survives restarts; the queue backend stays swappable.  | Code review; API tests asserting `202` + `job_id`; worker tests in eager mode.                      |
+| Long-running work NEVER runs in the request: enqueue through `JobQueuePort`, return `202`; the worker processor calls the core service; the frontend reads the status from the owning resource. | Requests stay fast and work survives restarts; the queue backend stays swappable.  | Code review; API tests asserting `202`; worker tests in eager mode.                      |
 | The frontend NEVER imports Python code; it uses types from `packages/api-client`, regenerated with `turbo run generate:api`.                                                        | One typed contract between backend and frontend.                                   | CI drift check (`git diff --exit-code packages/api-client`), type-check, code review.               |
 | The frontend uses Supabase only for Auth; all data and file access goes through FastAPI; uploads use signed upload URLs issued by the API.                                          | Authorization and validation live in one place.                                    | Code review; web tests (MSW mocks the API); e2e.                                                    |
 | Secrets live only in `.env` (never committed); `.env.example` lists every variable; the service-role key is used only by api/worker, never by the frontend.                         | Prevent credential leaks and privilege escalation from the browser.                | `.gitignore`, only `VITE_*` variables are bundled into the web app, code review.                    |

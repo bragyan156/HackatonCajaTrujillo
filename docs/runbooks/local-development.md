@@ -10,9 +10,7 @@ supabase start
 ```
 
 1. Paste the keys from `supabase status` into `.env` (`SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_ANON_KEY`, and `SUPABASE_JWT_SECRET` if your CLI shows one; leave it empty to verify tokens through JWKS).
-2. Generate a Fernet key for `CREDENTIALS_ENCRYPTION_KEY`:
-   `uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
-3. Apply migrations and create the `datasets` bucket: `supabase db reset`.
+2. Apply migrations and create the `datasets` bucket: `supabase db reset`.
 
 ## Daily
 

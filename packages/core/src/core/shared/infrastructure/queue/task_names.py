@@ -5,8 +5,5 @@ imports the worker app.
 """
 
 TASK_NAMES: dict[str, str] = {
-    "extraction": "worker.extraction",
-    "cleaning": "worker.cleaning",
-    "training": "worker.training",
-    "batch_inference": "worker.batch_inference",
+    "image_extraction": "worker.image_extraction",
 }

@@ -4,23 +4,15 @@ No DI framework. ``Container.__init__`` wires services from ports (tests pass fa
 ``build_container`` builds the real adapters from ``Settings``.
 """
 
-from collections.abc import Mapping, Sequence
+import logging
+from collections.abc import Sequence
 from pathlib import Path
 
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from core.config import Settings
 from core.modules.auth import AuthService, SupabaseJwtVerifier, TokenVerifierPort
-from core.modules.cleaning import (
-    CleaningEnginePort,
-    CleaningRunRepositoryPort,
-    CleaningService,
-    PipelineRepositoryPort,
-    PolarsCleaningEngine,
-    SqlAlchemyCleaningRunRepository,
-    SqlAlchemyPipelineRepository,
-    default_steps,
-)
 from core.modules.credit_risk import (
     ArrearsTrainingService,
     ClimateOutlook,
@@ -37,37 +29,16 @@ from core.modules.credit_risk import (
     SyntheticPortfolioGenerator,
     arrears_candidates,
 )
-from core.modules.dataset import (
-    DatasetRepositoryPort,
-    DatasetService,
-    DatasetVersionRepositoryPort,
-    DatasetVersionService,
-    PolarsTabularFile,
-    SqlAlchemyDatasetRepository,
-    SqlAlchemyDatasetVersionRepository,
-    TabularFilePort,
-)
-from core.modules.extraction import (
-    ExtractionRunRepositoryPort,
-    ExtractionService,
-    SqlAlchemyExtractionRunRepository,
-)
-from core.modules.inference import (
-    InferenceService,
-    JoblibModelPredictor,
-    LoadedModelCache,
-    PredictionBatchRepositoryPort,
-    PredictorPort,
-    SqlAlchemyPredictionBatchRepository,
+from core.modules.evidence import (
+    ClaudeImageDataExtractor,
+    EvidenceRepositoryPort,
+    EvidenceService,
+    ImageDataExtractorPort,
+    OpenAICompatibleImageDataExtractor,
+    SqlAlchemyEvidenceRepository,
+    UnconfiguredImageDataExtractor,
 )
 from core.modules.job import JobRepositoryPort, JobService, SqlAlchemyJobRepository
-from core.modules.model_registry import (
-    BucketModelArtifactStorage,
-    ModelArtifactStoragePort,
-    ModelRegistryPort,
-    ModelRegistryService,
-    SqlAlchemyModelRegistry,
-)
 from core.modules.raw_ingestion import (
     DEFAULT_CATALOG,
     CsvManifest,
@@ -75,6 +46,12 @@ from core.modules.raw_ingestion import (
     LocalInbox,
     LocalRawStore,
     RawIngestionService,
+)
+from core.modules.risk import (
+    HttpRiskModel,
+    RiskModelPort,
+    RiskService,
+    SimulatedRiskModel,
 )
 from core.modules.risk_dataset import PolarsRiskDatasetEngine, RiskDatasetService
 from core.modules.risk_model import (
@@ -92,24 +69,6 @@ from core.modules.risk_model import (
     default_candidates,
     forecast_candidates,
 )
-from core.modules.source import (
-    FernetSecretCipher,
-    FileCsvConnector,
-    SampleDataConnector,
-    SecretCipherPort,
-    SourceConnectorPort,
-    SourceRepositoryPort,
-    SourceService,
-    SourceType,
-    SqlAlchemySourceRepository,
-)
-from core.modules.training import (
-    ModelTrainerPort,
-    SklearnModelTrainer,
-    SqlAlchemyTrainingJobRepository,
-    TrainingJobRepositoryPort,
-    TrainingService,
-)
 from core.modules.user import SqlAlchemyUserRoleRepository, UserRoleRepositoryPort, UserService
 from core.shared.application.ports import (
     ClockPort,
@@ -122,6 +81,8 @@ from core.shared.infrastructure.db import create_engine, create_session_factory
 from core.shared.infrastructure.queue import build_job_queue
 from core.shared.infrastructure.storage import SupabaseObjectStorage
 from core.shared.infrastructure.supabase import SupabaseApiConfig
+
+logger = logging.getLogger(__name__)
 
 
 class Container:
@@ -136,24 +97,11 @@ class Container:
         storage: ObjectStoragePort,
         job_queue: JobQueuePort,
         token_verifier: TokenVerifierPort,
-        tabular_file: TabularFilePort,
         user_role_repository: UserRoleRepositoryPort,
-        dataset_repository: DatasetRepositoryPort,
-        dataset_version_repository: DatasetVersionRepositoryPort,
         job_repository: JobRepositoryPort,
-        source_repository: SourceRepositoryPort,
-        secret_cipher: SecretCipherPort,
-        source_connectors: Mapping[SourceType, SourceConnectorPort],
-        extraction_run_repository: ExtractionRunRepositoryPort,
-        pipeline_repository: PipelineRepositoryPort,
-        cleaning_run_repository: CleaningRunRepositoryPort,
-        cleaning_engine: CleaningEnginePort,
-        training_job_repository: TrainingJobRepositoryPort,
-        model_trainer: ModelTrainerPort,
-        model_registry: ModelRegistryPort,
-        model_artifacts: ModelArtifactStoragePort,
-        prediction_batch_repository: PredictionBatchRepositoryPort,
-        predictor: PredictorPort,
+        evidence_repository: EvidenceRepositoryPort,
+        image_extractor: ImageDataExtractorPort,
+        risk_model: RiskModelPort,
         forecast_reader: ForecastReaderPort,
         model_reports: ModelReportPort,
     ) -> None:
@@ -164,83 +112,22 @@ class Container:
         self.storage = storage
         self.job_queue = job_queue
         self.token_verifier = token_verifier
-        self.tabular_file = tabular_file
         self.user_role_repository = user_role_repository
-        self.dataset_repository = dataset_repository
-        self.dataset_version_repository = dataset_version_repository
         self.job_repository = job_repository
-        self.source_repository = source_repository
-        self.secret_cipher = secret_cipher
-        self.source_connectors = source_connectors
-        self.extraction_run_repository = extraction_run_repository
-        self.pipeline_repository = pipeline_repository
-        self.cleaning_run_repository = cleaning_run_repository
-        self.cleaning_engine = cleaning_engine
-        self.training_job_repository = training_job_repository
-        self.model_trainer = model_trainer
-        self.model_registry = model_registry
-        self.model_artifacts = model_artifacts
-        self.prediction_batch_repository = prediction_batch_repository
-        self.predictor = predictor
+        self.evidence_repository = evidence_repository
+        self.image_extractor = image_extractor
+        self.risk_model = risk_model
         self.forecast_reader = forecast_reader
         self.model_reports = model_reports
-        self.model_cache = LoadedModelCache()
         # services
         self.user_service = UserService(user_role_repository)
         self.auth_service = AuthService(token_verifier, self.user_service)
-        self.dataset_service = DatasetService(
-            dataset_repository, dataset_version_repository, clock, ids
-        )
-        self.dataset_version_service = DatasetVersionService(
-            dataset_repository, dataset_version_repository, storage, tabular_file, clock, ids
-        )
         self.job_service = JobService(job_repository, job_queue, clock, ids)
-        self.source_service = SourceService(
-            source_repository, secret_cipher, source_connectors, clock, ids
+        self.evidence_service = EvidenceService(
+            evidence_repository, storage, image_extractor, self.job_service, clock, ids
         )
-        self.extraction_service = ExtractionService(
-            extraction_run_repository,
-            self.source_service,
-            self.dataset_service,
-            self.dataset_version_service,
-            self.job_service,
-            clock,
-            ids,
-        )
-        self.cleaning_service = CleaningService(
-            pipeline_repository,
-            cleaning_run_repository,
-            self.dataset_service,
-            self.dataset_version_service,
-            cleaning_engine,
-            storage,
-            self.job_service,
-            clock,
-            ids,
-        )
-        self.model_registry_service = ModelRegistryService(
-            model_registry, model_artifacts, clock, ids
-        )
-        self.training_service = TrainingService(
-            training_job_repository,
-            self.dataset_service,
-            self.dataset_version_service,
-            model_trainer,
-            self.model_registry_service,
-            self.job_service,
-            clock,
-            ids,
-        )
-        self.inference_service = InferenceService(
-            prediction_batch_repository,
-            self.model_registry_service,
-            self.dataset_version_service,
-            predictor,
-            self.model_cache,
-            storage,
-            self.job_service,
-            clock,
-            ids,
+        self.risk_service = RiskService(
+            risk_model, clock, cache_seconds=settings.risk_forecast_cache_seconds
         )
         self.credit_risk_service = ProvisionForecastQueryService(forecast_reader, model_reports)
         # Set by ``build_container`` so ``aclose`` can release what the real wiring opened.
@@ -252,6 +139,43 @@ class Container:
             await close()
         if self.engine is not None:
             await self.engine.dispose()
+
+
+def build_image_extractor(settings: Settings) -> ImageDataExtractorPort:
+    """An OpenAI-compatible gateway when its URL and key are set, else Claude when
+    ``ANTHROPIC_API_KEY`` is set; otherwise extraction is disabled."""
+
+    def secret(value: SecretStr | None) -> str:
+        return value.get_secret_value().strip() if value else ""
+
+    gateway_key = secret(settings.image_extraction_api_key)
+    if settings.image_extraction_base_url.strip() and gateway_key:
+        return OpenAICompatibleImageDataExtractor(
+            base_url=settings.image_extraction_base_url.strip(),
+            api_key=gateway_key,
+            model=settings.image_extraction_model,
+        )
+    key = secret(settings.anthropic_api_key)
+    if not key:
+        return UnconfiguredImageDataExtractor()
+    return ClaudeImageDataExtractor(api_key=key, model=settings.image_extraction_model)
+
+
+def build_risk_model(settings: Settings) -> RiskModelPort:
+    """The deployed model when ``RISK_MODEL_API_URL`` is set, otherwise the simulated one."""
+    url = settings.risk_model_api_url.strip()
+    if not url:
+        logger.info("RISK_MODEL_API_URL is not set: risk forecasts are simulated")
+        return SimulatedRiskModel()
+    logger.info("Risk forecasts come from the model API at %s", url)
+    key = (
+        settings.risk_model_api_key.get_secret_value().strip()
+        if settings.risk_model_api_key
+        else ""
+    )
+    return HttpRiskModel(
+        base_url=url, api_key=key or None, timeout=settings.risk_model_timeout_seconds
+    )
 
 
 def build_container(settings: Settings) -> Container:
@@ -280,33 +204,11 @@ def build_container(settings: Settings) -> Container:
             audience=settings.supabase_jwt_audience,
             secret=jwt_secret,
         ),
-        tabular_file=PolarsTabularFile(),
         user_role_repository=SqlAlchemyUserRoleRepository(session_factory),
-        dataset_repository=SqlAlchemyDatasetRepository(session_factory),
-        dataset_version_repository=SqlAlchemyDatasetVersionRepository(session_factory),
         job_repository=SqlAlchemyJobRepository(session_factory),
-        source_repository=SqlAlchemySourceRepository(session_factory),
-        secret_cipher=FernetSecretCipher(
-            settings.credentials_encryption_key.get_secret_value()
-            if settings.credentials_encryption_key
-            else None
-        ),
-        source_connectors={
-            SourceType.FILE: FileCsvConnector(storage),
-            SourceType.API: SampleDataConnector(SourceType.API),
-            SourceType.DATABASE: SampleDataConnector(SourceType.DATABASE),
-            SourceType.SCRAPING: SampleDataConnector(SourceType.SCRAPING),
-        },
-        extraction_run_repository=SqlAlchemyExtractionRunRepository(session_factory),
-        pipeline_repository=SqlAlchemyPipelineRepository(session_factory),
-        cleaning_run_repository=SqlAlchemyCleaningRunRepository(session_factory),
-        cleaning_engine=PolarsCleaningEngine(default_steps()),
-        training_job_repository=SqlAlchemyTrainingJobRepository(session_factory),
-        model_trainer=SklearnModelTrainer(),
-        model_registry=SqlAlchemyModelRegistry(session_factory),
-        model_artifacts=BucketModelArtifactStorage(storage),
-        prediction_batch_repository=SqlAlchemyPredictionBatchRepository(session_factory),
-        predictor=JoblibModelPredictor(),
+        evidence_repository=SqlAlchemyEvidenceRepository(session_factory),
+        image_extractor=build_image_extractor(settings),
+        risk_model=build_risk_model(settings),
         forecast_reader=ParquetForecastReader(settings.path(settings.credit_risk_predictions_dir)),
         model_reports=JsonModelReports(
             settings.path(settings.credit_risk_models_dir),
@@ -318,7 +220,6 @@ def build_container(settings: Settings) -> Container:
 
 
 def build_raw_ingestion_service(root: Path) -> RawIngestionService:
-    """Raw files on local disk under ``root`` (no database or bucket needed)."""
     store = LocalRawStore(root)
     return RawIngestionService(
         catalog=DEFAULT_CATALOG,
@@ -331,7 +232,6 @@ def build_raw_ingestion_service(root: Path) -> RawIngestionService:
 
 
 def build_risk_dataset_service(raw_root: Path, output_root: Path) -> RiskDatasetService:
-    """Reads the raw files listed in ``raw_root/manifest.csv``; writes under ``output_root``."""
     return RiskDatasetService(
         manifest=CsvManifest(raw_root),
         engine=PolarsRiskDatasetEngine(),
@@ -350,7 +250,6 @@ def build_risk_model_service(
     shap_rows: int = 2000,
     only: Sequence[str] | None = None,
 ) -> RiskModelExperimentService:
-    """Compares the candidate models on ``dataset_path``; writes under ``output_root/<date>``."""
     return RiskModelExperimentService(
         data=ParquetExperimentData(),
         candidates=default_candidates(max_trials=max_trials, maxent_rows=maxent_rows, only=only),
@@ -371,9 +270,6 @@ def build_risk_forecast_training_service(
     max_trials: int = 8,
     only: Sequence[str] | None = None,
 ) -> RiskForecastTrainingService:
-    """Forecast experiments under ``experiments_root/h<N>``; models saved in ``models_root``.
-
-    ``only`` limits the ML families compared (the baselines always run)."""
     clock = SystemClock()
 
     def experiment_for(horizon: int) -> RiskModelExperimentService:
@@ -398,7 +294,6 @@ def build_risk_forecast_training_service(
 
 
 def build_risk_forecast_service(dataset_path: Path, models_root: Path) -> RiskForecastService:
-    """District + future month -> probability, using the models saved in ``models_root``."""
     return RiskForecastService(
         features=ParquetForecastFeatures(dataset_path),
         store=JoblibForecastModelStore(models_root),
@@ -406,8 +301,6 @@ def build_risk_forecast_service(dataset_path: Path, models_root: Path) -> RiskFo
 
 
 def build_portfolio_service(climate_dataset: Path, output_root: Path) -> PortfolioService:
-    """Synthetic portfolio driven by the climate history of ``climate_dataset``; written to
-    ``output_root/<YYYY-MM-DD>/``."""
     return PortfolioService(
         generator=SyntheticPortfolioGenerator(climate_dataset),
         clock=SystemClock(),
@@ -422,9 +315,6 @@ def build_arrears_training_service(
     *,
     only: Sequence[str] | None = None,
 ) -> ArrearsTrainingService:
-    """Arrears model trained on a portfolio plus the climate forecast of ``forecast_models``.
-
-    Compares every model family (or the ones in ``only``) and keeps the best one."""
     return ArrearsTrainingService(
         data=PolarsArrearsData(ClimateOutlook(climate_dataset, forecast_models)),
         trainers=arrears_candidates(only),
@@ -436,8 +326,6 @@ def build_arrears_training_service(
 def build_provision_forecast_service(
     climate_dataset: Path, forecast_models: Path, arrears_models: Path, output_root: Path
 ) -> ProvisionForecastService:
-    """Districts, affected clients and provision expense for the next 1..6 months; written to
-    ``output_root/<last data month>/``."""
     return ProvisionForecastService(
         data=PolarsArrearsData(ClimateOutlook(climate_dataset, forecast_models)),
         store=JoblibArrearsModelStore(arrears_models),
