@@ -1,18 +1,18 @@
 import type { ReactNode } from 'react'
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-control text-dato font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none'
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control text-dato font-medium transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40'
 
 const VARIANTES = {
-  principal: 'bg-rojo-hondo text-white hover:bg-[#9e1509]',
-  secundario: 'border border-divisor-alto text-tinta hover:bg-hover',
-  acento: 'bg-rojo-hondo text-white hover:bg-rojo',
-  discreto: 'text-gris hover:text-tinta hover:bg-hover',
+  principal: 'bg-rojo-hondo text-white enabled:hover:bg-rojo-presionado enabled:active:bg-rojo-presionado',
+  secundario: 'border border-divisor-alto text-tinta enabled:hover:bg-hover enabled:active:bg-superficie-alta',
+  acento: 'bg-rojo-hondo text-white enabled:hover:bg-rojo-presionado enabled:active:bg-rojo-presionado',
+  discreto: 'text-gris enabled:hover:text-tinta enabled:hover:bg-hover enabled:active:bg-superficie-alta',
 } as const
 
 const TAMANOS = {
-  normal: 'h-11 px-5',
-  compacto: 'h-9 px-3.5',
+  normal: 'min-h-11 px-5 py-2.5',
+  compacto: 'min-h-11 px-3.5 py-2 lg:min-h-9 lg:py-1.5',
 } as const
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {

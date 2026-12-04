@@ -15,7 +15,7 @@ describe('evidencia confirmada en el expediente', () => {
     )
     const user = userEvent.setup()
     renderRoute(`/cartera/${CLIENTE}`)
-    await user.click(await screen.findByRole('tab', { name: 'Deuda' }))
+    await user.click(await screen.findByRole('link', { name: 'Deuda' }))
     expect(screen.getByText('Estado de la deuda')).toBeInTheDocument()
     expect(screen.queryByText('Ingresos mensuales estimados')).not.toBeInTheDocument()
 

@@ -15,7 +15,7 @@ import { establecerCortes, type CorteCartera } from '@/lib/mock/cortes-cartera'
 import { establecerAsesores, type AsesorResumen } from '@/lib/mock/equipo'
 import { establecerIndicadores } from '@/lib/mock/indicadores'
 import { establecerPerfiles, PERFILES } from '@/lib/mock/perfiles'
-import type { VIGILANCIA } from '@/lib/mock/vigilancia'
+import type { EscenarioVigilancia } from '@/lib/mock/vigilancia'
 import { establecerVigilancia } from '@/lib/mock/vigilancia'
 import { establecerZona, type AgenciaResumen } from '@/lib/mock/zona'
 import type { PortfolioClient, PortfolioData, PortfolioMonitor, Workspace } from './types'
@@ -113,17 +113,21 @@ function cliente(
   }
 }
 
-function vigilancia(monitor: PortfolioMonitor): typeof VIGILANCIA {
+function vigilancia(monitor: PortfolioMonitor): EscenarioVigilancia[] {
   return monitor.alerts.map((a, i) => ({
     id: `ALERTA-${i + 1}`,
+    evento: 'Lluvias',
     titulo: `Lluvias: ${Math.round(a.prob_max * 100)} % de probabilidad de emergencia en ${a.distrito}`,
     zona: `${a.distrito} · ${a.provincia}`,
     tipo: 'clima',
     nivel: a.estado === 'critico' ? ('critico' as const) : ('vulnerable' as const),
     fecha: `${a.mes_pico}-01`,
     escenario: 'modelo',
+    probabilidad: a.prob_max,
+    clientes: a.clientes,
+    mesPico: a.mes_pico,
     detalle: `El modelo de lluvias marca estado ${a.estado} con pico en ${etiquetaMes(a.mes_pico)}. ${a.clientes} clientes de ${a.agencia} tienen su negocio en el distrito.`,
-  })) as typeof VIGILANCIA
+  }))
 }
 
 /** The model run the screens show: its last data month, window and the zone it covers. */

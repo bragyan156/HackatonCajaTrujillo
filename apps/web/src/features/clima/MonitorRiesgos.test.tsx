@@ -27,6 +27,7 @@ describe('monitor de riesgos con el modelo de lluvias', () => {
     const promedio = screen.getByText('Probabilidad promedio').parentElement as HTMLElement
     expect(within(promedio).getByText(/53\s?%/)).toBeInTheDocument()
     expect(screen.getByText('3 de 5 agencias superan el 50 % de probabilidad de afectación.', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Fuentes públicas' })).not.toBeInTheDocument()
   })
 
   it('el asesor ve solo su agencia', async () => {

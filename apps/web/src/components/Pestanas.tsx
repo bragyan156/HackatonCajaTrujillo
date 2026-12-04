@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 export function Pestanas({ etiqueta, items, valor, cambiar, children }: {
   etiqueta: string
@@ -9,6 +9,15 @@ export function Pestanas({ etiqueta, items, valor, cambiar, children }: {
 }) {
   const id = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const contenido = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const animacion = contenido.current?.animate?.(
+      [{ opacity: 0.65, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    )
+    return () => animacion?.cancel()
+  }, [valor])
   return (
     <div>
       <div role="tablist" aria-label={etiqueta} className="mb-7 flex gap-5 overflow-x-auto border-b border-divisor">
@@ -26,7 +35,7 @@ export function Pestanas({ etiqueta, items, valor, cambiar, children }: {
           >{item.titulo}</button>
         ))}
       </div>
-      <div role="tabpanel" id={`${id}-contenido`} aria-labelledby={`${id}-${valor}`}>{children}</div>
+      <div ref={contenido} role="tabpanel" id={`${id}-contenido`} aria-labelledby={`${id}-${valor}`}>{children}</div>
     </div>
   )
 }

@@ -4,6 +4,8 @@ import { DownloadSimpleIcon } from '@phosphor-icons/react'
 import { Encabezado, Seccion } from '@/components/Seccion'
 import { Cifra } from '@/components/Cifra'
 import { Boton } from '@/components/Boton'
+import { Desplegable } from '@/components/Desplegable'
+import { Pestanas } from '@/components/Pestanas'
 import { GraficoArea } from '@/components/GraficoArea'
 import { useCartera, useOperaciones } from '@/app/operaciones-contexto'
 import { PronosticoProvisiones } from '@/features/credit_risk/components/PronosticoProvisiones'
@@ -11,6 +13,7 @@ import { ResumenEvidencia } from '@/features/evidence/components/ResumenEvidenci
 import { useSesion } from '@/app/sesion'
 import { casoDe, ESTADOS } from '@/lib/gestion'
 import { formatearPorcentaje, formatearSoles } from '@/lib/formato'
+import { AtencionAgencias } from './AtencionAgencias'
 
 function celda(valor: string | number) {
   const seguro = typeof valor === 'string' && /^[=+\-@]/.test(valor) ? `'${valor}` : String(valor)
@@ -22,6 +25,7 @@ export function Reportes() {
   const { casos } = useOperaciones()
   const { perfil, escenario } = useSesion()
   const [mensaje, setMensaje] = useState('')
+  const [vista, setVista] = useState('pronostico')
   if (perfil.id !== 'jefe') {
     return <Navigate to="/dashboard" replace />
   }
@@ -30,6 +34,16 @@ export function Reportes() {
   const atendidos = cartera.filter((c) => casoDe(casos, c.clienteId).historial.length > 0).length
   const cerrados = cartera.filter((c) => c.estadoGestion === 'cerrado').length
   const agencias = [...new Set(cartera.map((c) => c.agencia))]
+  const cobertura = cartera.length ? atendidos / cartera.length : 0
+  const atencion = agencias.map((nombre) => {
+    const grupo = cartera.filter((c) => c.agencia === nombre)
+    return {
+      nombre,
+      clientes: grupo.length,
+      atendidos: grupo.filter((c) => casoDe(casos, c.clienteId).historial.length > 0).length,
+      saldo: grupo.reduce((s, c) => s + c.saldoCapital, 0),
+    }
+  })
   const serie = [0, 3, 6, 12, 18, 24, 36].map((mes, i) => ({ x: `Mes ${mes}`, y: Math.round(perdida * [0, 0.15, 0.35, 0.6, 0.75, 0.9, 1][i]!) }))
 
   function exportar() {
@@ -50,7 +64,7 @@ export function Reportes() {
     <div className="mx-auto max-w-6xl">
       <Encabezado
         titulo="Reportes e impacto"
-        etiqueta={`${cartera.length} clientes de la muestra · ${escenario.nombre}`}
+        etiqueta={`${cartera.length} clientes · Zona Norte`}
         acciones={
           <>
             <Link to="/cartera" className="inline-flex min-h-11 items-center text-dato text-tinta-2 hover:text-white">Ver cartera</Link>
@@ -59,13 +73,39 @@ export function Reportes() {
         }
       />
       {mensaje ? <p role="status" className="-mt-6 mb-8 text-dato text-bajo">{mensaje}</p> : null}
-      <div className="mb-10 grid gap-8 rounded-superficie border border-divisor bg-superficie p-6 sm:grid-cols-2 xl:grid-cols-4"><Cifra etiqueta="Saldo de cartera" valor={formatearSoles(saldo)} /><Cifra etiqueta="Clientes con gestión registrada" valor={atendidos} /><Cifra etiqueta="Gestiones cerradas" valor={cerrados} /><Cifra etiqueta="Pérdida potencial proxy" valor={formatearSoles(perdida)} /></div>
-      <PronosticoProvisiones />
-      <Seccion titulo="Atención por agencia">
-        <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-dato"><caption className="sr-only">Atención por agencia</caption><thead className="border-b border-divisor text-meta text-gris"><tr>{['Agencia', 'Clientes', 'Con actividad registrada', 'Cobertura', 'Saldo'].map((h) => <th key={h} className="px-4 py-4 font-medium">{h}</th>)}</tr></thead><tbody>{agencias.map((a) => { const grupo = cartera.filter((c) => c.agencia === a); const hechos = grupo.filter((c) => casoDe(casos, c.clienteId).historial.length > 0).length; return <tr key={a} className="border-b border-divisor"><td className="px-4 py-5 text-white">{a}</td><td className="cifra px-4 py-5">{grupo.length}</td><td className="cifra px-4 py-5">{hechos}</td><td className="cifra px-4 py-5">{formatearPorcentaje(hechos / grupo.length)}</td><td className="cifra px-4 py-5">{formatearSoles(grupo.reduce((s, c) => s + c.saldoCapital, 0))}</td></tr> })}</tbody></table></div>
-      </Seccion>
-      <ResumenEvidencia titulo="Evidencia de la zona" descripcion="Datos reales de los documentos confirmados por los asesores; no incluye la cartera de demostración." detalle />
-      <Seccion titulo="Proyección ilustrativa a 36 meses"><GraficoArea serie={serie} formatearValor={(v) => formatearSoles(v)} etiqueta="Proyección ilustrativa de pérdida proxy a 36 meses" /></Seccion>
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="col-span-2 rounded-superficie border border-divisor bg-superficie p-5 sm:col-span-1"><Cifra etiqueta="Saldo de cartera" valor={formatearSoles(saldo)} /></div>
+        <div className="rounded-superficie border border-divisor bg-superficie p-4 [&_.numero]:text-subtitulo sm:p-5 sm:[&_.numero]:text-titulo"><Cifra etiqueta="Cobertura de gestión" valor={formatearPorcentaje(cobertura)} nota={`${atendidos} de ${cartera.length} clientes`} /></div>
+        <div className="rounded-superficie border border-divisor bg-superficie p-4 [&_.numero]:text-subtitulo sm:p-5 sm:[&_.numero]:text-titulo"><Cifra etiqueta="Pérdida potencial proxy" valor={formatearSoles(perdida)} /></div>
+      </div>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3 text-meta text-gris">
+        <span className="rounded-full border border-divisor px-3 py-1">Cartera de demostración</span>
+        <span>{escenario.nombre}</span>
+      </div>
+      <Pestanas
+        etiqueta="Vista de reportes"
+        items={[{ id: 'pronostico', titulo: 'Pronóstico' }, { id: 'gestion', titulo: 'Gestión' }, { id: 'evidencias', titulo: 'Evidencias' }]}
+        valor={vista}
+        cambiar={setVista}
+      >
+        {vista === 'pronostico' ? <PronosticoProvisiones /> : null}
+        {vista === 'gestion' ? (
+          <>
+            <div className="mb-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-superficie border border-divisor p-5"><Cifra etiqueta="Clientes con gestión registrada" valor={atendidos} /></div>
+              <div className="rounded-superficie border border-divisor p-5"><Cifra etiqueta="Gestiones cerradas" valor={cerrados} /></div>
+            </div>
+            <AtencionAgencias agencias={atencion} />
+            <Desplegable titulo="Ver proyección ilustrativa a 36 meses">
+              <p className="mb-5 text-meta text-gris">Ilustración con la pérdida proxy de la muestra. No es un pronóstico del modelo.</p>
+              <Seccion titulo="Proyección ilustrativa a 36 meses"><GraficoArea serie={serie} formatearValor={(v) => formatearSoles(v)} etiqueta="Proyección ilustrativa de pérdida proxy a 36 meses" /></Seccion>
+            </Desplegable>
+          </>
+        ) : null}
+        {vista === 'evidencias' ? (
+          <ResumenEvidencia titulo="Evidencia de la zona" descripcion="Documentos confirmados por los asesores. No incluye la cartera de demostración." detalle />
+        ) : null}
+      </Pestanas>
     </div>
   )
 }

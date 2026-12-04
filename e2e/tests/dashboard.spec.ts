@@ -118,7 +118,7 @@ test('la marca aparece en el menú y en el encabezado móvil', async ({ page }) 
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/dashboard')
   const menu = page.getByRole('complementary', { name: 'Menú lateral' })
-  const marca = menu.getByRole('link', { name: 'CAUCE, ir al resumen' }).locator('img')
+  const marca = menu.getByRole('link', { name: 'CAUCE, ir al resumen' }).getByRole('img', { name: 'CAUCE', exact: true })
   await expect(marca).toHaveAttribute('src', /cauce-simbolo/)
   expect(await marca.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)).toBe(true)
 

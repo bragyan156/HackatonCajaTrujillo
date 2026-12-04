@@ -111,6 +111,17 @@ describe('cerrar sesión y roles desconocidos', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
   })
 
+  it('explica cómo recuperar una sesión rechazada sin atribuir el fallo a la conexión', async () => {
+    server.use(http.get(`${env.apiUrl}/api/v1/me`, () => HttpResponse.json(
+      { error: { code: 'unauthorized', message: 'Invalid or expired access token' } },
+      { status: 401 },
+    )))
+    renderApp('/dashboard', session)
+    expect(await screen.findByText('Tu sesión no es válida')).toBeInTheDocument()
+    expect(screen.getByText('Cierra sesión y vuelve a entrar con tu cuenta.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument()
+  })
+
   it('el destino tras iniciar sesión no puede salir del sitio', async () => {
     const { router } = renderApp('/login', null)
     await router.navigate('/login', { state: { from: '//otro-sitio.test/robar' } })

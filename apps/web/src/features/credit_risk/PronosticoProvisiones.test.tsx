@@ -42,6 +42,9 @@ describe('pronóstico de provisiones en reportes', () => {
     expect(within(afectados).getByText('255')).toBeInTheDocument()
     expect(within(seccion()).getByText(/Ene 2026 – mar 2026 · datos hasta dic 2025/i)).toBeInTheDocument()
 
+    // El ranking muestra las cifras sin desplegar todas las columnas.
+    expect(within(seccion()).getByRole('list', { name: 'Distritos por gasto esperado' })).toBeInTheDocument()
+    await userEvent.click(within(seccion()).getByText('Ver tabla de distritos'))
     // Las zonas se ordenan por gasto esperado: Virú (18 000) antes que Trujillo (4 000).
     const filas = within(within(seccion()).getByRole('table')).getAllByRole('row').slice(1)
     expect(filas).toHaveLength(2)
