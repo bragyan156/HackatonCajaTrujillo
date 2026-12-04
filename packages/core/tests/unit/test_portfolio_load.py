@@ -203,18 +203,51 @@ def _write_fixture(root: Path) -> tuple[Path, Path, Path]:
             "periodo": ["2025-11", "2025-12", "2025-12", "2025-12"],
         }
     ).write_parquet(dataset)
+    credit = {
+        "periodo_hasta": "2026-01",
+        "credito_id": "CR0000001",
+        "cliente_id": "CL000001",
+        "nombre_cliente": "Rosa Quispe",
+        "asesor_id": "AS-1301-01",
+        "agencia_id": "AG-1301",
+        "ubigeo": "130101",
+        "departamento": "LA LIBERTAD",
+        "provincia": "TRUJILLO",
+        "distrito": "TRUJILLO",
+        "tipo_credito": "microempresa",
+        "rubro_actividad": "cultivo de arroz",
+        "saldo_capital": 4600.0,
+        "sk_sin_garantia": 3600.0,
+        "sk_gar_preferida": 1000.0,
+        "sk_gar_muy_rapida": 0.0,
+        "sk_gar_autoliquidable": 0.0,
+        "dias_atraso_actual": 31,
+        "categoria_actual": "Deficiente",
+        "tramo_probable": "31-60",
+        "afectado": True,
+        "provision_constituida": 1150.0,
+        "provision_requerida_esperada": 1270.556,
+    }
+    tramos = ["0", "1-8", "9-30", "31-60", "61-120", "121-365", ">365"]
     pl.DataFrame(
-        {
-            "meses": [1, 2],
-            "data_until": ["2025-12", "2025-12"],
-            "credito_id": ["CR0000001", "CR0000001"],
-            "estado_climatico": ["medio", "critico"],
-            "prob_clima_max": [0.3, 0.71234],
-            "dias_atraso_esperados": [3.5, 12.25],
-            "categoria_esperada": ["Normal", "CPP"],
-            "prob_deterioro": [0.012345, 0.2],
-            "gasto_provisiones_esperado": [-5.0, 120.556],
-        }
+        [
+            {
+                "meses": meses,
+                "data_until": "2025-12",
+                **credit,
+                "estado_climatico": estado,
+                "prob_clima_max": clima,
+                "dias_atraso_esperados": dias,
+                "categoria_esperada": categoria,
+                "prob_deterioro": prob,
+                "gasto_provisiones_esperado": gasto,
+                **{f"prob_tramo_{t}": (0.4 if t == "0" else 0.1) for t in tramos},
+            }
+            for meses, estado, clima, dias, categoria, prob, gasto in (
+                (1, "medio", 0.3, 3.5, "Normal", 0.012345, -5.0),
+                (2, "critico", 0.71234, 12.25, "CPP", 0.2, 120.556),
+            )
+        ]
     ).write_parquet(forecast / "pronostico_credito.parquet")
     pl.DataFrame(
         {
@@ -226,9 +259,43 @@ def _write_fixture(root: Path) -> tuple[Path, Path, Path]:
         }
     ).write_parquet(forecast / "pronostico_zona_mes.parquet")
     pl.DataFrame(
-        {"ubigeo": ["130101", "010101"], "latitud": [-8.1, -6.2], "longitud": [-79.0, -77.8]}
+        {
+            "meses": [1, 1],
+            "data_until": ["2025-12", "2025-12"],
+            "periodo_desde": ["2026-01", "2026-01"],
+            "periodo_hasta": ["2026-01", "2026-01"],
+            "ubigeo": ["130101", "010101"],
+            "departamento": ["LA LIBERTAD", "AMAZONAS"],
+            "provincia": ["TRUJILLO", "CHACHAPOYAS"],
+            "distrito": ["TRUJILLO", "CHACHAPOYAS"],
+            "latitud": [-8.1, -6.2],
+            "longitud": [-79.0, -77.8],
+            "prob_max": [0.123456, 0.9],
+            "prob_alguna": [0.123456, 0.9],
+            "mes_pico": ["2026-01", "2026-01"],
+            "estado": ["bajo", "critico"],
+            "meses_alerta": [0, 1],
+            "clientes": [1, 0],
+            "creditos": [1, 0],
+            "clientes_afectados": [1, 0],
+            "saldo_capital": [4600.0, 0.0],
+            "provision_constituida": [1150.0, 0.0],
+            "provision_requerida_esperada": [1270.556, 0.0],
+            "gasto_provisiones_esperado": [120.556, 0.0],
+        }
     ).write_parquet(forecast / "pronostico_zona.parquet")
-    (forecast / "resumen.json").write_text(json.dumps({"data_until": "2025-12"}))
+    (forecast / "resumen.json").write_text(
+        json.dumps(
+            {
+                "data_until": "2025-12",
+                "generated_at": "2026-12-04T07:06:00+00:00",
+                "max_months": 6,
+                "windows": [{"meses": 1, "clientes": 1}],
+                "files": {},
+                "notes": ["Cartera sintética."],
+            }
+        )
+    )
     return cartera, forecast, dataset
 
 
@@ -259,6 +326,7 @@ def test_parquet_source_builds_the_rows_of_every_table(tmp_path: Path) -> None:
             "agencia_id": agencia_id,
             "agencia_nombre": "Agencia Trujillo (AG-1301)",
             "ubigeo_agencia": "130101",
+            "codigo_agencia": "AG-1301",
         }
     ]
     assert t["asesores"] == [
@@ -266,6 +334,7 @@ def test_parquet_source_builds_the_rows_of_every_table(tmp_path: Path) -> None:
             "asesor_id": load_rules.stable_id("asesor", "AS-1301-01"),
             "agencia_id": agencia_id,
             "nombre": "Ana Ruiz",
+            "codigo_asesor": "AS-1301-01",
         }
     ]
     rosa = next(c for c in t["clientes"] if c["codigo_cliente"] == "CL000001")
@@ -274,6 +343,7 @@ def test_parquet_source_builds_the_rows_of_every_table(tmp_path: Path) -> None:
     assert rosa["rubro_actividad"] == "cultivo_arroz"
     assert rosa["segmento_comercial"] == "microempresa"  # its latest, largest credit
     assert rosa["ubigeo"] == "130101"
+    assert rosa["tipo_local"] == "propio"
     assert rosa["latitud"] == -8.112346
     assert (rosa["antiguedad_negocio_meses"], rosa["antiguedad_cliente_meses"]) == (60, 24)
     luis = next(c for c in t["clientes"] if c["codigo_cliente"] == "CL000002")
@@ -351,6 +421,46 @@ def test_parquet_source_builds_the_rows_of_every_table(tmp_path: Path) -> None:
         "periodo": "2026-01",
         "prob_emergencia_climatica": 0.1235,
         "fuente": "risk_forecast h1 (2025-12)",
+    }
+
+
+def test_parquet_source_copies_the_model_run_as_it_was_stored(tmp_path: Path) -> None:
+    cartera, forecast, dataset = _write_fixture(tmp_path)
+    t = ParquetCarteraSource(cartera, forecast, dataset).read().tablas
+
+    [corrida] = t["pronostico_provision_corrida"]
+    assert corrida == {
+        "data_until": "2025-12",
+        "generated_at": "2026-12-04T07:06:00+00:00",
+        "max_months": 6,
+        "ventanas": json.dumps([{"meses": 1, "clientes": 1}]),
+        "notas": json.dumps(["Cartera sintética."], ensure_ascii=False),
+    }
+    creditos = sorted(t["pronostico_provision_credito"], key=lambda c: c["meses"])
+    assert [c["meses"] for c in creditos] == [1, 2]
+    second = creditos[1]
+    assert second["credito_id"] == load_rules.stable_id("credito", "CR0000001")
+    assert (second["codigo_credito"], second["codigo_cliente"]) == ("CR0000001", "CL000001")
+    assert (second["codigo_asesor"], second["codigo_agencia"]) == ("AS-1301-01", "AG-1301")
+    assert second["rubro_actividad"] == "cultivo de arroz"  # as the model saw it
+    assert second["gasto_provisiones_esperado"] == 120.556  # not rounded
+    assert second["prob_tramos"] == [0.4, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+    assert second["afectado"] is True
+    assert "cliente_id" not in second and "asesor_id" not in second
+
+    zonas = sorted(t["pronostico_provision_zona"], key=lambda z: z["ubigeo"])
+    assert [(z["ubigeo"], z["meses"], z["estado"], z["prob_max"]) for z in zonas] == [
+        ("010101", 1, "critico", 0.9),
+        ("130101", 1, "bajo", 0.123456),
+    ]
+    meses = sorted(t["pronostico_provision_zona_mes"], key=lambda z: z["ubigeo"])
+    assert meses[1] == {
+        "data_until": "2025-12",
+        "ubigeo": "130101",
+        "periodo": "2026-01",
+        "horizonte": 1,
+        "probabilidad": 0.123456,
+        "estado": "bajo",
     }
 
 

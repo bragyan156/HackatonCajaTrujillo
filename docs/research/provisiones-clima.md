@@ -26,8 +26,10 @@ Sin pnpm: `python -m uv run --package worker python -m worker.<comando>` (por ej
 
 `portfolio:load-db` lleva la última cartera y el último pronóstico a las tablas de la base
 (`distritos`, `catalogo_rubros`, `agencias`, `asesores`, `clientes`, `creditos`,
-`historial_pagos_mensual`, `endeudamiento_externo`, `evaluaciones_riesgo` y
-`clima_distrito_mensual`). Se puede repetir: los ids salen de los códigos de la cartera, así que
+`historial_pagos_mensual`, `endeudamiento_externo`, `evaluaciones_riesgo`,
+`clima_distrito_mensual` y la corrida del modelo tal cual: `pronostico_provision_corrida`,
+`pronostico_provision_credito`, `pronostico_provision_zona` y `pronostico_provision_zona_mes`, de
+la migración `20261204120000_provision_forecast`). Se puede repetir: los ids salen de los códigos de la cartera, así que
 actualiza en vez de duplicar, y nunca borra. Lo que la cartera no trae se deriva y está explicado
 en `core/modules/portfolio/domain/load_rules.py`: agencia por provincia, 5 rubros nuevos con su
 sensibilidad, segmento y producto según el tipo de crédito, monto pagado según el cambio en días

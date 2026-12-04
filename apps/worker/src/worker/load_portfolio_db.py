@@ -6,9 +6,10 @@
 Sin pnpm: ``python -m uv run --package worker python -m worker.load_portfolio_db``.
 
 Fills distritos, catalogo_rubros, agencias, asesores, clientes, creditos,
-historial_pagos_mensual, endeudamiento_externo, evaluaciones_riesgo and
-clima_distrito_mensual. Re-runnable: rows are keyed by ids derived from the portfolio codes,
-so a second run updates them instead of duplicating. Never deletes rows.
+historial_pagos_mensual, endeudamiento_externo, evaluaciones_riesgo,
+clima_distrito_mensual and the model run (pronostico_provision_corrida, _credito, _zona and
+_zona_mes, from migration 20261204120000). Re-runnable: rows are keyed by ids derived from the
+portfolio codes, so a second run updates them instead of duplicating. Never deletes rows.
 """
 
 import argparse

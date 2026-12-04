@@ -44,6 +44,16 @@ _UPSERTS: dict[str, _Upsert] = {
         ("credito_id", "periodo"), expressions=(("factores", "cast(:factores as jsonb)"),)
     ),
     "clima_distrito_mensual": _Upsert(("ubigeo", "periodo")),
+    "pronostico_provision_corrida": _Upsert(
+        ("data_until",),
+        expressions=(
+            ("ventanas", "cast(:ventanas as jsonb)"),
+            ("notas", "cast(:notas as jsonb)"),
+        ),
+    ),
+    "pronostico_provision_credito": _Upsert(("data_until", "meses", "credito_id")),
+    "pronostico_provision_zona": _Upsert(("data_until", "meses", "ubigeo")),
+    "pronostico_provision_zona_mes": _Upsert(("data_until", "ubigeo", "periodo")),
 }
 
 

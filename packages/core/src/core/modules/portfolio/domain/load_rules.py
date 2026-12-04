@@ -23,6 +23,10 @@ LOAD_ORDER = (
     "endeudamiento_externo",
     "evaluaciones_riesgo",
     "clima_distrito_mensual",
+    "pronostico_provision_corrida",
+    "pronostico_provision_credito",
+    "pronostico_provision_zona",
+    "pronostico_provision_zona_mes",
 )
 
 SECTORES = frozenset(

@@ -35,9 +35,8 @@ class ParquetCarteraSource:
         )
         asesores = pl.read_parquet(self._cartera / "asesores.parquet")
         corte = str(snapshot["periodo"].max())
-        data_until = json.loads((self._forecast / "resumen.json").read_text(encoding="utf-8"))[
-            "data_until"
-        ]
+        summary = json.loads((self._forecast / "resumen.json").read_text(encoding="utf-8"))
+        data_until = str(summary["data_until"])
 
         distritos = self._distritos()
         known = {str(d["ubigeo"]) for d in distritos}
@@ -52,6 +51,7 @@ class ParquetCarteraSource:
                     "asesor_id": rules.stable_id("asesor", r["asesor_id"]),
                     "agencia_id": rules.stable_id("agencia", r["agencia_id"]),
                     "nombre": r["nombre_asesor"],
+                    "codigo_asesor": r["asesor_id"],
                 }
                 for r in asesores.iter_rows(named=True)
             ],
@@ -61,6 +61,7 @@ class ParquetCarteraSource:
             "endeudamiento_externo": self._endeudamiento(snapshot),
             "evaluaciones_riesgo": self._evaluaciones(data_until),
             "clima_distrito_mensual": self._clima(data_until),
+            **self._forecast_run(summary),
         }
         return CarteraRows(corte=corte, tablas={name: tablas[name] for name in rules.LOAD_ORDER})
 
@@ -139,6 +140,7 @@ class ParquetCarteraSource:
                     "agencia_id": rules.stable_id("agencia", code),
                     "agencia_nombre": f"Agencia {provincia[ubigeo].title()} ({code})",
                     "ubigeo_agencia": ubigeo,
+                    "codigo_agencia": code,
                 }
             )
         return rows
@@ -173,6 +175,7 @@ class ParquetCarteraSource:
                         main_credit.get(r["cliente_id"]), tipo_persona
                     ),
                     "ubigeo": r["ubigeo_negocio"],
+                    "tipo_local": r["tipo_local"],
                     "latitud": _round(r["latitud"], 6),
                     "longitud": _round(r["longitud"], 6),
                     "antiguedad_negocio_meses": rules.meses_entre(
@@ -335,3 +338,39 @@ class ParquetCarteraSource:
             }
             for r in frame.iter_rows(named=True)
         ]
+
+    def _forecast_run(self, summary: dict[str, object]) -> dict[str, list[Row]]:
+        """The model run exactly as the worker stored it (no rounding), keyed by its month."""
+        data_until = str(summary["data_until"])
+        credits = pl.read_parquet(self._forecast / "pronostico_credito.parquet")
+        tramos = [c for c in credits.columns if c.startswith("prob_tramo_")]
+        renamed = {
+            "credito_id": "codigo_credito",
+            "cliente_id": "codigo_cliente",
+            "asesor_id": "codigo_asesor",
+            "agencia_id": "codigo_agencia",
+        }
+        credit_rows: list[Row] = []
+        for r in credits.iter_rows(named=True):
+            row: Row = {renamed.get(k, k): v for k, v in r.items() if k not in tramos}
+            row["credito_id"] = rules.stable_id("credito", r["credito_id"])
+            row["prob_tramos"] = [float(r[c]) for c in tramos]
+            credit_rows.append(row)
+        zones = pl.read_parquet(self._forecast / "pronostico_zona.parquet")
+        months = pl.read_parquet(self._forecast / "pronostico_zona_mes.parquet")
+        return {
+            "pronostico_provision_corrida": [
+                {
+                    "data_until": data_until,
+                    "generated_at": str(summary["generated_at"]),
+                    "max_months": int(str(summary["max_months"])),
+                    "ventanas": json.dumps(summary["windows"], ensure_ascii=False),
+                    "notas": json.dumps(summary.get("notes", []), ensure_ascii=False),
+                }
+            ],
+            "pronostico_provision_credito": credit_rows,
+            "pronostico_provision_zona": list(zones.iter_rows(named=True)),
+            "pronostico_provision_zona_mes": [
+                {"data_until": data_until, **r} for r in months.iter_rows(named=True)
+            ],
+        }
