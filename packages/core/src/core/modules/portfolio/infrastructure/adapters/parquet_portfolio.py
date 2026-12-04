@@ -52,17 +52,59 @@ def read_portfolio(portfolio_dir: Path, forecast_dir: Path) -> PortfolioData:
     data_until = str(summary["data_until"])
 
     clientes = pl.read_parquet(portfolio_dir / CLIENTS_FILE)
-    asesores = pl.read_parquet(portfolio_dir / ADVISORS_FILE)
     snapshot = pl.read_parquet(portfolio_dir / SNAPSHOT_FILE)
-
     cuotas = (
         snapshot.filter(pl.col("periodo") == data_until)
         .group_by("cliente_id")
         .agg(pl.col("cuota_mensual").sum())
     )
-    credits = pl.read_parquet(forecast_dir / FORECAST_CREDITS_FILE).filter(
-        pl.col("meses") == CLIENT_WINDOW
+    trend = (
+        snapshot.filter(pl.col("saldo_capital") > 0)
+        .join(clientes.select("cliente_id", "agencia_id", "asesor_id"), on="cliente_id")
+        .group_by("periodo", "agencia_id", "asesor_id")
+        .agg(
+            pl.len().alias("creditos"),
+            pl.col("saldo_capital").sum(),
+            pl.col("saldo_capital")
+            .filter(pl.col("dias_atraso") > 0)
+            .sum()
+            .alias("saldo_con_atraso"),
+            pl.col("provision_constituida").sum(),
+        )
     )
+    return build_portfolio(
+        data_until=data_until,
+        generated_at=str(summary["generated_at"]),
+        max_months=int(summary["max_months"]),
+        clientes=clientes,
+        asesores=pl.read_parquet(portfolio_dir / ADVISORS_FILE),
+        cuotas=cuotas,
+        credits=pl.read_parquet(forecast_dir / FORECAST_CREDITS_FILE).filter(
+            pl.col("meses") == CLIENT_WINDOW
+        ),
+        trend=trend,
+        zones=pl.read_parquet(forecast_dir / FORECAST_ZONES_FILE),
+        months=pl.read_parquet(forecast_dir / FORECAST_MONTHS_FILE),
+    )
+
+
+def build_portfolio(
+    *,
+    data_until: str,
+    generated_at: str,
+    max_months: int,
+    clientes: pl.DataFrame,
+    asesores: pl.DataFrame,
+    cuotas: pl.DataFrame,
+    credits: pl.DataFrame,
+    trend: pl.DataFrame,
+    zones: pl.DataFrame,
+    months: pl.DataFrame,
+) -> PortfolioData:
+    """``PortfolioData`` from frames with the column names of the parquet files, whatever
+    their source. ``credits`` holds only the ``CLIENT_WINDOW`` rows of the forecast;
+    ``cuotas`` (cliente_id, cuota_mensual) is the last month; ``trend`` is already grouped
+    by periodo, agencia_id and asesor_id."""
     per_client = credits.group_by("cliente_id").agg(
         pl.len().alias("creditos"),
         pl.col("tipo_credito").unique().sort().str.join(", "),
@@ -109,55 +151,57 @@ def read_portfolio(portfolio_dir: Path, forecast_dir: Path) -> PortfolioData:
         )
         for row in frame.iter_rows(named=True)
     )
-
-    trend_frame = (
-        snapshot.filter(pl.col("saldo_capital") > 0)
-        .join(clientes.select("cliente_id", "agencia_id", "asesor_id"), on="cliente_id")
-        .group_by("periodo", "agencia_id", "asesor_id")
-        .agg(
-            pl.len().alias("creditos"),
-            pl.col("saldo_capital").sum(),
-            pl.col("saldo_capital")
-            .filter(pl.col("dias_atraso") > 0)
-            .sum()
-            .alias("saldo_con_atraso"),
-            pl.col("provision_constituida").sum(),
-        )
+    trend_rows = tuple(
+        TrendRow(**row)
+        for row in trend.select(
+            "periodo",
+            "agencia_id",
+            "asesor_id",
+            "creditos",
+            "saldo_capital",
+            "saldo_con_atraso",
+            "provision_constituida",
+        ).iter_rows(named=True)
     )
-    trend = tuple(TrendRow(**row) for row in trend_frame.iter_rows(named=True))
-
-    zones = pl.read_parquet(forecast_dir / FORECAST_ZONES_FILE).select(
-        "meses",
-        "ubigeo",
-        "departamento",
-        "provincia",
-        "distrito",
-        "latitud",
-        "longitud",
-        "prob_max",
-        "mes_pico",
-        "estado",
+    outlooks = tuple(
+        DistrictOutlook(**row)
+        for row in zones.select(
+            "meses",
+            "ubigeo",
+            "departamento",
+            "provincia",
+            "distrito",
+            "latitud",
+            "longitud",
+            "prob_max",
+            "mes_pico",
+            "estado",
+        ).iter_rows(named=True)
     )
-    outlooks = tuple(DistrictOutlook(**row) for row in zones.iter_rows(named=True))
-    months = tuple(
+    district_months = tuple(
         DistrictMonth(**row)
-        for row in pl.read_parquet(forecast_dir / FORECAST_MONTHS_FILE).iter_rows(named=True)
+        for row in months.select(
+            "ubigeo", "periodo", "horizonte", "probabilidad", "estado"
+        ).iter_rows(named=True)
     )
     advisors = tuple(
         Advisor(
-            asesor_id=row["asesor_id"], agencia_id=row["agencia_id"], nombre=row["nombre_asesor"]
+            asesor_id=row["asesor_id"],
+            agencia_id=row["agencia_id"],
+            nombre=row["nombre_asesor"],
+            user_id=row.get("user_id"),
         )
         for row in asesores.iter_rows(named=True)
     )
     return PortfolioData(
         data_until=data_until,
-        generated_at=str(summary["generated_at"]),
-        max_months=int(summary["max_months"]),
+        generated_at=generated_at,
+        max_months=max_months,
         clients=clients,
         advisors=advisors,
-        trend=trend,
+        trend=trend_rows,
         outlooks=outlooks,
-        months=months,
+        months=district_months,
     )
 
 

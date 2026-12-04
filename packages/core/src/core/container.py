@@ -26,6 +26,7 @@ from core.modules.credit_risk import (
     PortfolioService,
     ProvisionForecastQueryService,
     ProvisionForecastService,
+    SqlForecastReader,
     SyntheticPortfolioGenerator,
     arrears_candidates,
 )
@@ -47,6 +48,7 @@ from core.modules.portfolio import (
     PortfolioQueryService,
     PortfolioReaderPort,
     SqlCarteraSink,
+    SqlPortfolioReader,
 )
 from core.modules.raw_ingestion import (
     DEFAULT_CATALOG,
@@ -86,8 +88,9 @@ from core.shared.application.ports import (
     ObjectStoragePort,
 )
 from core.shared.infrastructure.clock import SystemClock, UuidGenerator
-from core.shared.infrastructure.db import create_engine, create_session_factory
+from core.shared.infrastructure.db import create_engine, create_session_factory, make_fetch
 from core.shared.infrastructure.queue import build_job_queue
+from core.shared.infrastructure.refreshing import Spawn, spawn_thread
 from core.shared.infrastructure.storage import SupabaseObjectStorage
 from core.shared.infrastructure.supabase import SupabaseApiConfig
 
@@ -203,6 +206,35 @@ def build_risk_model(settings: Settings) -> RiskModelPort:
     )
 
 
+def build_data_readers(settings: Settings) -> tuple[ForecastReaderPort, PortfolioReaderPort]:
+    """The provision forecast and the portfolio, from the database or from the files."""
+    if settings.data_source == "database":
+        fetch = make_fetch(settings.database_url)
+        ttl = settings.data_cache_seconds
+        return SqlForecastReader(fetch, ttl), SqlPortfolioReader(fetch, ttl)
+    predictions = settings.path(settings.credit_risk_predictions_dir)
+    return ParquetForecastReader(predictions), ParquetPortfolioReader(
+        settings.path(settings.portfolio_dir), predictions
+    )
+
+
+def warm_data_readers(container: Container, spawn: Spawn = spawn_thread) -> None:
+    """Load the portfolio and the forecast in the background, so the first request does not
+    wait for the database. Only for the database source; failures are logged, not raised."""
+    if container.settings.data_source != "database":
+        return
+
+    def warm() -> None:
+        try:
+            container.forecast_reader.latest()
+            container.portfolio_reader.load()
+            logger.info("Portfolio and provision forecast loaded from the database")
+        except Exception:
+            logger.warning("Could not preload the portfolio from the database", exc_info=True)
+
+    spawn(warm)
+
+
 def build_container(settings: Settings) -> Container:
     """Real wiring. Creating the engine does not connect to the database."""
     engine = create_engine(settings.database_url)
@@ -218,6 +250,7 @@ def build_container(settings: Settings) -> Container:
     jwt_secret = (
         settings.supabase_jwt_secret.get_secret_value() if settings.supabase_jwt_secret else None
     )
+    forecast_reader, portfolio_reader = build_data_readers(settings)
     container = Container(
         settings=settings,
         clock=SystemClock(),
@@ -234,15 +267,12 @@ def build_container(settings: Settings) -> Container:
         evidence_repository=SqlAlchemyEvidenceRepository(session_factory),
         image_extractor=build_image_extractor(settings),
         risk_model=build_risk_model(settings),
-        forecast_reader=ParquetForecastReader(settings.path(settings.credit_risk_predictions_dir)),
+        forecast_reader=forecast_reader,
         model_reports=JsonModelReports(
             settings.path(settings.credit_risk_models_dir),
             settings.path(settings.risk_forecast_models_dir),
         ),
-        portfolio_reader=ParquetPortfolioReader(
-            settings.path(settings.portfolio_dir),
-            settings.path(settings.credit_risk_predictions_dir),
-        ),
+        portfolio_reader=portfolio_reader,
     )
     container.engine = engine
     return container

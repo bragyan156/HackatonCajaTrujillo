@@ -2,5 +2,8 @@ from core.modules.portfolio.infrastructure.persistence.sqlalchemy.cartera_sink i
     SqlCarteraSink,
     upsert_sql,
 )
+from core.modules.portfolio.infrastructure.persistence.sqlalchemy.portfolio_reader import (
+    SqlPortfolioReader,
+)
 
-__all__ = ["SqlCarteraSink", "upsert_sql"]
+__all__ = ["SqlCarteraSink", "SqlPortfolioReader", "upsert_sql"]

@@ -19,6 +19,7 @@ from core.modules.credit_risk.infrastructure.adapters.climate_outlook import Cli
 from core.modules.credit_risk.infrastructure.adapters.forecast_reader import (
     JsonModelReports,
     ParquetForecastReader,
+    build_forecast_run,
     read_forecast,
 )
 from core.modules.credit_risk.infrastructure.adapters.forecast_writer import (
@@ -56,6 +57,7 @@ __all__ = [
     "arrears_candidates",
     "base_rows",
     "buckets_of",
+    "build_forecast_run",
     "climate_window",
     "credits_frame",
     "hidden_exposure_by_rubro",

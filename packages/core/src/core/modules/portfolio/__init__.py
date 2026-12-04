@@ -40,7 +40,10 @@ from core.modules.portfolio.infrastructure.adapters import (
     ParquetCarteraSource,
     ParquetPortfolioReader,
 )
-from core.modules.portfolio.infrastructure.persistence.sqlalchemy import SqlCarteraSink
+from core.modules.portfolio.infrastructure.persistence.sqlalchemy import (
+    SqlCarteraSink,
+    SqlPortfolioReader,
+)
 
 __all__ = [
     "CLIENT_WINDOW",
@@ -72,6 +75,7 @@ __all__ = [
     "Profile",
     "RiskLevel",
     "SqlCarteraSink",
+    "SqlPortfolioReader",
     "TrendPoint",
     "TrendRow",
     "Viewer",

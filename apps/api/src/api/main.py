@@ -17,7 +17,7 @@ from api.modules.risk.router import router as risk_router
 from api.modules.user.router import router as user_router
 from api.schemas import DataResponse
 from core.config import Settings
-from core.container import Container, build_container
+from core.container import Container, build_container, warm_data_readers
 
 
 def create_app(container: Container | None = None) -> FastAPI:
@@ -34,6 +34,7 @@ def create_app(container: Container | None = None) -> FastAPI:
         owned = container is None
         if owned:
             app.state.container = build_container(settings)
+            warm_data_readers(app.state.container)
         try:
             yield
         finally:

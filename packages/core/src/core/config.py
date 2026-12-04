@@ -73,6 +73,12 @@ class Settings(BaseSettings):
     celery_broker_url: str = "redis://127.0.0.1:6379/0"
     celery_result_backend: str = "redis://127.0.0.1:6379/1"
 
+    # Where the API reads the portfolio and the provision forecast: the tables that
+    # `pnpm portfolio:load-db` fills ("database") or the files the worker writes ("files").
+    # Database reads are kept in memory for data_cache_seconds.
+    data_source: Literal["database", "files"] = "database"
+    data_cache_seconds: int = 300
+
     # Credit risk: what the worker writes and the API reads (relative to the repository root)
     credit_risk_predictions_dir: str = "data/predictions/provisiones"
     credit_risk_models_dir: str = "data/models/arrears"

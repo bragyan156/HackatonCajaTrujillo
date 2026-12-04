@@ -103,6 +103,10 @@ RUBROS: dict[str, Rubro] = {
     "transporte de pasajeros": Rubro("transporte_pasajeros"),
 }
 
+# The way back, for readers that must show the portfolio's own words.
+TIPO_PERSONA_ORIGEN = {schema: source for source, schema in TIPO_PERSONA.items()}
+RUBRO_ORIGEN = {rubro.codigo: source for source, rubro in RUBROS.items()}
+
 _SEGMENTO_CREDITO = {
     "microempresa": "microempresa",
     "pequena_empresa": "pequena_empresa",

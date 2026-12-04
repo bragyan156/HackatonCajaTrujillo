@@ -99,6 +99,12 @@ from core.modules.credit_risk.infrastructure.adapters import (
     arrears_candidates,
     hidden_exposure_by_rubro,
 )
+from core.modules.credit_risk.infrastructure.persistence.sqlalchemy import (
+    LATEST_RUN,
+    LATEST_RUN_SQL,
+    SqlForecastReader,
+    latest_run_summary,
+)
 
 __all__ = [
     "ARREARS_BUCKETS",
@@ -106,6 +112,8 @@ __all__ = [
     "ARREARS_MODELS",
     "CREDIT_ORDER",
     "CRITICAL_PROBABILITY",
+    "LATEST_RUN",
+    "LATEST_RUN_SQL",
     "MAX_WINDOW",
     "STATES",
     "ArrearsDataPort",
@@ -161,6 +169,7 @@ __all__ = [
     "ProvisionForecastService",
     "ProvisionPolicy",
     "RiskCategory",
+    "SqlForecastReader",
     "SyntheticPortfolioGenerator",
     "WindowTotals",
     "XGBoostArrearsTrainer",
@@ -175,6 +184,7 @@ __all__ = [
     "climate_state",
     "expected_provision",
     "hidden_exposure_by_rubro",
+    "latest_run_summary",
     "provision_expense",
     "required_provision",
     "split_balance",

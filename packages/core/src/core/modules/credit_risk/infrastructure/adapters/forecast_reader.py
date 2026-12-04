@@ -3,6 +3,7 @@
 import csv
 import json
 import threading
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -43,30 +44,48 @@ def latest_forecast_dir(root: Path) -> Path | None:
 
 def read_forecast(directory: Path) -> ProvisionForecastRun:
     summary = json.loads((directory / FORECAST_SUMMARY_FILE).read_text(encoding="utf-8"))
-    zones = tuple(
-        ZoneForecast(**row) for row in pl.read_parquet(directory / ZONES_FILE).iter_rows(named=True)
-    )
-    months = tuple(
-        ZoneMonth(**row)
-        for row in pl.read_parquet(directory / ZONE_MONTHS_FILE).iter_rows(named=True)
-    )
-    frame = pl.read_parquet(directory / CREDITS_FILE)
     tramo_columns = [f"{TRAMO_PREFIX}{b.label}" for b in ARREARS_BUCKETS]
     credits = []
-    for row in frame.iter_rows(named=True):
-        probs = tuple(float(row.pop(c)) for c in tramo_columns)
-        credits.append(CreditForecast(**row, prob_tramos=probs))
-    totals = tuple(WindowTotals(**w) for w in summary["windows"])
+    for row in pl.read_parquet(directory / CREDITS_FILE).iter_rows(named=True):
+        row["prob_tramos"] = [float(row.pop(c)) for c in tramo_columns]
+        credits.append(row)
+    return build_forecast_run(
+        summary,
+        zones=pl.read_parquet(directory / ZONES_FILE).iter_rows(named=True),
+        months=pl.read_parquet(directory / ZONE_MONTHS_FILE).iter_rows(named=True),
+        credits=credits,
+        output_dir=str(directory),
+        files=tuple(str(directory / f) for f in (ZONES_FILE, ZONE_MONTHS_FILE, CREDITS_FILE)),
+    )
+
+
+def build_forecast_run(
+    summary: Mapping[str, Any],
+    *,
+    zones: Iterable[Mapping[str, Any]],
+    months: Iterable[Mapping[str, Any]],
+    credits: Iterable[Mapping[str, Any]],
+    output_dir: str = "",
+    files: tuple[str, ...] = (),
+) -> ProvisionForecastRun:
+    """A run from rows named like the stored files (credits carry ``prob_tramos`` as a list
+    in bucket order), whatever their source. ``summary`` is ``resumen.json``."""
     return ProvisionForecastRun(
         data_until=str(summary["data_until"]),
         generated_at=str(summary["generated_at"]),
         max_months=int(summary["max_months"]),
-        zone_months=months,
-        zones=zones,
-        credits=tuple(credits),
-        totals=totals,
-        output_dir=str(directory),
-        files=tuple(str(directory / f) for f in (ZONES_FILE, ZONE_MONTHS_FILE, CREDITS_FILE)),
+        zone_months=tuple(ZoneMonth(**row) for row in months),
+        zones=tuple(ZoneForecast(**row) for row in zones),
+        credits=tuple(
+            CreditForecast(
+                **{k: v for k, v in row.items() if k != "prob_tramos"},
+                prob_tramos=tuple(float(p) for p in row["prob_tramos"]),
+            )
+            for row in credits
+        ),
+        totals=tuple(WindowTotals(**w) for w in summary["windows"]),
+        output_dir=output_dir,
+        files=files,
     )
 
 

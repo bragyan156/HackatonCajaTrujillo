@@ -95,6 +95,8 @@ class Advisor:
     asesor_id: str
     agencia_id: str
     nombre: str
+    # The advisor's login (auth user id), when they have one.
+    user_id: str | None = None
 
 
 @dataclass(frozen=True)
